@@ -1515,9 +1515,12 @@
     if (!threeState._coordBlockMap) {
       threeState._coordBlockMap = new Map();
       blockList.forEach(item => {
-        const vx = Math.round(item.posX + cx);
-        const vy = Math.round(item.posY + cy);
-        const vz = Math.round(item.posZ + cz);
+        const px = (item.posX !== undefined) ? item.posX : (item.vx !== undefined ? item.vx - cx : 0);
+        const py = (item.posY !== undefined) ? item.posY : (item.vy !== undefined ? item.vy - cy : 0);
+        const pz = (item.posZ !== undefined) ? item.posZ : (item.vz !== undefined ? item.vz - cz : 0);
+        const vx = Math.round(px + cx);
+        const vy = Math.round(py + cy);
+        const vz = Math.round(pz + cz);
         threeState._coordBlockMap.set(`${vx},${vy},${vz}`, item);
       });
     }
@@ -1535,23 +1538,27 @@
 
     // 1. 同步方塊的顏色與刪除縮放 (定向局部更新)
     targetItems.forEach(item => {
-      const vx = Math.round(item.posX + cx);
-      const vy = Math.round(item.posY + cy);
-      const vz = Math.round(item.posZ + cz);
+      const px = (item.posX !== undefined) ? item.posX : (item.vx !== undefined ? item.vx - cx : 0);
+      const py = (item.posY !== undefined) ? item.posY : (item.vy !== undefined ? item.vy - cy : 0);
+      const pz = (item.posZ !== undefined) ? item.posZ : (item.vz !== undefined ? item.vz - cz : 0);
+      const vx = Math.round(px + cx);
+      const vy = Math.round(py + cy);
+      const vz = Math.round(pz + cz);
 
       const bid = getEffectiveBid(charKey, vx, vy, vz);
 
       if (bid === -1) {
-        dummy.position.set(item.posX, item.posY, item.posZ);
+        dummy.position.set(px, py, pz);
         dummy.scale.set(0, 0, 0);
         dummy.updateMatrix();
         mesh.setMatrixAt(item.index, dummy.matrix);
       } else {
-        dummy.position.set(item.posX, item.posY, item.posZ);
+        dummy.position.set(px, py, pz);
         let hideInSlice = false;
         if (threeState._getCurMode && threeState._getCurMode() === 'slice') {
           const curLayer = (threeState._getCurLayer ? threeState._getCurLayer() : 9999);
-          if (item.layerIndex > curLayer) hideInSlice = true;
+          const lIdx = (item.layerIndex !== undefined) ? item.layerIndex : (item.vy !== undefined ? item.vy : 1);
+          if (lIdx > curLayer) hideInSlice = true;
         }
         if (hideInSlice) {
           dummy.scale.set(0, 0, 0);

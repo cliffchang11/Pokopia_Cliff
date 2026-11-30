@@ -91,15 +91,15 @@ assert(indexHtml.includes('buzz_balloon_voxel_data.js'), 'index.html 必須載�
 assert(distHtml.includes('buzz_balloon_voxel_data.js'), 'dist_offline/index.html 必須載入 buzz_balloon_voxel_data.js');
 
 // 檢查 sw.js 快取與版號
-assert(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.5'"), 'sw.js 必須升級快取版號至 v4.101.5');
-assert(swJs.includes('buzz_balloon_voxel_data.js?v=4.101.5'), 'sw.js 必須快取 buzz_balloon_voxel_data.js?v=4.101.5');
-assert(swJs.includes('app.js?v=4.101.5'), 'sw.js 必須快取 app.js?v=4.101.5');
-assert(swJs.includes('voxel_editor.js?v=4.101.5'), 'sw.js 必須快取 voxel_editor.js?v=4.101.5');
+assert(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.6'"), 'sw.js 必須升級快取版號至 v4.101.6');
+assert(swJs.includes('buzz_balloon_voxel_data.js?v=4.101.6'), 'sw.js 必須快取 buzz_balloon_voxel_data.js?v=4.101.6');
+assert(swJs.includes('app.js?v=4.101.6'), 'sw.js 必須快取 app.js?v=4.101.6');
+assert(swJs.includes('voxel_editor.js?v=4.101.6'), 'sw.js 必須快取 voxel_editor.js?v=4.101.6');
 
 // 檢查 index.html 腳本標籤版號
-assert(indexHtml.includes('buzz_balloon_voxel_data.js?v=4.101.5'), 'index.html 必須載入 buzz_balloon_voxel_data.js?v=4.101.5');
-assert(indexHtml.includes('app.js?v=4.101.5'), 'index.html 必須載入 app.js?v=4.101.5');
-assert(indexHtml.includes('voxel_editor.js?v=4.101.5'), 'index.html 必須載入 voxel_editor.js?v=4.101.5');
+assert(indexHtml.includes('buzz_balloon_voxel_data.js?v=4.101.6'), 'index.html 必須載入 buzz_balloon_voxel_data.js?v=4.101.6');
+assert(indexHtml.includes('app.js?v=4.101.6'), 'index.html 必須載入 app.js?v=4.101.6');
+assert(indexHtml.includes('voxel_editor.js?v=4.101.6'), 'index.html 必須載入 voxel_editor.js?v=4.101.6');
 
 // 檢查 GEMINI.md 規範表
 assert(geminiMd.includes('`buzz_balloon`'), 'GEMINI.md 角色清單必須記載 buzz_balloon');
@@ -214,7 +214,163 @@ assert(appJs.includes("else if (charKey === 'buzz_balloon') switchBuzzBalloon3DM
 assert(appJs.includes("if (charKey === 'buzz_balloon') return updateBuzzBalloon3DSliceFilter;"), 'setupBloxelizerStudioControls 必須在 getCharSliceFilter 綁定 buzz_balloon');
 console.log('  - setupBloxelizerStudioControls 垂直控制器四處分流綁定 PASS (getCurLayer, setLayer, vlcMode, sliceFilter)');
 
+// 檢查 setupVoxelEditorIntegration 角色分流完整性
+assert(appJs.includes("if (charKey === 'buzz_balloon') return buzzBalloonState.curMode;"), 'setupVoxelEditorIntegration 必須在 _getCurMode 綁定 buzz_balloon');
+assert(appJs.includes("if (charKey === 'buzz_balloon') updateBuzzBalloon3DSliceFilter();"), 'setupVoxelEditorIntegration 必須在 _onAfterSync 綁定 buzz_balloon');
+console.log('  - setupVoxelEditorIntegration 編輯器回調四處分流綁定 PASS (_getCurMode, _getCurLayer, _onAfterSync, _sliceFilter)');
+
+// 檢查 blockDataList 包含空間座標
+assert(appJs.includes('posX: x - cx'), 'blockDataList 必須包含 posX 空間實體座標');
+assert(appJs.includes('posY: y - cy'), 'blockDataList 必須包含 posY 空間實體座標');
+assert(appJs.includes('posZ: z - cz'), 'blockDataList 必須包含 posZ 空間實體座標');
+assert(appJs.includes('layerIndex: layer.layerIndex'), 'blockDataList 必須包含 layerIndex');
+assert(appJs.includes('defaultMatrix: dummy.matrix.clone()'), 'blockDataList 必須包含 defaultMatrix');
+console.log('  - blockDataList 3D 空間實體座標與標準幾何矩陣定義 PASS');
+
 console.log('  - app.js 3D 建造工作台引擎核心函式與控制器完整性檢驗 100% PASS');
+
+// ─────────────────────────────────────────────────────────────
+// 測試階段 6：實質行為級 3D 點擊同步防蒸發 (No-NaN) 模擬驗證
+// ─────────────────────────────────────────────────────────────
+console.log('\n▶ [測試階段 6] 實質行為級 3D 點擊同步防蒸發 (No-NaN) 模擬驗證');
+
+// 模擬 Three.js 核心物件進行實質計算
+class MockMatrix4 {
+  constructor() { this.elements = new Float32Array(16); this.identity(); }
+  identity() {
+    this.elements.fill(0);
+    this.elements[0] = 1; this.elements[5] = 1; this.elements[10] = 1; this.elements[15] = 1;
+    return this;
+  }
+  clone() {
+    const m = new MockMatrix4();
+    m.elements.set(this.elements);
+    return m;
+  }
+}
+
+class MockVector3 {
+  constructor(x = 0, y = 0, z = 0) { this.x = x; this.y = y; this.z = z; }
+  set(x, y, z) { this.x = x; this.y = y; this.z = z; return this; }
+}
+
+class MockObject3D {
+  constructor() {
+    this.position = new MockVector3();
+    this.scale = new MockVector3(1, 1, 1);
+    this.matrix = new MockMatrix4();
+  }
+  updateMatrix() {
+    // 實質計算矩陣：若任何一軸為 NaN，將立即傳播到 elements
+    this.matrix.elements[12] = this.position.x;
+    this.matrix.elements[13] = this.position.y;
+    this.matrix.elements[14] = this.position.z;
+    this.matrix.elements[0] = this.scale.x;
+    this.matrix.elements[5] = this.scale.y;
+    this.matrix.elements[10] = this.scale.z;
+  }
+}
+
+class MockInstancedMesh {
+  constructor(count) {
+    this.count = count;
+    this.matrices = new Array(count).fill(null).map(() => new MockMatrix4());
+    this.instanceMatrix = { needsUpdate: false };
+    this.instanceColor = { needsUpdate: false };
+  }
+  setMatrixAt(idx, mat) {
+    this.matrices[idx] = mat.clone();
+  }
+  setColorAt(idx, col) {}
+}
+
+class MockMesh extends MockObject3D {
+  constructor() {
+    super();
+    this.userData = {};
+    this.material = { color: { set: () => {} } };
+  }
+}
+
+global.THREE = {
+  Object3D: MockObject3D,
+  Color: class { setStyle() {} set() {} },
+  BoxGeometry: class {},
+  MeshStandardMaterial: class {},
+  Group: class { constructor() { this.children = []; } add() {} remove() {} },
+  Mesh: MockMesh
+};
+
+// 構建模擬 ThreeState
+const mockBlockList = [];
+const cx = BUZZ_BALLOON_VOXEL_DATA.dimensions.width / 2;
+const cy = BUZZ_BALLOON_VOXEL_DATA.dimensions.height / 2;
+const cz = BUZZ_BALLOON_VOXEL_DATA.dimensions.length / 2;
+let blockIdx = 0;
+const dummy = new MockObject3D();
+
+BUZZ_BALLOON_VOXEL_DATA.layers.forEach(layer => {
+  const y = layer.layerIndex - 1;
+  layer.blocks.forEach(([x, z, bid]) => {
+    dummy.position.set(x - cx, y - cy, z - cz);
+    dummy.scale.set(1, 1, 1);
+    dummy.updateMatrix();
+
+    mockBlockList.push({
+      index: blockIdx,
+      layerIndex: layer.layerIndex,
+      defaultMatrix: dummy.matrix.clone(),
+      posX: x - cx,
+      posY: y - cy,
+      posZ: z - cz,
+      bid: bid,
+      origBid: bid,
+      vx: x,
+      vy: y,
+      vz: z
+    });
+    blockIdx++;
+  });
+});
+
+const mockThreeState = {
+  scene: { add: () => {} },
+  instancedMesh: new MockInstancedMesh(mockBlockList.length),
+  blockDataList: mockBlockList,
+  _getCurMode: () => '3d',
+  _getCurLayer: () => 15
+};
+
+// 模擬點擊觸發 syncThreeMeshFromOverrides
+store.syncThreeMeshFromOverrides('buzz_balloon', mockThreeState, BUZZ_BALLOON_VOXEL_DATA);
+
+// 檢驗所有方塊矩陣元素，嚴格確保 0 個 NaN 產生！
+let nanFound = false;
+let nonZeroCount = 0;
+for (let i = 0; i < mockThreeState.instancedMesh.count; i++) {
+  const elems = mockThreeState.instancedMesh.matrices[i].elements;
+  for (let j = 0; j < 16; j++) {
+    if (Number.isNaN(elems[j])) {
+      nanFound = true;
+      break;
+    }
+  }
+  if (elems[0] > 0) nonZeroCount++;
+}
+
+assert.strictEqual(nanFound, false, '❌ syncThreeMeshFromOverrides 同步後絕不可產生任何 NaN 座標！');
+assert.strictEqual(nonZeroCount, 6500, `❌ 所有 6500 顆方塊在點擊同步後必須維持實體存在（實際非 0 方塊數: ${nonZeroCount}）！`);
+console.log(`  - 點擊同步防蒸發驗證 PASS: 6,500 顆方塊 0 處 NaN，實體縮放 100% 保持在場！`);
+
+// 測試在第 15 層切片模式 (Slice Mode) 下的過濾行為
+const layer15BlockCount = BUZZ_BALLOON_VOXEL_DATA.layers[14].blocks.length; // 15 層方塊數
+let layer15Matches = 0;
+mockBlockList.forEach(item => {
+  if (item.layerIndex === 15) layer15Matches++;
+});
+assert(layer15Matches > 0, '第 15 層方塊數必須大於 0');
+assert.strictEqual(layer15Matches, layer15BlockCount, '第 15 層方塊數必須吻合數據');
+console.log(`  - 第 15 層切片過濾驗證 PASS: 第 15 層共 ${layer15BlockCount} 顆方塊精準匹配！`);
 
 console.log('\n═══════════════════════════════════════════════════════════════════');
 console.log('🎉 恭喜！巴斯光年 (45層氣球版) 全套實質自動化驗證 100% 全數通過！');

@@ -10348,9 +10348,11 @@
       if (charKey === 'bulba28_v2' || charKey === 'bulbasaur28_v2') return bulba28V2State.curMode;
       if (charKey === 'bulbasaur' || charKey === 'bulba') return bulbaState.curMode;
       if (charKey === 'buzz') return buzzState.curMode;
+      if (charKey === 'buzz_balloon') return buzzBalloonState.curMode;
       if (charKey === 'ivysaur40' || charKey === 'ivysaur43') return ivysaur40State.curMode;
       if (charKey === 'ivysaur') return ivysaurState.curMode;
       if (charKey === 'venusaur80' || charKey === 'venusaur_80') return venusaur80State.curMode;
+      if (charKey === 'venusaur80_v2' || charKey === 'venusaur80v2') return venusaur80V2State.curMode;
       if (charKey === 'venusaur') return venusaurState.curMode;
       return '3d';
     };
@@ -10359,9 +10361,11 @@
       if (charKey === 'bulba28_v2' || charKey === 'bulbasaur28_v2') return bulba28V2State.curLayer;
       if (charKey === 'bulbasaur' || charKey === 'bulba') return bulbaState.curLayer;
       if (charKey === 'buzz') return buzzState.curLayer;
+      if (charKey === 'buzz_balloon') return buzzBalloonState.curLayer;
       if (charKey === 'ivysaur40' || charKey === 'ivysaur43') return ivysaur40State.curLayer;
       if (charKey === 'ivysaur') return ivysaurState.curLayer;
       if (charKey === 'venusaur80' || charKey === 'venusaur_80') return venusaur80State.curLayer;
+      if (charKey === 'venusaur80_v2' || charKey === 'venusaur80v2') return venusaur80V2State.curLayer;
       if (charKey === 'venusaur') return venusaurState.curLayer;
       return 1;
     };
@@ -10370,9 +10374,11 @@
       if (charKey === 'bulba28_v2' || charKey === 'bulbasaur28_v2') updateBulba28V23DSliceFilter();
       if (charKey === 'bulbasaur' || charKey === 'bulba') updateBulba3DSliceFilter();
       if (charKey === 'buzz') updateBuzz3DSliceFilter();
+      if (charKey === 'buzz_balloon') updateBuzzBalloon3DSliceFilter();
       if (charKey === 'ivysaur40' || charKey === 'ivysaur43') updateIvysaur403DSliceFilter();
       if (charKey === 'ivysaur') updateIvysaur3DSliceFilter();
       if (charKey === 'venusaur80' || charKey === 'venusaur_80') updateVenusaur803DSliceFilter();
+      if (charKey === 'venusaur80_v2' || charKey === 'venusaur80v2') updateVenusaur80V23DSliceFilter();
       if (charKey === 'venusaur') updateVenusaur3DSliceFilter();
     };
     threeState._sliceFilter = () => {
@@ -10380,9 +10386,11 @@
       if (charKey === 'bulba28_v2' || charKey === 'bulbasaur28_v2') updateBulba28V23DSliceFilter();
       if (charKey === 'bulbasaur' || charKey === 'bulba') updateBulba3DSliceFilter();
       if (charKey === 'buzz') updateBuzz3DSliceFilter();
+      if (charKey === 'buzz_balloon') updateBuzzBalloon3DSliceFilter();
       if (charKey === 'ivysaur40' || charKey === 'ivysaur43') updateIvysaur403DSliceFilter();
       if (charKey === 'ivysaur') updateIvysaur3DSliceFilter();
       if (charKey === 'venusaur80' || charKey === 'venusaur_80') updateVenusaur803DSliceFilter();
+      if (charKey === 'venusaur80_v2' || charKey === 'venusaur80v2') updateVenusaur80V23DSliceFilter();
       if (charKey === 'venusaur') updateVenusaur3DSliceFilter();
     };
 
@@ -14921,7 +14929,7 @@
     const blockDataList = [];
 
     data.layers.forEach((layer) => {
-      const y = layer.layerIndex;
+      const y = layer.layerIndex - 1;
       layer.blocks.forEach(([x, z, bid]) => {
         dummy.position.set(x - cx, y - cy, z - cz);
         dummy.scale.set(1, 1, 1);
@@ -14931,13 +14939,20 @@
         const pItem = data.palette[String(bid)] || { color: '#eaeaea' };
         color.setStyle(pItem.color);
         instancedMesh.setColorAt(idx, color);
+        if (ghostInstancedMesh) ghostInstancedMesh.setColorAt(idx, color);
 
         blockDataList.push({
           index: idx,
+          layerIndex: layer.layerIndex,
+          defaultMatrix: dummy.matrix.clone(),
+          posX: x - cx,
+          posY: y - cy,
+          posZ: z - cz,
+          bid: bid,
+          origBid: bid,
           vx: x,
           vy: y,
-          vz: z,
-          origBid: bid
+          vz: z
         });
         idx++;
       });
@@ -14982,58 +14997,99 @@
 
   function updateBuzzBalloon3DSliceFilter() {
     const t = buzzBalloonState.three;
-    if (!t.isInit || !t.instancedMesh) return;
-    const mode = buzzBalloonState.curMode;
+    if (!t || !t.isInit || !t.instancedMesh || !t.blockDataList || !t.blockDataList.length) return;
+
+    const isSlice = (buzzBalloonState.curMode === 'slice');
     const curLayer = buzzBalloonState.curLayer;
+    const isSingle = (t.layerFilterMode === 'single');
     const dummy = new THREE.Object3D();
     const data = BUZZ_BALLOON_VOXEL_DATA;
     const cx = data.dimensions.width / 2;
     const cy = data.dimensions.height / 2;
     const cz = data.dimensions.length / 2;
 
-    const ghostColor = new THREE.Color();
-    const isGhostActive = (typeof VoxelDeltaStore !== 'undefined' && VoxelDeltaStore.isGhostLayerActive());
+    const minL = (t.minLayer !== undefined) ? t.minLayer : (isSingle ? curLayer : 1);
+    const maxL = (t.maxLayer !== undefined) ? t.maxLayer : curLayer;
+    const isGhost = (typeof VoxelDeltaStore !== 'undefined' && VoxelDeltaStore.state && VoxelDeltaStore.state.ghostLayer);
+    const hasGhostMesh = !!t.ghostInstancedMesh;
+    const color = (typeof THREE !== 'undefined') ? new THREE.Color() : null;
 
-    t.blockDataList.forEach((b) => {
-      const vx = b.vx, vy = b.vy, vz = b.vz;
+    for (let i = 0; i < t.blockDataList.length; i++) {
+      const item = t.blockDataList[i];
+      const vx = Math.round(item.posX + cx);
+      const vy = Math.round(item.posY + cy);
+      const vz = Math.round(item.posZ + cz);
       const isDeleted = (typeof VoxelDeltaStore !== 'undefined' && VoxelDeltaStore.getEffectiveBid('buzz_balloon', vx, vy, vz) === -1);
-      const isVisible = !isDeleted && (mode === 'full' || (mode === 'slice' && vy <= curLayer));
-      if (isVisible) {
-        dummy.position.set(vx - cx, vy - cy, vz - cz);
-        dummy.scale.set(1, 1, 1);
-        dummy.updateMatrix();
-        t.instancedMesh.setMatrixAt(b.index, dummy.matrix);
-      } else {
-        dummy.scale.set(0, 0, 0);
-        dummy.updateMatrix();
-        t.instancedMesh.setMatrixAt(b.index, dummy.matrix);
-      }
 
-      if (t.ghostInstancedMesh) {
-        const isGhostVisible = !isDeleted && isGhostActive && (mode === 'slice' && vy === curLayer);
-        if (isGhostVisible) {
-          dummy.position.set(vx - cx, vy - cy, vz - cz);
-          dummy.scale.set(1.02, 1.02, 1.02);
-          dummy.updateMatrix();
-          t.ghostInstancedMesh.setMatrixAt(b.index, dummy.matrix);
-          const effBid = (typeof VoxelDeltaStore !== 'undefined') ? VoxelDeltaStore.getEffectiveBid('buzz_balloon', vx, vy, vz) : null;
-          const finalBid = (effBid !== null) ? effBid : b.origBid;
-          const pal = data.palette[String(finalBid)];
-          if (pal) ghostColor.setStyle(pal.color);
-          t.ghostInstancedMesh.setColorAt(b.index, ghostColor);
-        } else {
+      const inRange = (item.layerIndex >= minL && item.layerIndex <= maxL);
+      const isVisible = !isDeleted && (!isSlice || ((isSingle ? item.layerIndex === curLayer : item.layerIndex <= curLayer) && inRange));
+
+      if (isVisible) {
+        dummy.position.set(item.posX, item.posY, item.posZ);
+        if (isGhost && hasGhostMesh && item.layerIndex === maxL) {
           dummy.scale.set(0, 0, 0);
           dummy.updateMatrix();
-          t.ghostInstancedMesh.setMatrixAt(b.index, dummy.matrix);
+          t.instancedMesh.setMatrixAt(item.index, dummy.matrix);
+
+          dummy.scale.set(1.02, 1.02, 1.02);
+          dummy.updateMatrix();
+          t.ghostInstancedMesh.setMatrixAt(item.index, dummy.matrix);
+          const effBid = (typeof VoxelDeltaStore !== 'undefined') ? VoxelDeltaStore.getEffectiveBid('buzz_balloon', vx, vy, vz) : item.bid;
+          const finalBid = (effBid !== -1 && effBid !== undefined && effBid !== null) ? effBid : item.origBid;
+          const pal = data.palette[String(finalBid)];
+          if (pal && color) {
+            color.setStyle(pal.color);
+            t.ghostInstancedMesh.setColorAt(item.index, color);
+          }
+        } else {
+          dummy.scale.set(1, 1, 1);
+          dummy.updateMatrix();
+          t.instancedMesh.setMatrixAt(item.index, dummy.matrix);
+          if (hasGhostMesh) {
+            dummy.scale.set(0, 0, 0);
+            dummy.updateMatrix();
+            t.ghostInstancedMesh.setMatrixAt(item.index, dummy.matrix);
+          }
+        }
+      } else {
+        dummy.position.set(item.posX, item.posY, item.posZ);
+        dummy.scale.set(0, 0, 0);
+        dummy.updateMatrix();
+        t.instancedMesh.setMatrixAt(item.index, dummy.matrix);
+        if (hasGhostMesh) {
+          t.ghostInstancedMesh.setMatrixAt(item.index, dummy.matrix);
         }
       }
-    });
+    }
 
     t.instancedMesh.instanceMatrix.needsUpdate = true;
-    if (t.ghostInstancedMesh) {
+    if (hasGhostMesh) {
       t.ghostInstancedMesh.instanceMatrix.needsUpdate = true;
       if (t.ghostInstancedMesh.instanceColor) t.ghostInstancedMesh.instanceColor.needsUpdate = true;
     }
+
+    if (t.dynamicAddedGroup && t.dynamicAddedGroup.children) {
+      t.dynamicAddedGroup.children.forEach(cube => {
+        if (!cube.userData || !cube.userData.isDynamic) return;
+        const cubeLayer = cube.userData.voxelY + 1;
+        const inRange = (cubeLayer >= minL && cubeLayer <= maxL);
+        const hide = isSlice && !(inRange && (isSingle ? cubeLayer === curLayer : cubeLayer <= curLayer));
+        cube.scale.set(hide ? 0 : 1, hide ? 0 : 1, hide ? 0 : 1);
+        cube.visible = !hide;
+        if (cube.material) {
+          if (isGhost && cubeLayer === maxL && !hide) {
+            cube.material.transparent = true;
+            cube.material.opacity = 0.60;
+            cube.material.depthWrite = false;
+          } else {
+            cube.material.transparent = false;
+            cube.material.opacity = 1.0;
+            cube.material.depthWrite = true;
+          }
+        }
+      });
+    }
+
     requestThreeRender('buzz_balloon');
   }
 
