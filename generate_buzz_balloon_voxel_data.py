@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Pokopia 巴斯光年 (45層氣球版 / Buzz Lightyear Parade Balloon) 3D 體素資料庫生成腳本 (v4.101.11 - 像素級對稱五官與胸甲零雜斑版)
+Pokopia 巴斯光年 (45層氣球版 / Buzz Lightyear Parade Balloon) 3D 體素資料庫生成腳本 (v4.101.12 - 11層原版真實縱深長下巴英雄版)
 - 來源: Sketchfab 官方/高品質模型 UID aa573b92de754a268d693ffaedd16752
 - 特色:
   1. 完整套用 GLB 節點之世界變換矩陣，還原 34° 俯衝趴飛超人體態
@@ -123,78 +123,82 @@ def main():
         node_lower = node.lower()
 
         # -------------------------------------------------------------
-        # 1. 頭部與五官 (CL_head2) - 像素級對稱五官與飽滿紫色太空頭套
+        # 1. 頭部與五官 (CL_head2) - 原版 11 層真實縱深修長英雄臉盤、長下巴與自信五官
         # -------------------------------------------------------------
         if 'head' in node_lower:
             # 預設全頭部為紫色頭套 (purple_concrete, bid: 2)
             bids[:] = 2
             prio_local[:] = 80
 
-            # 像素級前臉與五官錨定 (第 34 ~ 39 層)
+            # 像素級前臉與五官錨定 (完整涵蓋第 29 ~ 39 層，徹底消滅紫色絡腮鬍)
             for i in range(len(bids)):
                 vx, vy, vz = vxs[i], tys[i], vzs[i]
-                # 兩側耳朵與後腦 (vx <= 15 或 vx >= 22 或 vz < 52) 以及頭頂 (vy >= 40)：絕對飽滿紫色頭套
-                if vx <= 15 or vx >= 22 or vz < 52 or vy >= 40:
+                # 兩側耳朵、耳後 (vx <= 14 或 vx >= 23)、後腦與後頸 (vz < 50)、頭頂 (vy >= 40)：絕對飽滿紫色頭套
+                if vx <= 14 or vx >= 23 or vz < 50 or vy >= 40:
                     bids[i] = 2
                     prio_local[i] = 90
-                elif vy == 39:
-                    # 額頭膚色 (白陶瓦)
-                    if 16 <= vx <= 21 and vz >= 53:
-                        bids[i] = 7
-                        prio_local[i] = 88
-                elif vy == 38:
-                    # 堅毅黑眉毛 (黑色混凝土) 與眉間膚色
-                    if vz >= 53:
-                        if vx in (16, 17) or vx in (20, 21):
-                            bids[i] = 6
-                            prio_local[i] = 98
-                        elif vx in (18, 19):
-                            bids[i] = 7
+                # 第 29 ~ 32 層：巴斯光年標誌性長下巴與英雄下顎骨 (徹底解放膚色，消滅絡腮鬍！)
+                elif 29 <= vy <= 32:
+                    if vz >= 51:
+                        if vy == 31 and vx in (18, 19) and vz >= 54:
+                            bids[i] = 6 # 經典旋渦凹陷下巴 (dimple chin swirl)
+                            prio_local[i] = 92
+                        else:
+                            bids[i] = 7 # 純淨白陶瓦膚色
                             prio_local[i] = 88
+                # 第 33 ~ 34 層：自信微笑弧線 (與眼睛保持正確距離，不再被壓縮)
+                elif 33 <= vy <= 34:
+                    if vz >= 50:
+                        if vy == 33 and 17 <= vx <= 20 and vz >= 54:
+                            bids[i] = 6 # 自信微笑主唇線
+                            prio_local[i] = 94
+                        elif vy == 34 and vx in (19, 20) and vz >= 54:
+                            bids[i] = 6 # 微揚嘴角弧度
+                            prio_local[i] = 93
+                        else:
+                            bids[i] = 7 # 臉頰膚色
+                            prio_local[i] = 88
+                # 第 35 ~ 36 層：立體顴骨與挺拔鼻樑
+                elif 35 <= vy <= 36:
+                    if vz >= 50:
+                        bids[i] = 7 # 臉頰與鼻樑膚色
+                        prio_local[i] = 88
+                # 第 37 層：完美對稱靈動雙眼 (石英眼白 + 天藍虹膜 + 黑色瞳孔)
                 elif vy == 37:
-                    # 完美對稱雙眼 (石英眼白 + 天藍虹膜 + 黑色瞳孔)
-                    if vz >= 53:
+                    if vz >= 51:
                         if vx == 16:
                             bids[i] = 10 # 右眼外側眼白 (平滑石英)
                             prio_local[i] = 96
                         elif vx == 17:
-                            if vz >= 55:
-                                bids[i] = 6 # 右眼黑瞳孔
-                                prio_local[i] = 99
-                            else:
-                                bids[i] = 4 # 右眼天藍虹膜
-                                prio_local[i] = 97
+                            if vz >= 54: bids[i] = 6 # 右眼黑瞳孔
+                            else: bids[i] = 4 # 右眼天藍虹膜
+                            prio_local[i] = 98
                         elif vx in (18, 19):
                             bids[i] = 7 # 鼻樑膚色
                             prio_local[i] = 88
                         elif vx == 20:
-                            if vz >= 55:
-                                bids[i] = 6 # 左眼黑瞳孔
-                                prio_local[i] = 99
-                            else:
-                                bids[i] = 4 # 左眼天藍虹膜
-                                prio_local[i] = 97
+                            if vz >= 54: bids[i] = 6 # 左眼黑瞳孔
+                            else: bids[i] = 4 # 左眼天藍虹膜
+                            prio_local[i] = 98
                         elif vx == 21:
                             bids[i] = 10 # 左眼外側眼白 (平滑石英)
                             prio_local[i] = 96
-                elif vy == 36:
-                    # 雙頰膚色 (白陶瓦)
-                    if 16 <= vx <= 21 and vz >= 52:
-                        bids[i] = 7
-                        prio_local[i] = 88
-                elif vy == 35:
-                    # 微笑嘴唇與臉頰
-                    if 16 <= vx <= 21 and vz >= 52:
-                        if vx in (18, 19) and vz >= 55:
-                            bids[i] = 6 # 自信微笑微凹紋理
-                            prio_local[i] = 92
                         else:
                             bids[i] = 7
                             prio_local[i] = 88
-                elif vy == 34:
-                    # 下巴收合膚色
-                    if 17 <= vx <= 20 and vz >= 52:
-                        bids[i] = 7
+                # 第 38 層：堅毅微揚黑眉
+                elif vy == 38:
+                    if vz >= 52:
+                        if vx in (16, 17) or vx in (20, 21):
+                            bids[i] = 6 # 對稱黑眉毛
+                            prio_local[i] = 98
+                        else:
+                            bids[i] = 7 # 眉間額頭膚色
+                            prio_local[i] = 88
+                # 第 39 層：寬闊額頭平滑過渡
+                elif vy == 39:
+                    if 16 <= vx <= 21 and vz >= 52:
+                        bids[i] = 7 # 額頭膚色
                         prio_local[i] = 88
 
         # -------------------------------------------------------------
@@ -407,6 +411,13 @@ def main():
     # 3. 檢查平滑石英 (bid: 10) 總數：鎖定在 6 ~ 30 顆之間 (對稱眼白，絕無白面具眼罩)
     assert 6 <= b_counts.get(10, 0) <= 30, f"平滑石英數異常：{b_counts.get(10, 0)}，應在 6 ~ 30 之間！"
 
+    # 4. 檢查膚色方塊 (bid: 7) 總數：鎖定在 120 ~ 220 顆之間 (11 層修長英雄臉盤，無絡腮鬍)
+    assert 120 <= b_counts.get(7, 0) <= 220, f"膚色方塊數異常：{b_counts.get(7, 0)}，應在 120 ~ 220 之間！"
+
+    # 5. 檢查第 29~32 層長下巴膚色存在 (徹底消滅紫色絡腮鬍)
+    chin_skin = [bid for (x, vy, z), (bid, pr) in voxel_grid.items() if 29 <= vy <= 32 and bid == 7]
+    assert len(chin_skin) >= 40, f"第 29~32 層長下巴膚色數過少：{len(chin_skin)}，絡腮鬍未清除！"
+
     print(f"=== [4/4] 封裝並寫入 {OUTPUT_JS} ===")
     layers_output = []
     for y in range(1, TARGET_HEIGHT + 1):
@@ -439,11 +450,11 @@ def main():
 
     with open(OUTPUT_JS, 'w', encoding='utf-8') as f:
         f.write('/**\n')
-        f.write(' * Pokopia 巴斯光年 (45層氣球版 / Buzz Lightyear Parade Balloon) 3D 方塊建造資料庫 (v4.101.11 - 像素級對稱五官與胸甲零雜斑版)\n')
+        f.write(' * Pokopia 巴斯光年 (45層氣球版 / Buzz Lightyear Parade Balloon) 3D 方塊建造資料庫 (v4.101.12 - 11層原版真實縱深長下巴英雄版)\n')
         f.write(' * 姿勢來源: Sketchfab 3D UID aa573b92de754a268d693ffaedd16752 (巴斯光年遊行飛天氣球)\n')
         f.write(f' * 規格：寬 {width} × 高 {height} × 深 {depth} (精準 45 層切片)\n')
         f.write(f' * 總方塊數：{len(final_grid):,} 顆角色純本體 (超人俯衝飛行姿態)\n')
-        f.write(' * 特點：像素級對稱五官神態、飽滿圓弧紫色頭套(消滅禿頭)、自然眼神無假面具眼罩、金屬灰肩關節、胸甲零雜斑\n')
+        f.write(' * 特點：11層修長英雄臉型、標誌性長下巴與旋渦凹痕、飽滿紫色頭套(消滅絡腮鬍與禿頭)、自信微揚笑容、靈動對稱雙眼、胸甲零雜斑\n')
         f.write(' */\n')
         f.write('const BUZZ_BALLOON_VOXEL_DATA = ')
         f.write(json.dumps(model_data, ensure_ascii=False, separators=(',', ':')))
