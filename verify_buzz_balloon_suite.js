@@ -90,8 +90,16 @@ assert(distHtml.includes('id="paneBuzzBalloon"'), 'dist_offline/index.html 必�
 assert(indexHtml.includes('buzz_balloon_voxel_data.js'), 'index.html 必須載入 buzz_balloon_voxel_data.js');
 assert(distHtml.includes('buzz_balloon_voxel_data.js'), 'dist_offline/index.html 必須載入 buzz_balloon_voxel_data.js');
 
-// 檢查 sw.js 快取
-assert(swJs.includes('buzz_balloon_voxel_data.js'), 'sw.js 必須快取 buzz_balloon_voxel_data.js');
+// 檢查 sw.js 快取與版號
+assert(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.5'"), 'sw.js 必須升級快取版號至 v4.101.5');
+assert(swJs.includes('buzz_balloon_voxel_data.js?v=4.101.5'), 'sw.js 必須快取 buzz_balloon_voxel_data.js?v=4.101.5');
+assert(swJs.includes('app.js?v=4.101.5'), 'sw.js 必須快取 app.js?v=4.101.5');
+assert(swJs.includes('voxel_editor.js?v=4.101.5'), 'sw.js 必須快取 voxel_editor.js?v=4.101.5');
+
+// 檢查 index.html 腳本標籤版號
+assert(indexHtml.includes('buzz_balloon_voxel_data.js?v=4.101.5'), 'index.html 必須載入 buzz_balloon_voxel_data.js?v=4.101.5');
+assert(indexHtml.includes('app.js?v=4.101.5'), 'index.html 必須載入 app.js?v=4.101.5');
+assert(indexHtml.includes('voxel_editor.js?v=4.101.5'), 'index.html 必須載入 voxel_editor.js?v=4.101.5');
 
 // 檢查 GEMINI.md 規範表
 assert(geminiMd.includes('`buzz_balloon`'), 'GEMINI.md 角色清單必須記載 buzz_balloon');
@@ -176,11 +184,21 @@ assert.strictEqual(hydrated['10,20,30'], 4, 'hydrateFromCloud 必須成功水合
 console.log('  - 雲端原子字串包封裝與水合還原 PASS');
 
 // ─────────────────────────────────────────────────────────────
-// 測試階段 5：app.js 模組介面與生命週期狀態檢驗
+// 測試階段 5：app.js 模組介面、控制器綁定與語法檢驗
 // ─────────────────────────────────────────────────────────────
-console.log('\n▶ [測試階段 5] app.js 生命週期與 API 介面檢驗');
+console.log('\n▶ [測試階段 5] app.js 生命週期、控制器綁定與語法檢驗');
 const appJs = fs.readFileSync(path.join(__dirname, 'app.js'), 'utf8');
 
+// 靜態語法編譯檢查
+const { execSync } = require('child_process');
+try {
+  execSync('node -c app.js', { stdio: 'pipe' });
+  console.log('  - app.js 靜態語法檢查 (node -c) PASS: 0 語法錯誤');
+} catch (e) {
+  assert.fail(`app.js 存在語法錯誤: ${e.message}`);
+}
+
+// 核心函式存在性
 assert(appJs.includes('buzzBalloonState'), 'app.js 必須包含 buzzBalloonState');
 assert(appJs.includes('switchBuzzBalloon3DMode'), 'app.js 必須包含 switchBuzzBalloon3DMode');
 assert(appJs.includes('setBuzzBalloonLayer'), 'app.js 必須包含 setBuzzBalloonLayer');
@@ -189,7 +207,14 @@ assert(appJs.includes('initBuzzBalloonThreeEngine'), 'app.js 必須包含 initBu
 assert(appJs.includes('updateBuzzBalloon3DSliceFilter'), 'app.js 必須包含 updateBuzzBalloon3DSliceFilter');
 assert(appJs.includes('PokopiaBuzzBalloon'), 'app.js 必須暴露 window.PokopiaBuzzBalloon');
 
-console.log('  - app.js 3D 建造工作台引擎核心函式完整性檢驗 100% PASS');
+// 檢查 setupBloxelizerStudioControls 角色分流完整性
+assert(appJs.includes("if (charKey === 'buzz_balloon') return buzzBalloonState.curLayer;"), 'setupBloxelizerStudioControls 必須在 getCharCurLayer 綁定 buzz_balloon');
+assert(appJs.includes("else if (charKey === 'buzz_balloon') setBuzzBalloonLayer(targetY, immediate);"), 'setupBloxelizerStudioControls 必須在 setCharLayer 綁定 buzz_balloon');
+assert(appJs.includes("else if (charKey === 'buzz_balloon') switchBuzzBalloon3DMode('slice');"), 'setupBloxelizerStudioControls 必須在 activateVlcSliceMode 綁定 buzz_balloon');
+assert(appJs.includes("if (charKey === 'buzz_balloon') return updateBuzzBalloon3DSliceFilter;"), 'setupBloxelizerStudioControls 必須在 getCharSliceFilter 綁定 buzz_balloon');
+console.log('  - setupBloxelizerStudioControls 垂直控制器四處分流綁定 PASS (getCurLayer, setLayer, vlcMode, sliceFilter)');
+
+console.log('  - app.js 3D 建造工作台引擎核心函式與控制器完整性檢驗 100% PASS');
 
 console.log('\n═══════════════════════════════════════════════════════════════════');
 console.log('🎉 恭喜！巴斯光年 (45層氣球版) 全套實質自動化驗證 100% 全數通過！');

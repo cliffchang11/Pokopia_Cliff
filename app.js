@@ -9355,8 +9355,11 @@
       if (charKey === 'bulbasaur28' || charKey === 'bulba28') return bulba28State.curLayer;
       if (charKey === 'bulbasaur' || charKey === 'bulba') return bulbaState.curLayer;
       if (charKey === 'buzz') return buzzState.curLayer;
+      if (charKey === 'buzz_balloon') return buzzBalloonState.curLayer;
       if (charKey === 'ivysaur40' || charKey === 'ivysaur43') return ivysaur40State.curLayer;
       if (charKey === 'ivysaur') return ivysaurState.curLayer;
+      if (charKey === 'venusaur80') return venusaur80State.curLayer;
+      if (charKey === 'venusaur80_v2') return venusaur80V2State.curLayer;
       if (charKey === 'venusaur') return venusaurState.curLayer;
       return 1;
     };
@@ -9439,8 +9442,11 @@
       else if (charKey === 'bulba28_v2' || charKey === 'bulbasaur28_v2') setBulba28V2Layer(targetY, immediate);
       else if (charKey === 'bulbasaur' || charKey === 'bulba') setBulbaLayer(targetY, immediate);
       else if (charKey === 'buzz') setBuzzLayer(targetY, immediate);
+      else if (charKey === 'buzz_balloon') setBuzzBalloonLayer(targetY, immediate);
       else if (charKey === 'ivysaur40' || charKey === 'ivysaur43') setIvysaur40Layer(targetY, immediate);
       else if (charKey === 'ivysaur') setIvysaurLayer(targetY, immediate);
+      else if (charKey === 'venusaur80') setVenusaur80Layer(targetY, immediate);
+      else if (charKey === 'venusaur80_v2') setVenusaur80V2Layer(targetY, immediate);
       else if (charKey === 'venusaur') setVenusaurLayer(targetY, immediate);
     };
 
@@ -9450,8 +9456,11 @@
       else if (charKey === 'bulba28_v2' || charKey === 'bulbasaur28_v2') switchBulba28V23DMode('slice');
       else if (charKey === 'bulbasaur' || charKey === 'bulba') switchBulba3DMode('slice');
       else if (charKey === 'buzz') switchBuzz3DMode('slice');
+      else if (charKey === 'buzz_balloon') switchBuzzBalloon3DMode('slice');
       else if (charKey === 'ivysaur40' || charKey === 'ivysaur43') switchIvysaur403DMode('slice');
       else if (charKey === 'ivysaur') switchIvysaur3DMode('slice');
+      else if (charKey === 'venusaur80') switchVenusaur803DMode('slice');
+      else if (charKey === 'venusaur80_v2') switchVenusaur80V23DMode('slice');
       else if (charKey === 'venusaur') switchVenusaur3DMode('slice');
     };
 
@@ -9460,8 +9469,11 @@
       if (charKey === 'bulba28_v2' || charKey === 'bulbasaur28_v2') return updateBulba28V23DSliceFilter;
       if (charKey === 'bulbasaur' || charKey === 'bulba') return updateBulba3DSliceFilter;
       if (charKey === 'buzz') return updateBuzz3DSliceFilter;
+      if (charKey === 'buzz_balloon') return updateBuzzBalloon3DSliceFilter;
       if (charKey === 'ivysaur40' || charKey === 'ivysaur43') return updateIvysaur403DSliceFilter;
       if (charKey === 'ivysaur') return updateIvysaur3DSliceFilter;
+      if (charKey === 'venusaur80') return updateVenusaur803DSliceFilter;
+      if (charKey === 'venusaur80_v2') return updateVenusaur80V23DSliceFilter;
       if (charKey === 'venusaur') return updateVenusaur3DSliceFilter;
       return () => {};
     };
