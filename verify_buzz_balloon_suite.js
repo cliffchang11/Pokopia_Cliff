@@ -32,6 +32,7 @@ const dim = BUZZ_BALLOON_VOXEL_DATA.dimensions;
 console.log(`  - 幾何尺寸: 寬 ${dim.width} × 高 ${dim.height} × 深 ${dim.length}`);
 assert.strictEqual(dim.height, 45, '模型高度必須精準等於 45 層');
 assert(dim.width > 20 && dim.length > 20, '模型長寬比例必須符合 3D 空間網格');
+assert(dim.length > dim.width, `趴飛姿態長度 (${dim.length}) 應大於寬度 (${dim.width})`);
 
 const totalBlocks = BUZZ_BALLOON_VOXEL_DATA.totalBlocks;
 console.log(`  - 方塊總數: ${totalBlocks.toLocaleString()} 顆`);
@@ -58,7 +59,8 @@ assert(Number(totalMat['3']) > 0, '必須包含紅色機翼/按鈕方塊 (3: red
 assert(Number(totalMat['4']) > 0, '必須包含藍色胸章方塊 (4: blue_concrete)');
 assert(Number(totalMat['6']) > 0, '必須包含黑色瞳孔/眉毛方塊 (6: black_concrete)');
 assert(Number(totalMat['7']) > 0, '必須包含膚色臉部方塊 (7: white_terracotta)');
-console.log('  - 特徵色彩檢驗 PASS (白裝甲、黃綠胸甲、紫頭套、紅翼尖、藍徽章、黑眉眼、肉膚色均存在)');
+assert(Number(totalMat['6']) < 100, `黑色五官方塊應為精緻局部點綴 (實際 ${totalMat['6']} 顆)，不可過量覆蓋胸前`);
+console.log('  - 特徵色彩檢驗 PASS (白裝甲、黃綠胸甲、紫頭套、紅翼尖、藍徽章、黑眉眼、肉膚色均存在且乾淨純淨)');
 
 // ─────────────────────────────────────────────────────────────
 // 測試階段 2：index.html、dist_offline/index.html、sw.js、GEMINI.md 規格完整性
@@ -91,15 +93,15 @@ assert(indexHtml.includes('buzz_balloon_voxel_data.js'), 'index.html 必須載�
 assert(distHtml.includes('buzz_balloon_voxel_data.js'), 'dist_offline/index.html 必須載入 buzz_balloon_voxel_data.js');
 
 // 檢查 sw.js 快取與版號
-assert(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.6'"), 'sw.js 必須升級快取版號至 v4.101.6');
-assert(swJs.includes('buzz_balloon_voxel_data.js?v=4.101.6'), 'sw.js 必須快取 buzz_balloon_voxel_data.js?v=4.101.6');
-assert(swJs.includes('app.js?v=4.101.6'), 'sw.js 必須快取 app.js?v=4.101.6');
-assert(swJs.includes('voxel_editor.js?v=4.101.6'), 'sw.js 必須快取 voxel_editor.js?v=4.101.6');
+assert(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.7'"), 'sw.js 必須升級快取版號至 v4.101.7');
+assert(swJs.includes('buzz_balloon_voxel_data.js?v=4.101.7'), 'sw.js 必須快取 buzz_balloon_voxel_data.js?v=4.101.7');
+assert(swJs.includes('app.js?v=4.101.7'), 'sw.js 必須快取 app.js?v=4.101.7');
+assert(swJs.includes('voxel_editor.js?v=4.101.7'), 'sw.js 必須快取 voxel_editor.js?v=4.101.7');
 
 // 檢查 index.html 腳本標籤版號
-assert(indexHtml.includes('buzz_balloon_voxel_data.js?v=4.101.6'), 'index.html 必須載入 buzz_balloon_voxel_data.js?v=4.101.6');
-assert(indexHtml.includes('app.js?v=4.101.6'), 'index.html 必須載入 app.js?v=4.101.6');
-assert(indexHtml.includes('voxel_editor.js?v=4.101.6'), 'index.html 必須載入 voxel_editor.js?v=4.101.6');
+assert(indexHtml.includes('buzz_balloon_voxel_data.js?v=4.101.7'), 'index.html 必須載入 buzz_balloon_voxel_data.js?v=4.101.7');
+assert(indexHtml.includes('app.js?v=4.101.7'), 'index.html 必須載入 app.js?v=4.101.7');
+assert(indexHtml.includes('voxel_editor.js?v=4.101.7'), 'index.html 必須載入 voxel_editor.js?v=4.101.7');
 
 // 檢查 GEMINI.md 規範表
 assert(geminiMd.includes('`buzz_balloon`'), 'GEMINI.md 角色清單必須記載 buzz_balloon');
@@ -359,8 +361,8 @@ for (let i = 0; i < mockThreeState.instancedMesh.count; i++) {
 }
 
 assert.strictEqual(nanFound, false, '❌ syncThreeMeshFromOverrides 同步後絕不可產生任何 NaN 座標！');
-assert.strictEqual(nonZeroCount, 6500, `❌ 所有 6500 顆方塊在點擊同步後必須維持實體存在（實際非 0 方塊數: ${nonZeroCount}）！`);
-console.log(`  - 點擊同步防蒸發驗證 PASS: 6,500 顆方塊 0 處 NaN，實體縮放 100% 保持在場！`);
+assert.strictEqual(nonZeroCount, totalBlocks, `❌ 所有 ${totalBlocks} 顆方塊在點擊同步後必須維持實體存在（實際非 0 方塊數: ${nonZeroCount}）！`);
+console.log(`  - 點擊同步防蒸發驗證 PASS: ${totalBlocks.toLocaleString()} 顆方塊 0 處 NaN，實體縮放 100% 保持在場！`);
 
 // 測試在第 15 層切片模式 (Slice Mode) 下的過濾行為
 const layer15BlockCount = BUZZ_BALLOON_VOXEL_DATA.layers[14].blocks.length; // 15 層方塊數

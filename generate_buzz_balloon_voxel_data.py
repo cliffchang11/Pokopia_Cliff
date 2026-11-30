@@ -1,12 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Pokopia 巴斯光年 (45層氣球版 / Buzz Lightyear Parade Balloon) 3D 體素資料庫生成腳本
+Pokopia 巴斯光年 (45層氣球版 / Buzz Lightyear Parade Balloon) 3D 體素資料庫生成腳本 (v4.101.7)
 - 來源: Sketchfab 官方/高品質模型 UID aa573b92de754a268d693ffaedd16752
 - 特色:
-  1. 感恩節遊行飛天氣球經典水平飛行姿態 (Superman flying pose)
+  1. 完整套用 GLB 節點之世界變換矩陣 (World Transform Matrix)，完美還原感恩節遊行飛天氣球原生 34° 俯衝趴飛超人體態
   2. 嚴格鎖定連續 45 層 (Y = 1 ~ 45)，無任何空層或斷層
-  3. 高傳真還原五官神態 (眉眼、膚色、下巴)、白裝甲、黃綠胸甲、紫頭套、紅翼尖
+  3. 純淨高傳真卡通原色 (Clean Toon Palette)：
+     - 太空服本體為純淨白混凝土 (white_concrete) 與平滑石英 (smooth_quartz)
+     - 胸甲為鮮豔黃綠色 (lime_concrete)
+     - 胸前立體三原色按鈕：紅 (red_concrete)、藍 (blue_concrete)、黃 (yellow_concrete)
+     - 臉部五官神態：自然膚色 (white_terracotta)、黑眉毛與黑瞳孔 (black_concrete)、白眼球 (smooth_quartz)
+     - 紫色頭套、關節球、鞋底與排氣接頭 (purple_concrete)
+     - 紅色機翼尖端與雷射按鈕 (red_concrete)
+     - 徹底根除胸腹部陰影黑斑與 UV 髒污
 - 輸出: buzz_balloon_voxel_data.js (常數名: BUZZ_BALLOON_VOXEL_DATA)
 """
 
@@ -36,179 +43,62 @@ MC_PALETTE = [
     {'id': 10, 'key': 'smooth_quartz', 'name': '平滑石英', 'color': '#ffffff', 'rgb': np.array([255, 255, 255]), 'raw': 'minecraft:smooth_quartz'},
 ]
 
+# 優先級：五官眉眼細節 > 特徵色 (紅藍黃綠紫) > 膚色 > 白色太空服裝甲底色
 PRIORITY = {
-    6: 100,  # 眉毛、瞳孔黑
+    6: 100,  # 眉毛、瞳孔黑 (僅限臉部五官)
+    10: 95,  # 眼白
     7: 90,   # 臉部膚色
-    10: 85,  # 眼白、反光白
-    3: 80,   # 紅色翼尖、按鈕
-    4: 75,   # 藍色胸章
-    5: 70,   # 黃色按鈕
-    1: 65,   # 淺綠胸甲、膝圈
-    8: 60,   # 深綠裝甲
-    2: 55,   # 紫色頭套、機翼基座
-    9: 50,   # 灰色機械頸環
-    0: 40    # 白色裝甲底色
+    3: 85,   # 紅色翼尖、按鈕
+    4: 80,   # 藍色按鈕
+    5: 80,   # 黃色按鈕
+    1: 75,   # 淺綠胸甲、膝圈、翼飾
+    8: 70,   # 深綠
+    2: 65,   # 紫色頭套、關節、翼座
+    0: 50,   # 白色主裝甲
+    9: 30,   # 灰色
 }
-
-def map_rgb_batch(rgbs, mesh_name=''):
-    R = rgbs[:, 0].astype(float)
-    G = rgbs[:, 1].astype(float)
-    B = rgbs[:, 2].astype(float)
-    res = np.full(len(rgbs), -1, dtype=int)
-
-    # 1. 臉部五官特化 (CL_head2)
-    if 'head' in mesh_name.lower():
-        # 黑眉毛、黑瞳孔、深邃邊緣
-        is_black = (res == -1) & (R < 50) & (G < 50) & (B < 50)
-        res[is_black] = 6
-
-        # 膚色 (臉部正面)
-        is_skin = (res == -1) & (R > 180) & (G > 140) & (G < 225) & (B > 110) & (B < 200) & (R > G) & (G > B)
-        res[is_skin] = 7
-
-        # 眼白 / 純白牙齒
-        is_eye_white = (res == -1) & (R > 230) & (G > 230) & (B > 230)
-        res[is_eye_white] = 10
-
-        # 紫色頭套
-        is_purple = (res == -1) & (B > G + 15) & (R > G + 10)
-        res[is_purple] = 2
-
-    # 2. 機翼與噴射背包 (jetpack)
-    if 'jetpack' in mesh_name.lower():
-        # 紅色機翼末端
-        is_red = (res == -1) & (R > 170) & (G < 70) & (B < 70)
-        res[is_red] = 3
-
-        # 綠色機翼飾條
-        is_lime = (res == -1) & (G > 140) & (G > R + 30) & (G > B + 30)
-        res[is_lime] = 1
-
-        # 紫色噴射引擎 / 接環
-        is_purple = (res == -1) & (B > G + 15) & (R > G + 10)
-        res[is_purple] = 2
-
-    # 3. 胸甲 (chest plate)
-    if 'chest plate' in mesh_name.lower() or 'plate' in mesh_name.lower():
-        # 紅色按鈕
-        is_red = (res == -1) & (R > 160) & (G < 80) & (B < 80)
-        res[is_red] = 3
-
-        # 藍色按鈕
-        is_blue = (res == -1) & (B > 160) & (B > R + 40)
-        res[is_blue] = 4
-
-        # 黃色按鈕
-        is_yellow = (res == -1) & (R > 180) & (G > 160) & (B < 100)
-        res[is_yellow] = 5
-
-        # 淺綠色胸甲本體
-        is_lime = (res == -1) & (G > 130) & (G > R + 25) & (G > B + 25)
-        res[is_lime] = 1
-
-        # 紫色肩甲連結
-        is_purple = (res == -1) & (B > G + 15) & (R > G + 10)
-        res[is_purple] = 2
-
-    # 4. 手臂與雷射 (arm)
-    if 'arm' in mesh_name.lower():
-        # 右手雷射紅按鈕
-        is_laser_red = (res == -1) & (R > 160) & (G < 70) & (B < 70)
-        res[is_laser_red] = 3
-
-        # 綠色手臂環
-        is_lime = (res == -1) & (G > 130) & (G > R + 25) & (G > B + 25)
-        res[is_lime] = 1
-
-        # 紫色關節球
-        is_purple = (res == -1) & (B > G + 15) & (R > G + 10)
-        res[is_purple] = 2
-
-    # 5. 雙腿與鞋底 (legs)
-    if 'leg' in mesh_name.lower():
-        # 紫色鞋底
-        is_purple = (res == -1) & (B > G + 15) & (R > G + 10)
-        res[is_purple] = 2
-
-        # 綠色膝蓋片
-        is_lime = (res == -1) & (G > 130) & (G > R + 25) & (G > B + 25)
-        res[is_lime] = 1
-
-    # 6. 通用色彩判定 (白色裝甲、黑色線條、深綠、灰色)
-    # 純黑線條
-    is_black_gen = (res == -1) & (R < 40) & (G < 40) & (B < 40)
-    res[is_black_gen] = 6
-
-    # 紅色
-    is_red_gen = (res == -1) & (R > 160) & (G < 70) & (B < 70)
-    res[is_red_gen] = 3
-
-    # 藍色
-    is_blue_gen = (res == -1) & (B > 150) & (B > R + 30) & (B > G + 20)
-    res[is_blue_gen] = 4
-
-    # 黃色
-    is_yellow_gen = (res == -1) & (R > 170) & (G > 160) & (B < 100)
-    res[is_yellow_gen] = 5
-
-    # 綠色
-    is_lime_gen = (res == -1) & (G > 135) & (G > R + 20) & (G > B + 20)
-    res[is_lime_gen] = 1
-
-    is_dark_green = (res == -1) & (G > 90) & (G > R + 15) & (G > B + 15)
-    res[is_dark_green] = 8
-
-    # 紫色
-    is_purple_gen = (res == -1) & (B > G + 12) & (R > G + 8) & (B > 90)
-    res[is_purple_gen] = 2
-
-    # 白色主裝甲 (高亮度且色彩平衡)
-    is_white_gen = (res == -1) & (R > 150) & (G > 150) & (B > 150)
-    res[is_white_gen] = 0
-
-    # 7. 歐氏距離 fallback
-    unresolved_idx = np.where(res == -1)[0]
-    if len(unresolved_idx) > 0:
-        pal_rgbs = np.array([m['rgb'] for m in MC_PALETTE])
-        pal_ids = np.array([m['id'] for m in MC_PALETTE])
-        unres_rgbs = rgbs[unresolved_idx]
-        diff = unres_rgbs[:, None, :] - pal_rgbs[None, :, :]
-        sq_dist = (diff ** 2).sum(axis=2)
-        best_pal = np.argmin(sq_dist, axis=1)
-        res[unresolved_idx] = pal_ids[best_pal]
-
-    return res
 
 def main():
     start_t = time.time()
-    print(f"=== [1/4] 載入巴斯光年氣球版 3D 模型: {GLB_PATH} ===")
+    print(f"=== [1/4] 載入巴斯光年氣球版 3D 模型與節點矩陣: {GLB_PATH} ===")
     scene = trimesh.load(GLB_PATH)
 
-    all_verts = np.concatenate([geom.vertices for geom in scene.geometry.values()], axis=0)
+    # 1. 計算所有節點在世界座標系下的頂點邊界
+    all_world_nodes = []
+    for node in scene.graph.nodes_geometry:
+        transform, geom_name = scene.graph[node]
+        geom = scene.geometry[geom_name]
+        w_verts = trimesh.transformations.transform_points(geom.vertices, transform)
+        all_world_nodes.append(w_verts)
+
+    all_verts = np.concatenate(all_world_nodes, axis=0)
     min_b = all_verts.min(axis=0)
     max_b = all_verts.max(axis=0)
-    print(f"  原始邊界: X=[{min_b[0]:.2f}, {max_b[0]:.2f}], Y=[{min_b[1]:.2f}, {max_b[1]:.2f}], Z=[{min_b[2]:.2f}, {max_b[2]:.2f}]")
+    print(f"  世界邊界: X=[{min_b[0]:.4f}, {max_b[0]:.4f}], Y=[{min_b[1]:.4f}, {max_b[1]:.4f}], Z=[{min_b[2]:.4f}, {max_b[2]:.4f}]")
 
     orig_height = max_b[1] - min_b[1]
     scale = (TARGET_HEIGHT - 1.0) / orig_height
     print(f"  高度縮放比例: {scale:.6f} (目標 {TARGET_HEIGHT} 層)")
 
-    # 對稱中心 X
+    # 對稱中心 (以 X 為對稱軸，Y 為垂直層數，Z 為縱深前後)
     cx = (min_b[0] + max_b[0]) / 2.0
     min_y = min_b[1]
     cz = (min_b[2] + max_b[2]) / 2.0
+    print(f"  對稱與中心點: cx={cx:.4f}, min_y={min_y:.4f}, cz={cz:.4f}")
 
     voxel_grid = {}
 
-    print(f"=== [2/4] 高精度表面體素化與色彩取樣 ===")
-    for name, geom in scene.geometry.items():
+    print(f"=== [2/4] 世界座標表面體素化與純淨卡通調色 ===")
+    for node in scene.graph.nodes_geometry:
         t0 = time.time()
+        transform, geom_name = scene.graph[node]
+        geom = scene.geometry[geom_name]
         mat = geom.visual.material
         tex = np.array(mat.baseColorTexture)
         th, tw = tex.shape[:2]
 
-        # 充足取樣保證表面無縫隙
-        n_samples = max(40000, int(geom.area * 50))
+        # 40,000 點採樣保證表面無縫隙且運算迅速
+        n_samples = 40000
         pts, f_idx = trimesh.sample.sample_surface(geom, n_samples)
         tris = geom.triangles[f_idx]
         bary = trimesh.triangles.points_to_barycentric(tris, pts)
@@ -221,15 +111,113 @@ def main():
         py = np.clip((v * (th - 1)).astype(int), 0, th - 1)
         sampled_rgbs = tex[py, px, :3]
 
-        bids = map_rgb_batch(sampled_rgbs, mesh_name=name)
+        # 關鍵：將採樣點套用節點世界矩陣，轉為真實世界坐標
+        w_pts = trimesh.transformations.transform_points(pts, transform)
 
-        # 映射至體素座標:
-        # X: 橫向 (左右對稱)
-        # Y: 縱向垂直高度 (1 ~ 45 層)
-        # Z: 深度 (前後方向)
-        txs = np.round((pts[:, 0] - cx) * scale).astype(int)
-        tys = np.round((pts[:, 1] - min_y) * scale).astype(int) + 1
-        tzs = np.round((pts[:, 2] - cz) * scale).astype(int)
+        R = sampled_rgbs[:, 0].astype(float)
+        G = sampled_rgbs[:, 1].astype(float)
+        B = sampled_rgbs[:, 2].astype(float)
+        bids = np.full(len(sampled_rgbs), -1, dtype=int)
+
+        node_lower = node.lower()
+
+        # 1. 頭部與五官 (CL_head2)
+        if 'head' in node_lower:
+            # 眉毛、瞳孔黑 (僅在臉部正前方五官區域 Z > 0.36)
+            is_black = (bids == -1) & (R < 90) & (G < 90) & (B < 90) & (w_pts[:, 2] > 0.36)
+            bids[is_black] = 6
+
+            # 臉部膚色
+            is_skin = (bids == -1) & (R > 150) & (G > 110) & (G < 230) & (B > 80) & (B < 195) & (R > G) & (G > B)
+            bids[is_skin] = 7
+
+            # 純白眼白
+            is_eye_white = (bids == -1) & (R > 210) & (G > 210) & (B > 210) & (w_pts[:, 2] > 0.36)
+            bids[is_eye_white] = 10
+
+            # 紫色頭套
+            is_purple = (bids == -1) & (B > G + 10) & (R > G + 5)
+            bids[is_purple] = 2
+
+        # 2. 胸甲 (chest plate)
+        elif 'plate' in node_lower:
+            # 紅色按鈕
+            is_red = (bids == -1) & (R > 150) & (G < 85) & (B < 85)
+            bids[is_red] = 3
+
+            # 藍色按鈕
+            is_blue = (bids == -1) & (B > 135) & (B > R + 25)
+            bids[is_blue] = 4
+
+            # 黃色按鈕
+            is_yellow = (bids == -1) & (R > 155) & (G > 135) & (B < 110)
+            bids[is_yellow] = 5
+
+            # 紫色肩帶/側環
+            is_purple = (bids == -1) & (B > G + 12) & (R > G + 8)
+            bids[is_purple] = 2
+
+            # 淺綠色胸甲本體
+            is_lime = (bids == -1) & (G > 95) & (G > R) & (G > B)
+            bids[is_lime] = 1
+
+        # 3. 噴射背包與機翼 (jetpack)
+        elif 'jetpack' in node_lower:
+            # 紅色翼尖
+            is_red = (bids == -1) & (R > 150) & (G < 85) & (B < 85)
+            bids[is_red] = 3
+
+            # 綠色機翼飾條
+            is_lime = (bids == -1) & (G > 115) & (G > R + 15) & (G > B + 15)
+            bids[is_lime] = 1
+
+            # 紫色噴射引擎/接環
+            is_purple = (bids == -1) & (B > G + 10) & (R > G + 5)
+            bids[is_purple] = 2
+
+        # 4. 手臂與雷射發射器 (arm)
+        elif 'arm' in node_lower:
+            # 右手雷射紅按鈕
+            is_laser_red = (bids == -1) & (R > 150) & (G < 75) & (B < 75)
+            bids[is_laser_red] = 3
+
+            # 綠色手臂環
+            is_lime = (bids == -1) & (G > 115) & (G > R + 15) & (G > B + 15)
+            bids[is_lime] = 1
+
+            # 紫色手肘/肩關節
+            is_purple = (bids == -1) & (B > G + 10) & (R > G + 5)
+            bids[is_purple] = 2
+
+        # 5. 雙腿與靴子 (legs)
+        elif 'leg' in node_lower:
+            # 紫色鞋底
+            is_purple = (bids == -1) & (B > G + 10) & (R > G + 5)
+            bids[is_purple] = 2
+
+            # 綠色膝蓋片
+            is_lime = (bids == -1) & (G > 115) & (G > R + 15) & (G > B + 15)
+            bids[is_lime] = 1
+
+        # 6. 胸腹軀幹 (chest - 太空裝甲本體)
+        elif 'chest' in node_lower:
+            # 紫色腰帶
+            is_purple = (bids == -1) & (B > G + 10) & (R > G + 5)
+            bids[is_purple] = 2
+
+            # 綠色邊環
+            is_lime = (bids == -1) & (G > 115) & (G > R + 15) & (G > B + 15)
+            bids[is_lime] = 1
+
+        # 其餘純淨太空衣裝甲底色：一律為白色混凝土 (bid: 0)
+        unres = np.where(bids == -1)[0]
+        if len(unres) > 0:
+            bids[unres] = 0
+
+        # 映射至體素空間網格
+        txs = np.round((w_pts[:, 0] - cx) * scale).astype(int)
+        tys = np.round((w_pts[:, 1] - min_y) * scale).astype(int) + 1
+        tzs = np.round((w_pts[:, 2] - cz) * scale).astype(int)
         tys = np.clip(tys, 1, TARGET_HEIGHT)
 
         for tx, ty, tz, bid in zip(txs, tys, tzs, bids):
@@ -241,9 +229,9 @@ def main():
                 if PRIORITY.get(bid, 0) > PRIORITY.get(curr_bid, 0):
                     voxel_grid[key] = bid
 
-        print(f"  網格 {name:25s}: {len(pts):,} 點處理完成，耗時 {time.time()-t0:.2f}s (累計體素: {len(voxel_grid):,} 顆)")
+        print(f"  網格節點 {node:25s}: {len(pts):,} 點處理完成，耗時 {time.time()-t0:.2f}s (累計體素: {len(voxel_grid):,} 顆)")
 
-    print(f"=== [3/4] 幾何高度連續性與色彩統計 ===")
+    print(f"=== [3/4] 連續 45 層幾何檢驗與色彩統計 ===")
     all_ys = [k[1] for k in voxel_grid.keys()]
     min_vy = min(all_ys)
     max_vy = max(all_ys)
@@ -312,7 +300,7 @@ def main():
 
     with open(OUTPUT_JS, 'w', encoding='utf-8') as f:
         f.write('/**\n')
-        f.write(' * Pokopia 巴斯光年 (45層氣球版 / Buzz Lightyear Parade Balloon) 3D 方塊建造資料庫 (v4.101.4)\n')
+        f.write(' * Pokopia 巴斯光年 (45層氣球版 / Buzz Lightyear Parade Balloon) 3D 方塊建造資料庫 (v4.101.7)\n')
         f.write(' * 姿勢來源: Sketchfab 3D UID aa573b92de754a268d693ffaedd16752 (巴斯光年遊行飛天氣球)\n')
         f.write(f' * 規格：寬 {width} × 高 {height} × 深 {depth} (精準 45 層切片)\n')
         f.write(f' * 總方塊數：{len(voxel_grid):,} 顆角色純本體 (超人俯衝飛行姿態)\n')
