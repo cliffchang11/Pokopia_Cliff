@@ -56,6 +56,13 @@ for (const [matId, cnt] of Object.entries(totalMat)) {
   const p = BUZZ_BALLOON_VOXEL_DATA.palette[matId];
   console.log(`    [${matId}] ${p ? p.name : '未知'}: ${cnt} 顆`);
 }
+
+// 檢驗調色盤包含水藍色混凝土 (ID: 11, #0ea5e9，與系統按鈕一致)
+assert(BUZZ_BALLOON_VOXEL_DATA.palette['11'], '調色盤必須包含 11: 水藍色混凝土');
+assert.strictEqual(BUZZ_BALLOON_VOXEL_DATA.palette['11'].color, '#0ea5e9', '水藍色混凝土色碼必須為 #0ea5e9 (按鈕同款色)');
+assert.strictEqual(BUZZ_BALLOON_VOXEL_DATA.palette['11'].name, '水藍色混凝土', '建材名稱必須為水藍色混凝土');
+console.log('  - 調色盤 11: 水藍色混凝土 (#0ea5e9) 檢驗 PASS');
+
 assert(Number(totalMat['0']) > 0, '必須包含白色裝甲方塊 (0: white_concrete)');
 assert(Number(totalMat['1']) > 0, '必須包含淺綠色胸甲方塊 (1: lime_concrete)');
 assert(Number(totalMat['2']) > 0, '必須包含紫色頭套方塊 (2: purple_concrete)');
@@ -134,15 +141,15 @@ assert(indexHtml.includes('buzz_balloon_voxel_data.js'), 'index.html 必須載�
 assert(distHtml.includes('buzz_balloon_voxel_data.js'), 'dist_offline/index.html 必須載入 buzz_balloon_voxel_data.js');
 
 // 檢查 sw.js 快取與版號
-assert(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.12'"), 'sw.js 必須升級快取版號至 v4.101.12');
-assert(swJs.includes('buzz_balloon_voxel_data.js?v=4.101.12'), 'sw.js 必須快取 buzz_balloon_voxel_data.js?v=4.101.12');
-assert(swJs.includes('app.js?v=4.101.12'), 'sw.js 必須快取 app.js?v=4.101.12');
-assert(swJs.includes('voxel_editor.js?v=4.101.12'), 'sw.js 必須快取 voxel_editor.js?v=4.101.12');
+assert(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.13'"), 'sw.js 必須升級快取版號至 v4.101.13');
+assert(swJs.includes('buzz_balloon_voxel_data.js?v=4.101.13'), 'sw.js 必須快取 buzz_balloon_voxel_data.js?v=4.101.13');
+assert(swJs.includes('app.js?v=4.101.13'), 'sw.js 必須快取 app.js?v=4.101.13');
+assert(swJs.includes('voxel_editor.js?v=4.101.13'), 'sw.js 必須快取 voxel_editor.js?v=4.101.13');
 
 // 檢查 index.html 腳本標籤版號
-assert(indexHtml.includes('buzz_balloon_voxel_data.js?v=4.101.12'), 'index.html 必須載入 buzz_balloon_voxel_data.js?v=4.101.12');
-assert(indexHtml.includes('app.js?v=4.101.12'), 'index.html 必須載入 app.js?v=4.101.12');
-assert(indexHtml.includes('voxel_editor.js?v=4.101.12'), 'index.html 必須載入 voxel_editor.js?v=4.101.12');
+assert(indexHtml.includes('buzz_balloon_voxel_data.js?v=4.101.13'), 'index.html 必須載入 buzz_balloon_voxel_data.js?v=4.101.13');
+assert(indexHtml.includes('app.js?v=4.101.13'), 'index.html 必須載入 app.js?v=4.101.13');
+assert(indexHtml.includes('voxel_editor.js?v=4.101.13'), 'index.html 必須載入 voxel_editor.js?v=4.101.13');
 
 // 檢查 GEMINI.md 規範表
 assert(geminiMd.includes('`buzz_balloon`'), 'GEMINI.md 角色清單必須記載 buzz_balloon');
@@ -176,9 +183,9 @@ global.BUZZ_VOXEL_DATA = require(path.join(__dirname, 'buzz_voxel_data.js'));
 const store = require('./voxel_editor.js');
 assert(store, 'VoxelDeltaStore 模組必須載入成功');
 
-// 測試在 buzz_balloon 塗色
+// 測試在 buzz_balloon 塗上新水藍色 (11)
 const testCoord = { x: 15, y: 25, z: 18 };
-const testBid = 3; // 紅色混凝土
+const testBid = 11; // 水藍色混凝土 (#0ea5e9)
 store.executeVoxelAction('buzz_balloon', testCoord.x, testCoord.y, testCoord.z, 'paint', testBid);
 
 // 驗證 buzz_balloon 讀取

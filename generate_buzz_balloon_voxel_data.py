@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Pokopia 巴斯光年 (45層氣球版 / Buzz Lightyear Parade Balloon) 3D 體素資料庫生成腳本 (v4.101.12 - 11層原版真實縱深長下巴英雄版)
+Pokopia 巴斯光年 (45層氣球版 / Buzz Lightyear Parade Balloon) 3D 體素資料庫生成腳本 (v4.101.13 - 擴充水藍色混凝土 #0ea5e9 版)
 - 來源: Sketchfab 官方/高品質模型 UID aa573b92de754a268d693ffaedd16752
 - 特色:
   1. 完整套用 GLB 節點之世界變換矩陣，還原 34° 俯衝趴飛超人體態
@@ -43,6 +43,7 @@ MC_PALETTE = [
     {'id': 8, 'key': 'green_concrete', 'name': '深綠色混凝土', 'color': '#1f9e08', 'rgb': np.array([31, 158, 8]), 'raw': 'minecraft:green_concrete'},
     {'id': 9, 'key': 'gray_concrete', 'name': '灰色混凝土', 'color': '#717171', 'rgb': np.array([113, 113, 113]), 'raw': 'minecraft:gray_concrete'},
     {'id': 10, 'key': 'smooth_quartz', 'name': '平滑石英', 'color': '#ffffff', 'rgb': np.array([255, 255, 255]), 'raw': 'minecraft:smooth_quartz'},
+    {'id': 11, 'key': 'light_blue_concrete', 'name': '水藍色混凝土', 'color': '#0ea5e9', 'rgb': np.array([14, 165, 233]), 'raw': 'minecraft:light_blue_concrete'},
 ]
 
 def main():
@@ -171,14 +172,14 @@ def main():
                             prio_local[i] = 96
                         elif vx == 17:
                             if vz >= 54: bids[i] = 6 # 右眼黑瞳孔
-                            else: bids[i] = 4 # 右眼天藍虹膜
+                            else: bids[i] = 11 # 右眼水藍色虹膜 (#0ea5e9)
                             prio_local[i] = 98
                         elif vx in (18, 19):
                             bids[i] = 7 # 鼻樑膚色
                             prio_local[i] = 88
                         elif vx == 20:
                             if vz >= 54: bids[i] = 6 # 左眼黑瞳孔
-                            else: bids[i] = 4 # 左眼天藍虹膜
+                            else: bids[i] = 11 # 左眼水藍色虹膜 (#0ea5e9)
                             prio_local[i] = 98
                         elif vx == 21:
                             bids[i] = 10 # 左眼外側眼白 (平滑石英)
@@ -405,16 +406,19 @@ def main():
     top_skin_blocks = [bid for (x, vy, z), (bid, pr) in voxel_grid.items() if vy >= 40 and bid == 7]
     assert len(top_skin_blocks) == 0, f"頂層 (Y >= 40) 絕不可出現膚色方塊 (禿頭)！實際有 {len(top_skin_blocks)} 顆"
 
-    # 2. 檢查藍色方塊 (bid: 4) 總數：鎖定在 8 ~ 25 顆之間 (僅限徽章、藍色按鈕與天藍眼珠，軀幹絕無雜斑)
-    assert 8 <= b_counts.get(4, 0) <= 25, f"藍色方塊數異常：{b_counts.get(4, 0)}，應在 8 ~ 25 之間！"
+    # 2. 檢查藍色方塊 (bid: 4) 總數：鎖定在 5 ~ 25 顆之間 (僅限徽章與藍色按鈕，軀幹絕無雜斑)
+    assert 5 <= b_counts.get(4, 0) <= 25, f"藍色方塊數異常：{b_counts.get(4, 0)}，應在 5 ~ 25 之間！"
 
-    # 3. 檢查平滑石英 (bid: 10) 總數：鎖定在 6 ~ 30 顆之間 (對稱眼白，絕無白面具眼罩)
+    # 3. 檢查水藍色方塊 (bid: 11) 存在 (對齊系統按鈕水藍色 #0ea5e9)
+    assert b_counts.get(11, 0) > 0, "必須包含水藍色混凝土！"
+
+    # 4. 檢查平滑石英 (bid: 10) 總數：鎖定在 6 ~ 30 顆之間 (對稱眼白，絕無白面具眼罩)
     assert 6 <= b_counts.get(10, 0) <= 30, f"平滑石英數異常：{b_counts.get(10, 0)}，應在 6 ~ 30 之間！"
 
-    # 4. 檢查膚色方塊 (bid: 7) 總數：鎖定在 120 ~ 220 顆之間 (11 層修長英雄臉盤，無絡腮鬍)
+    # 5. 檢查膚色方塊 (bid: 7) 總數：鎖定在 120 ~ 220 顆之間 (11 層修長英雄臉盤，無絡腮鬍)
     assert 120 <= b_counts.get(7, 0) <= 220, f"膚色方塊數異常：{b_counts.get(7, 0)}，應在 120 ~ 220 之間！"
 
-    # 5. 檢查第 29~32 層長下巴膚色存在 (徹底消滅紫色絡腮鬍)
+    # 6. 檢查第 29~32 層長下巴膚色存在 (徹底消滅紫色絡腮鬍)
     chin_skin = [bid for (x, vy, z), (bid, pr) in voxel_grid.items() if 29 <= vy <= 32 and bid == 7]
     assert len(chin_skin) >= 40, f"第 29~32 層長下巴膚色數過少：{len(chin_skin)}，絡腮鬍未清除！"
 
@@ -450,7 +454,7 @@ def main():
 
     with open(OUTPUT_JS, 'w', encoding='utf-8') as f:
         f.write('/**\n')
-        f.write(' * Pokopia 巴斯光年 (45層氣球版 / Buzz Lightyear Parade Balloon) 3D 方塊建造資料庫 (v4.101.12 - 11層原版真實縱深長下巴英雄版)\n')
+        f.write(' * Pokopia 巴斯光年 (45層氣球版 / Buzz Lightyear Parade Balloon) 3D 方塊建造資料庫 (v4.101.13 - 擴充水藍色混凝土 #0ea5e9 版)\n')
         f.write(' * 姿勢來源: Sketchfab 3D UID aa573b92de754a268d693ffaedd16752 (巴斯光年遊行飛天氣球)\n')
         f.write(f' * 規格：寬 {width} × 高 {height} × 深 {depth} (精準 45 層切片)\n')
         f.write(f' * 總方塊數：{len(final_grid):,} 顆角色純本體 (超人俯衝飛行姿態)\n')
