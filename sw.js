@@ -12,6 +12,7 @@ const STATIC_ASSETS = [
   './habitat_5x5_data.js?v=4.101.1',
   './firebase.js?v=4.101.1',
   './buzz_voxel_data.js?v=4.101.1',
+  './buzz_balloon_voxel_data.js?v=4.101.4',
   './bulbasaur_voxel_data.js?v=4.101.1',
   './bulbasaur28_v2_voxel_data.js?v=4.101.1',
   './bulbasaur28_voxel_data.js?v=4.101.1',

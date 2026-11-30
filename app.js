@@ -30,7 +30,7 @@
   function getSaved3DChar() {
     try {
       const v = localStorage.getItem(STORAGE_KEY_3D_CUR_CHAR);
-      if (['buzz', 'bulba', 'bulba28', 'bulba28_v2', 'ivysaur', 'ivysaur40', 'ivysaur43', 'venusaur80', 'venusaur80_v2', 'venusaur'].includes(v)) return v;
+      if (['buzz', 'bulba', 'bulba28', 'bulba28_v2', 'ivysaur', 'ivysaur40', 'ivysaur43', 'venusaur80', 'venusaur80_v2', 'venusaur', 'buzz_balloon'].includes(v)) return v;
     } catch (_) {}
     return 'buzz';
   }
@@ -79,7 +79,8 @@
               ivysaur43: getSaved3DLayer('ivysaur43', 1),
               venusaur80: getSaved3DLayer('venusaur80', 1),
               venusaur80_v2: getSaved3DLayer('venusaur80_v2', 1),
-              venusaur: getSaved3DLayer('venusaur', 1)
+              venusaur: getSaved3DLayer('venusaur', 1),
+              buzz_balloon: getSaved3DLayer('buzz_balloon', 1)
             }
           };
           if (charKey && layer !== null) bpData.layers[charKey] = layer;
@@ -505,6 +506,31 @@
     btnVenusaurZoomIn: document.getElementById('btnVenusaurZoomIn'),
     btnVenusaurZoomOut: document.getElementById('btnVenusaurZoomOut'),
     btnVenusaurZoomReset: document.getElementById('btnVenusaurZoomReset'),
+    btnSubBuzzBalloon: document.getElementById('btnSubBuzzBalloon'),
+    paneBuzzBalloon: document.getElementById('paneBuzzBalloon'),
+    btnBuzzBalloonModeFull: document.getElementById('btnBuzzBalloonModeFull'),
+    btnBuzzBalloonModeSlice: document.getElementById('btnBuzzBalloonModeSlice'),
+    btnBuzzBalloonModeSketchfab: document.getElementById('btnBuzzBalloonModeSketchfab'),
+    buzz_balloon_3dCanvasWrap: document.getElementById('buzz_balloon_3dCanvasWrap'),
+    buzz_balloon_3dCanvas: document.getElementById('buzz_balloon_3dCanvas'),
+    buzz_balloon_3dIframeWrap: document.getElementById('buzz_balloon_3dIframeWrap'),
+    buzz_balloonSliceCard: document.getElementById('buzz_balloonSliceCard'),
+    buzz_balloonLayerBadge: document.getElementById('buzz_balloonLayerBadge'),
+    buzz_balloonLayerBlockCount: document.getElementById('buzz_balloonLayerBlockCount'),
+    btnBuzzBalloonPrevLayer: document.getElementById('btnBuzzBalloonPrevLayer'),
+    btnBuzzBalloonNextLayer: document.getElementById('btnBuzzBalloonNextLayer'),
+    buzz_balloonLayerSlider: document.getElementById('buzz_balloonLayerSlider'),
+    buzz_balloonVoxelGrid: document.getElementById('buzz_balloonVoxelGrid'),
+    buzz_balloonDimTop: document.getElementById('buzz_balloonDimTop'),
+    buzz_balloonDimRight: document.getElementById('buzz_balloonDimRight'),
+    buzz_balloonHoverTooltip: document.getElementById('buzz_balloonHoverTooltip'),
+    buzz_balloonTooltipColor: document.getElementById('buzz_balloonTooltipColor'),
+    buzz_balloonTooltipText: document.getElementById('buzz_balloonTooltipText'),
+    buzz_balloonMatTypesCount: document.getElementById('buzz_balloonMatTypesCount'),
+    buzz_balloonMatList: document.getElementById('buzz_balloonMatList'),
+    btnBuzzBalloonZoomIn: document.getElementById('btnBuzzBalloonZoomIn'),
+    btnBuzzBalloonZoomOut: document.getElementById('btnBuzzBalloonZoomOut'),
+    btnBuzzBalloonZoomReset: document.getElementById('btnBuzzBalloonZoomReset'),
     videoPlayerIframe: document.getElementById('videoPlayerIframe'),
     videoPlayerNative: document.getElementById('videoPlayerNative'),
     shortsModal: document.getElementById('shortsModal'),
@@ -706,7 +732,7 @@
   function getInitialNavState() {
     const validTabs = ['storage', 'habitat', 'habitatCatalog', 'recipe', 'preferences', 'autofarm', 'customStorage', 'regionMap', 'video', 'buzz3d'];
     const validViews = ['card', 'table'];
-    const valid3DChars = ['buzz', 'bulba', 'bulba28', 'bulba28_v2', 'ivysaur', 'ivysaur40', 'ivysaur43', 'venusaur80', 'venusaur80_v2', 'venusaur'];
+    const valid3DChars = ['buzz', 'bulba', 'bulba28', 'bulba28_v2', 'ivysaur', 'ivysaur40', 'ivysaur43', 'venusaur80', 'venusaur80_v2', 'venusaur', 'buzz_balloon'];
 
     let tab = null;
     let view = null;
@@ -1216,7 +1242,8 @@
                 ivysaur43: getSaved3DLayer('ivysaur43', 1),
                 venusaur80: getSaved3DLayer('venusaur80', 1),
                 venusaur80_v2: getSaved3DLayer('venusaur80_v2', 1),
-                venusaur: getSaved3DLayer('venusaur', 1)
+                venusaur: getSaved3DLayer('venusaur', 1),
+                buzz_balloon: getSaved3DLayer('buzz_balloon', 1)
               }
             }
           };
@@ -1302,6 +1329,10 @@
               renderBuzzLayer(buzzState.curLayer);
               if (typeof updateBuzz3DSliceFilter === 'function') updateBuzz3DSliceFilter();
               if (typeof requestThreeRender === 'function') requestThreeRender('buzz');
+            } else if (activeChar === 'buzz_balloon') {
+              renderBuzzBalloonLayer(buzzBalloonState.curLayer);
+              if (typeof updateBuzzBalloon3DSliceFilter === 'function') updateBuzzBalloon3DSliceFilter();
+              if (typeof requestThreeRender === 'function') requestThreeRender('buzz_balloon');
             }
           }
           // 3D 藍圖停留狀態雲端對齊
@@ -1457,6 +1488,10 @@
                   renderBuzzLayer(buzzState.curLayer);
                   if (typeof updateBuzz3DSliceFilter === 'function') updateBuzz3DSliceFilter();
                   if (typeof requestThreeRender === 'function') requestThreeRender('buzz');
+                } else if (activeChar === 'buzz_balloon') {
+                  renderBuzzBalloonLayer(buzzBalloonState.curLayer);
+                  if (typeof updateBuzzBalloon3DSliceFilter === 'function') updateBuzzBalloon3DSliceFilter();
+                  if (typeof requestThreeRender === 'function') requestThreeRender('buzz_balloon');
                 }
               }
               // 實時監聽 3D 狀態水合
@@ -1852,6 +1887,9 @@
     if (DOM.btnSubVenusaur) {
       DOM.btnSubVenusaur.addEventListener('click', () => switchCharacterBlueprint('venusaur'));
     }
+    if (DOM.btnSubBuzzBalloon) {
+      DOM.btnSubBuzzBalloon.addEventListener('click', () => switchCharacterBlueprint('buzz_balloon'));
+    }
     // 巴斯光年事件
     if (DOM.btnBuzzModeFull) {
       DOM.btnBuzzModeFull.addEventListener('click', () => switchBuzz3DMode('full'));
@@ -2164,8 +2202,44 @@
       DOM.btnVenusaurZoomReset.addEventListener('click', () => changeSliceZoom(venusaurWorkspace, venusaurState.zoom, 1.0, true, venusaurContainer));
     }
 
+    // 巴斯光年 (45層氣球版) 事件
+    if (DOM.btnBuzzBalloonModeFull) {
+      DOM.btnBuzzBalloonModeFull.addEventListener('click', () => switchBuzzBalloon3DMode('full'));
+    }
+    if (DOM.btnBuzzBalloonModeSlice) {
+      DOM.btnBuzzBalloonModeSlice.addEventListener('click', () => switchBuzzBalloon3DMode('slice'));
+    }
+    if (DOM.btnBuzzBalloonModeSketchfab) {
+      DOM.btnBuzzBalloonModeSketchfab.addEventListener('click', () => switchBuzzBalloon3DMode('sketchfab'));
+    }
+    if (DOM.btnBuzzBalloonPrevLayer) {
+      DOM.btnBuzzBalloonPrevLayer.addEventListener('click', () => setBuzzBalloonLayer(buzzBalloonState.curLayer - 1));
+    }
+    if (DOM.btnBuzzBalloonNextLayer) {
+      DOM.btnBuzzBalloonNextLayer.addEventListener('click', () => setBuzzBalloonLayer(buzzBalloonState.curLayer + 1));
+    }
+    if (DOM.buzz_balloonLayerSlider) {
+      DOM.buzz_balloonLayerSlider.addEventListener('input', (e) => setBuzzBalloonLayer(Number(e.target.value)));
+    }
+
+    const buzzBalloonContainer = DOM.buzz_balloonVoxelGrid ? DOM.buzz_balloonVoxelGrid.closest('.bulba-grid-container') : null;
+    const buzzBalloonWorkspace = DOM.buzz_balloonVoxelGrid ? DOM.buzz_balloonVoxelGrid.closest('.bulba-grid-workspace') : null;
+    if (buzzBalloonContainer && buzzBalloonWorkspace) {
+      setupSliceZoomPan(buzzBalloonContainer, buzzBalloonWorkspace, buzzBalloonState.zoom);
+    }
+    if (DOM.btnBuzzBalloonZoomIn) {
+      DOM.btnBuzzBalloonZoomIn.addEventListener('click', () => changeSliceZoom(buzzBalloonWorkspace, buzzBalloonState.zoom, 1.25));
+    }
+    if (DOM.btnBuzzBalloonZoomOut) {
+      DOM.btnBuzzBalloonZoomOut.addEventListener('click', () => changeSliceZoom(buzzBalloonWorkspace, buzzBalloonState.zoom, 0.8));
+    }
+    if (DOM.btnBuzzBalloonZoomReset) {
+      DOM.btnBuzzBalloonZoomReset.addEventListener('click', () => changeSliceZoom(buzzBalloonWorkspace, buzzBalloonState.zoom, 1.0, true, buzzBalloonContainer));
+    }
+
     // 同步初始化各角色滑桿數值為保存之層數
     if (DOM.buzzLayerSlider) DOM.buzzLayerSlider.value = buzzState.curLayer;
+    if (DOM.buzz_balloonLayerSlider) DOM.buzz_balloonLayerSlider.value = buzzBalloonState.curLayer;
     if (DOM.bulbaLayerSlider) DOM.bulbaLayerSlider.value = bulbaState.curLayer;
     if (DOM.bulba28LayerSlider) DOM.bulba28LayerSlider.value = bulba28State.curLayer;
     if (DOM.bulba28V2LayerSlider) DOM.bulba28V2LayerSlider.value = bulba28V2State.curLayer;
@@ -8207,11 +8281,29 @@
     }
   };
 
+  const buzzBalloonState = {
+    curMode: getSaved3DMode('buzz_balloon', 'full'),
+    curLayer: getSaved3DLayer('buzz_balloon', 1),
+    zoom: { scale: 1.0, panX: 0, panY: 0 },
+    three: {
+      isInit: false,
+      scene: null,
+      camera: null,
+      renderer: null,
+      controls: null,
+      instancedMesh: null,
+      ghostInstancedMesh: null,
+      blockDataList: [],
+      animFrameId: null
+    }
+  };
+
   // ═══════════════════════════════════════════════════════════════════
   // 3D 渲染生命週期與按需渲染引擎 (Render-on-Demand & Zero-Overhead)
   // ═══════════════════════════════════════════════════════════════════
   function getThreeStateByChar(charKey) {
     if (charKey === 'buzz') return buzzState.three;
+    if (charKey === 'buzz_balloon') return buzzBalloonState.three;
     if (charKey === 'bulba28' || charKey === 'bulbasaur28') return bulba28State.three;
     if (charKey === 'bulba28_v2' || charKey === 'bulbasaur28_v2') return bulba28V2State.three;
     if (charKey === 'bulba' || charKey === 'bulbasaur') return bulbaState.three;
@@ -8256,7 +8348,7 @@
 
   // 啟動指定角色的 3D 渲染 (Bloxelizer 按需渲染架構：靜止時 0% GPU 佔用，互動與連動時即時單幀/順暢刷新)
   function startThreeRendering(charKey) {
-    ['buzz', 'bulba28', 'bulbasaur28', 'bulba28_v2', 'bulbasaur28_v2', 'bulbasaur', 'ivysaur40', 'ivysaur43', 'ivysaur', 'venusaur80', 'venusaur80_v2', 'venusaur'].forEach(k => {
+    ['buzz', 'buzz_balloon', 'bulba28', 'bulbasaur28', 'bulba28_v2', 'bulbasaur28_v2', 'bulbasaur', 'ivysaur40', 'ivysaur43', 'ivysaur', 'venusaur80', 'venusaur80_v2', 'venusaur'].forEach(k => {
       if (k !== charKey && (charKey !== 'bulba' || k !== 'bulbasaur')) {
         stopThreeRendering(k);
       }
@@ -8507,9 +8599,11 @@
     if (DOM.btnSubVenusaur80) DOM.btnSubVenusaur80.classList.toggle('active', char === 'venusaur80');
     if (DOM.btnSubVenusaur80V2) DOM.btnSubVenusaur80V2.classList.toggle('active', char === 'venusaur80_v2');
     if (DOM.btnSubVenusaur) DOM.btnSubVenusaur.classList.toggle('active', char === 'venusaur');
+    if (DOM.btnSubBuzzBalloon) DOM.btnSubBuzzBalloon.classList.toggle('active', char === 'buzz_balloon');
 
     // 確保手機版橫向膠囊切換列將當前選中角色按鈕平滑置中顯示，防止兩側裁切
     const activePill = (char === 'buzz') ? DOM.btnSubBuzz :
+                      (char === 'buzz_balloon') ? DOM.btnSubBuzzBalloon :
                       (char === 'bulba28') ? DOM.btnSubBulba28 :
                       (char === 'bulba28_v2') ? DOM.btnSubBulba28V2 :
                       (char === 'bulba') ? DOM.btnSubBulba :
@@ -8523,6 +8617,7 @@
     }
 
     if (DOM.paneBuzz) DOM.paneBuzz.classList.toggle('hidden', char !== 'buzz');
+    if (DOM.paneBuzzBalloon) DOM.paneBuzzBalloon.classList.toggle('hidden', char !== 'buzz_balloon');
     if (DOM.paneBulba28) DOM.paneBulba28.classList.toggle('hidden', char !== 'bulba28');
     if (DOM.paneBulba28V2) DOM.paneBulba28V2.classList.toggle('hidden', char !== 'bulba28_v2');
     if (DOM.paneBulba) DOM.paneBulba.classList.toggle('hidden', char !== 'bulba');
@@ -8537,6 +8632,7 @@
     const normKey = (char === 'bulba') ? 'bulbasaur' : (char === 'bulba28') ? 'bulbasaur28' : (char === 'bulba28_v2') ? 'bulbasaur28_v2' : (char === 'ivysaur43') ? 'ivysaur40' : char;
     const curT = getThreeStateByChar(normKey);
     const curCanvas = (char === 'buzz') ? DOM.buzz3dCanvas :
+                      (char === 'buzz_balloon') ? DOM.buzz_balloon_3dCanvas :
                       (char === 'bulba28') ? DOM.bulba28_3dCanvas :
                       (char === 'bulba28_v2') ? DOM.bulba28V2_3dCanvas :
                       (char === 'ivysaur40' || char === 'ivysaur43') ? (DOM.ivysaur40_3dCanvas || DOM.ivysaur43_3dCanvas) :
@@ -8545,6 +8641,7 @@
                       (char === 'venusaur80_v2') ? DOM.venusaur80_v2_3dCanvas :
                       (char === 'venusaur') ? DOM.venusaur3dCanvas : DOM.bulba3dCanvas;
     const curData = (char === 'buzz') ? (typeof BUZZ_VOXEL_DATA !== 'undefined' ? BUZZ_VOXEL_DATA : null) :
+                    (char === 'buzz_balloon') ? (typeof BUZZ_BALLOON_VOXEL_DATA !== 'undefined' ? BUZZ_BALLOON_VOXEL_DATA : null) :
                     (char === 'bulba28') ? (typeof BULBASAUR_28_VOXEL_DATA !== 'undefined' ? BULBASAUR_28_VOXEL_DATA : null) :
                     (char === 'bulba28_v2') ? (typeof BULBASAUR_28_V2_VOXEL_DATA !== 'undefined' ? BULBASAUR_28_V2_VOXEL_DATA : null) :
                     (char === 'ivysaur40' || char === 'ivysaur43') ? (typeof IVYSAUR_40_VOXEL_DATA !== 'undefined' ? IVYSAUR_40_VOXEL_DATA : (typeof IVYSAUR_43_VOXEL_DATA !== 'undefined' ? IVYSAUR_43_VOXEL_DATA : null)) :
@@ -8615,6 +8712,13 @@
       if (DOM.catalogBadgeText) DOM.catalogBadgeText.innerHTML = `<strong>${vTotal}</strong> 顆方塊 ‧ ${vLayers} 層切片 (103層巨型版)`;
       renderVenusaurLayer(venusaurState.curLayer);
       setTimeout(initVenusaurThreeEngine, 60);
+    } else if (char === 'buzz_balloon') {
+      if (DOM.catalogBadgeIcon) DOM.catalogBadgeIcon.textContent = '🎈';
+      const bTotal = (typeof BUZZ_BALLOON_VOXEL_DATA !== 'undefined' && BUZZ_BALLOON_VOXEL_DATA.totalBlocks) ? BUZZ_BALLOON_VOXEL_DATA.totalBlocks.toLocaleString() : '6,500';
+      const bLayers = (typeof BUZZ_BALLOON_VOXEL_DATA !== 'undefined' && BUZZ_BALLOON_VOXEL_DATA.layers) ? BUZZ_BALLOON_VOXEL_DATA.layers.length : '45';
+      if (DOM.catalogBadgeText) DOM.catalogBadgeText.innerHTML = `<strong>${bTotal}</strong> 顆方塊 ‧ ${bLayers} 層切片 (45層氣球版)`;
+      renderBuzzBalloonLayer(buzzBalloonState.curLayer);
+      setTimeout(initBuzzBalloonThreeEngine, 60);
     } else {
       if (DOM.catalogBadgeIcon) DOM.catalogBadgeIcon.textContent = '🍃';
       if (DOM.catalogBadgeText) DOM.catalogBadgeText.innerHTML = '<strong>8,415</strong> 顆方塊 ‧ 53 層切片';
@@ -14471,6 +14575,456 @@
     requestThreeRender('venusaur');
   }
 
+  // ═══════════════════════════════════════════════════════════════════
+  // 巴斯光年 (45層氣球版) 3D 建造工作台引擎
+  // ═══════════════════════════════════════════════════════════════════
+  function switchBuzzBalloon3DMode(mode) {
+    buzzBalloonState.curMode = mode;
+    save3DState('buzz_balloon', null, mode);
+    if (buzzBalloonState.three && mode === 'full') {
+      buzzBalloonState.three.isVlcActive = false;
+    }
+    if (DOM.btnBuzzBalloonModeFull) {
+      DOM.btnBuzzBalloonModeFull.classList.toggle('active', mode === 'full');
+    }
+    if (DOM.btnBuzzBalloonModeSlice) {
+      DOM.btnBuzzBalloonModeSlice.classList.toggle('active', mode === 'slice');
+    }
+    if (DOM.btnBuzzBalloonModeSketchfab) {
+      DOM.btnBuzzBalloonModeSketchfab.classList.toggle('active', mode === 'sketchfab');
+    }
+    if (DOM.buzz_balloon_3dCanvasWrap) {
+      DOM.buzz_balloon_3dCanvasWrap.style.display = (mode === 'sketchfab') ? 'none' : 'block';
+    }
+    if (DOM.buzz_balloon_3dIframeWrap) {
+      DOM.buzz_balloon_3dIframeWrap.style.display = (mode === 'sketchfab') ? 'block' : 'none';
+    }
+    updateBuzzBalloon3DSliceFilter();
+    requestThreeRender('buzz_balloon');
+  }
+
+  let _buzzBalloonLayerRaf = null;
+  function setBuzzBalloonLayer(layerIndex, immediate = false) {
+    if (typeof BUZZ_BALLOON_VOXEL_DATA === 'undefined') return;
+    const maxLayer = BUZZ_BALLOON_VOXEL_DATA.layers.length;
+    const target = Math.max(1, Math.min(maxLayer, layerIndex));
+    buzzBalloonState.curLayer = target;
+    save3DState('buzz_balloon', target);
+    if (DOM.buzz_balloonLayerSlider) DOM.buzz_balloonLayerSlider.value = target;
+    if (DOM.buzz_balloonLayerBadge) {
+      DOM.buzz_balloonLayerBadge.textContent = `第 ${target} / ${maxLayer} 層`;
+    }
+    if (buzzBalloonState.three && typeof buzzBalloonState.three._syncVLC === 'function') {
+      buzzBalloonState.three._syncVLC(target);
+    }
+    const doRender = () => {
+      renderBuzzBalloonLayer(target);
+      updateBuzzBalloon3DSliceFilter();
+      requestThreeRender('buzz_balloon');
+    };
+    if (immediate) {
+      if (_buzzBalloonLayerRaf) { cancelAnimationFrame(_buzzBalloonLayerRaf); _buzzBalloonLayerRaf = null; }
+      doRender();
+    } else {
+      if (_buzzBalloonLayerRaf) cancelAnimationFrame(_buzzBalloonLayerRaf);
+      _buzzBalloonLayerRaf = requestAnimationFrame(() => {
+        _buzzBalloonLayerRaf = null;
+        doRender();
+      });
+    }
+  }
+
+  function renderBuzzBalloonLayer(layerIndex) {
+    if (typeof BUZZ_BALLOON_VOXEL_DATA === 'undefined') return;
+    const data = (typeof VoxelDeltaStore !== 'undefined') ? VoxelDeltaStore.getEffectiveVoxelData('buzz_balloon') : BUZZ_BALLOON_VOXEL_DATA;
+    const layer = data.layers[layerIndex - 1];
+    if (!layer) return;
+
+    if (DOM.buzz_balloonLayerBadge) {
+      DOM.buzz_balloonLayerBadge.textContent = `第 ${layerIndex} / ${data.layers.length} 層`;
+    }
+    const blockCount = layer.blocks.length;
+    if (DOM.buzz_balloonLayerBlockCount) {
+      DOM.buzz_balloonLayerBlockCount.textContent = `本層 ${blockCount.toLocaleString()} 顆`;
+    }
+
+    if (DOM.buzz_balloonVoxelGrid) {
+      DOM.buzz_balloonVoxelGrid.innerHTML = '';
+      if (blockCount === 0) {
+        DOM.buzz_balloonVoxelGrid.innerHTML = '<div class="bulba-empty-hint" style="color:#94a3b8;font-size:0.875rem;padding:2rem;">本層無方塊（可跳至下一層）</div>';
+        if (DOM.buzz_balloonDimTop) DOM.buzz_balloonDimTop.style.display = 'none';
+        if (DOM.buzz_balloonDimRight) DOM.buzz_balloonDimRight.style.display = 'none';
+      } else {
+        let minX = Infinity, maxX = -Infinity;
+        let minZ = Infinity, maxZ = -Infinity;
+        const blockMap = new Map();
+        const xOccupied = new Set();
+        const zOccupied = new Set();
+
+        layer.blocks.forEach(([x, z, bid]) => {
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (z < minZ) minZ = z;
+          if (z > maxZ) maxZ = z;
+          blockMap.set(`${x},${z}`, bid);
+          xOccupied.add(x);
+          zOccupied.add(z);
+        });
+
+        // 幾何對稱展開
+        if (typeof VoxelDeltaStore !== 'undefined') {
+          const symBounds = VoxelDeltaStore.getCharBounds('buzz_balloon');
+          if (symBounds) {
+            const symMinX = symBounds.sum - maxX;
+            const symMaxX = symBounds.sum - minX;
+            minX = Math.min(minX, symMinX);
+            maxX = Math.max(maxX, symMaxX);
+          }
+        }
+
+        const spanX = maxX - minX + 1;
+        const spanZ = maxZ - minZ + 1;
+
+        const xSegments = getVoxelAxisSegments(minX, maxX, xOccupied);
+        const zSegments = getVoxelAxisSegments(minZ, maxZ, zOccupied);
+
+        const parent = DOM.buzz_balloonVoxelGrid.closest('.bulba-grid-container') || DOM.buzz_balloonVoxelGrid.parentElement;
+        const containerWidth = parent ? (parent.clientWidth || 800) : 800;
+        const isMobile = window.innerWidth <= 768;
+        const availableWidth = isMobile ? (containerWidth - 20) : (containerWidth - 48);
+
+        const calculatedCellSize = Math.floor((availableWidth - spanX) / spanX);
+        const maxCellSize = isMobile ? 36 : 48;
+        const cellSize = Math.max(16, Math.min(maxCellSize, calculatedCellSize));
+
+        const gridTotalWidth = spanX * cellSize + (spanX - 1);
+        const gridTotalHeight = spanZ * cellSize + (spanZ - 1);
+
+        DOM.buzz_balloonVoxelGrid.style.width = `${gridTotalWidth}px`;
+        DOM.buzz_balloonVoxelGrid.style.height = `${gridTotalHeight}px`;
+        DOM.buzz_balloonVoxelGrid.style.gap = '1px';
+        DOM.buzz_balloonVoxelGrid.style.gridTemplateColumns = `repeat(${spanX}, ${cellSize}px)`;
+        DOM.buzz_balloonVoxelGrid.style.gridTemplateRows = `repeat(${spanZ}, ${cellSize}px)`;
+
+        renderDimTopSegments(DOM.buzz_balloonDimTop, xSegments, cellSize, gridTotalWidth);
+        renderDimRightSegments(DOM.buzz_balloonDimRight, zSegments, cellSize, gridTotalHeight);
+
+        const frag = document.createDocumentFragment();
+        const cellMap = {};
+
+        for (let z = minZ; z <= maxZ; z++) {
+          for (let x = minX; x <= maxX; x++) {
+            const cell = document.createElement('div');
+            cell.className = 'bulba-voxel-cell';
+            cell.style.width = `${cellSize}px`;
+            cell.style.height = `${cellSize}px`;
+
+            const key = `${x},${z}`;
+            const bid = blockMap.get(key);
+
+            if (bid !== undefined) {
+              const pal = data.palette[String(bid)];
+              if (pal) {
+                cell.style.backgroundColor = pal.color;
+                cell.classList.add('has-voxel');
+                cell.dataset.x = x;
+                cell.dataset.z = z;
+                cell.dataset.bid = bid;
+                cell.dataset.name = pal.name || '方塊';
+                cell.dataset.char = 'buzz_balloon';
+                cellMap[key] = cell;
+              }
+            } else {
+              cell.classList.add('empty-voxel');
+              cell.dataset.x = x;
+              cell.dataset.z = z;
+              cell.dataset.char = 'buzz_balloon';
+              cellMap[key] = cell;
+            }
+            frag.appendChild(cell);
+          }
+        }
+        DOM.buzz_balloonVoxelGrid._cellMap = cellMap;
+        DOM.buzz_balloonVoxelGrid.appendChild(frag);
+        setupGridEventDelegation(DOM.buzz_balloonVoxelGrid, 'buzz_balloon', DOM.buzz_balloonHoverTooltip, DOM.buzz_balloonTooltipColor, DOM.buzz_balloonTooltipText);
+        appendSymmetryAxisLine(DOM.buzz_balloonVoxelGrid, 'buzz_balloon', minX, maxX, cellSize);
+
+        const workspace = DOM.buzz_balloonVoxelGrid.closest('.bulba-grid-workspace');
+        if (workspace) {
+          workspace.style.width = `${gridTotalWidth + 50}px`;
+          workspace.style.height = `${gridTotalHeight + 40}px`;
+        }
+      }
+    }
+
+    if (DOM.buzz_balloonMatList) {
+      DOM.buzz_balloonMatList.innerHTML = '';
+      const matEntries = Object.entries(layer.materials || {});
+      if (DOM.buzz_balloonMatTypesCount) {
+        DOM.buzz_balloonMatTypesCount.textContent = `${matEntries.length} 種建材`;
+      }
+
+      const checkKey = `pokopia_buzz_balloon_layer_checks_L${layerIndex}`;
+      let savedChecks = {};
+      try {
+        savedChecks = JSON.parse(localStorage.getItem(checkKey) || '{}');
+      } catch (_) {}
+
+      matEntries.forEach(([bid, count]) => {
+        const pal = data.palette[bid];
+        if (!pal) return;
+        const item = document.createElement('div');
+        item.className = 'bulba-mat-item';
+        const isChecked = !!savedChecks[bid];
+        if (isChecked) item.classList.add('checked');
+
+        const swatch = document.createElement('span');
+        swatch.className = 'bulba-mat-swatch';
+        swatch.style.backgroundColor = pal.color;
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'bulba-mat-name';
+        nameSpan.textContent = pal.name || `材質 #${bid}`;
+
+        const countSpan = document.createElement('span');
+        countSpan.className = 'bulba-mat-count';
+        countSpan.textContent = `× ${count}`;
+
+        const checkIcon = document.createElement('span');
+        checkIcon.className = 'bulba-mat-check';
+        checkIcon.textContent = isChecked ? '✔' : '○';
+
+        item.appendChild(swatch);
+        item.appendChild(nameSpan);
+        item.appendChild(countSpan);
+        item.appendChild(checkIcon);
+
+        item.addEventListener('click', () => {
+          const nowChecked = !item.classList.contains('checked');
+          item.classList.toggle('checked', nowChecked);
+          checkIcon.textContent = nowChecked ? '✔' : '○';
+          savedChecks[bid] = nowChecked;
+          try {
+            localStorage.setItem(checkKey, JSON.stringify(savedChecks));
+          } catch (_) {}
+        });
+
+        DOM.buzz_balloonMatList.appendChild(item);
+      });
+    }
+  }
+
+  function initBuzzBalloonThreeEngine() {
+    if (typeof THREE === 'undefined' || typeof BUZZ_BALLOON_VOXEL_DATA === 'undefined') return;
+    if (!DOM.buzz_balloon_3dCanvas) return;
+
+    const wrap = DOM.buzz_balloon_3dCanvas.parentElement;
+    if (!wrap) return;
+    const width = wrap.clientWidth || 800;
+    const height = wrap.clientHeight || 560;
+
+    const t = buzzBalloonState.three;
+    if (t.isInit) {
+      t.renderer.setSize(width, height);
+      t.camera.aspect = width / height;
+      t.camera.updateProjectionMatrix();
+      setupBloxelizerStudioControls('buzz_balloon', t, BUZZ_BALLOON_VOXEL_DATA, DOM.buzz_balloon_3dCanvas);
+      if (typeof t._updateDimensions === 'function') t._updateDimensions();
+      requestThreeRender('buzz_balloon');
+      return;
+    }
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xe2e8f0);
+
+    const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 2000);
+    camera.position.set(45, 45, 65);
+
+    const renderer = new THREE.WebGLRenderer({
+      canvas: DOM.buzz_balloon_3dCanvas,
+      antialias: true,
+      alpha: true
+    });
+    renderer.setSize(width, height);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.65);
+    scene.add(ambientLight);
+
+    const dirLight1 = new THREE.DirectionalLight(0xffffff, 0.60);
+    dirLight1.position.set(50, 80, 50);
+    scene.add(dirLight1);
+
+    const dirLight2 = new THREE.DirectionalLight(0xcbd5e1, 0.35);
+    dirLight2.position.set(-50, 40, -50);
+    scene.add(dirLight2);
+
+    let controls = null;
+    if (typeof THREE.OrbitControls !== 'undefined') {
+      controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.08;
+      controls.panSpeed = 2.2;
+      controls.target.set(0, 0, 0);
+      controls.maxDistance = 400;
+      controls.minDistance = 0.3;
+    }
+
+    const data = BUZZ_BALLOON_VOXEL_DATA;
+    const totalCount = data.totalBlocks;
+    const geometry = new THREE.BoxGeometry(1, 1, 1);
+    const outlineTexture = createVoxelOutlineTexture();
+    const material = new THREE.MeshStandardMaterial({
+      map: outlineTexture || null,
+      roughness: 0.88,
+      metalness: 0.0
+    });
+
+    const instancedMesh = new THREE.InstancedMesh(geometry, material, totalCount);
+    const ghostMaterial = new THREE.MeshStandardMaterial({
+      map: outlineTexture || null,
+      transparent: true,
+      opacity: 0.60,
+      roughness: 0.88,
+      metalness: 0.0,
+      depthWrite: false
+    });
+    const ghostInstancedMesh = new THREE.InstancedMesh(geometry, ghostMaterial, totalCount);
+    const dummy = new THREE.Object3D();
+    const color = new THREE.Color();
+
+    for (let gi = 0; gi < totalCount; gi++) {
+      dummy.scale.set(0, 0, 0);
+      dummy.updateMatrix();
+      ghostInstancedMesh.setMatrixAt(gi, dummy.matrix);
+    }
+    ghostInstancedMesh.instanceMatrix.needsUpdate = true;
+    scene.add(ghostInstancedMesh);
+
+    const cx = data.dimensions.width / 2;
+    const cy = data.dimensions.height / 2;
+    const cz = data.dimensions.length / 2;
+
+    let idx = 0;
+    const blockDataList = [];
+
+    data.layers.forEach((layer) => {
+      const y = layer.layerIndex;
+      layer.blocks.forEach(([x, z, bid]) => {
+        dummy.position.set(x - cx, y - cy, z - cz);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        instancedMesh.setMatrixAt(idx, dummy.matrix);
+
+        const pItem = data.palette[String(bid)] || { color: '#eaeaea' };
+        color.setStyle(pItem.color);
+        instancedMesh.setColorAt(idx, color);
+
+        blockDataList.push({
+          index: idx,
+          vx: x,
+          vy: y,
+          vz: z,
+          origBid: bid
+        });
+        idx++;
+      });
+    });
+
+    instancedMesh.instanceMatrix.needsUpdate = true;
+    if (instancedMesh.instanceColor) instancedMesh.instanceColor.needsUpdate = true;
+    scene.add(instancedMesh);
+
+    t.isInit = true;
+    t.scene = scene;
+    t.camera = camera;
+    t.renderer = renderer;
+    t.controls = controls;
+    t.instancedMesh = instancedMesh;
+    t.ghostInstancedMesh = ghostInstancedMesh;
+    t.blockDataList = blockDataList;
+
+    if (controls) {
+      controls.addEventListener('change', () => requestThreeRender('buzz_balloon'));
+    }
+    startThreeRendering('buzz_balloon');
+
+    setupVoxelEditorIntegration('buzz_balloon', t, BUZZ_BALLOON_VOXEL_DATA, DOM.buzz_balloon_3dCanvas, () => renderBuzzBalloonLayer(buzzBalloonState.curLayer));
+    setupBloxelizerStudioControls('buzz_balloon', t, BUZZ_BALLOON_VOXEL_DATA, DOM.buzz_balloon_3dCanvas);
+
+    window.addEventListener('resize', () => {
+      if (!t.isInit || !DOM.buzz_balloon_3dCanvas) return;
+      const curWrap = DOM.buzz_balloon_3dCanvas.parentElement;
+      if (!curWrap) return;
+      const nw = curWrap.clientWidth || 800;
+      const nh = curWrap.clientHeight || 560;
+      camera.aspect = nw / nh;
+      camera.updateProjectionMatrix();
+      renderer.setSize(nw, nh);
+      requestThreeRender('buzz_balloon');
+    });
+
+    updateBuzzBalloon3DSliceFilter();
+    requestThreeRender('buzz_balloon');
+  }
+
+  function updateBuzzBalloon3DSliceFilter() {
+    const t = buzzBalloonState.three;
+    if (!t.isInit || !t.instancedMesh) return;
+    const mode = buzzBalloonState.curMode;
+    const curLayer = buzzBalloonState.curLayer;
+    const dummy = new THREE.Object3D();
+    const data = BUZZ_BALLOON_VOXEL_DATA;
+    const cx = data.dimensions.width / 2;
+    const cy = data.dimensions.height / 2;
+    const cz = data.dimensions.length / 2;
+
+    const ghostColor = new THREE.Color();
+    const isGhostActive = (typeof VoxelDeltaStore !== 'undefined' && VoxelDeltaStore.isGhostLayerActive());
+
+    t.blockDataList.forEach((b) => {
+      const vx = b.vx, vy = b.vy, vz = b.vz;
+      const isDeleted = (typeof VoxelDeltaStore !== 'undefined' && VoxelDeltaStore.getEffectiveBid('buzz_balloon', vx, vy, vz) === -1);
+      const isVisible = !isDeleted && (mode === 'full' || (mode === 'slice' && vy <= curLayer));
+      if (isVisible) {
+        dummy.position.set(vx - cx, vy - cy, vz - cz);
+        dummy.scale.set(1, 1, 1);
+        dummy.updateMatrix();
+        t.instancedMesh.setMatrixAt(b.index, dummy.matrix);
+      } else {
+        dummy.scale.set(0, 0, 0);
+        dummy.updateMatrix();
+        t.instancedMesh.setMatrixAt(b.index, dummy.matrix);
+      }
+
+      if (t.ghostInstancedMesh) {
+        const isGhostVisible = !isDeleted && isGhostActive && (mode === 'slice' && vy === curLayer);
+        if (isGhostVisible) {
+          dummy.position.set(vx - cx, vy - cy, vz - cz);
+          dummy.scale.set(1.02, 1.02, 1.02);
+          dummy.updateMatrix();
+          t.ghostInstancedMesh.setMatrixAt(b.index, dummy.matrix);
+          const effBid = (typeof VoxelDeltaStore !== 'undefined') ? VoxelDeltaStore.getEffectiveBid('buzz_balloon', vx, vy, vz) : null;
+          const finalBid = (effBid !== null) ? effBid : b.origBid;
+          const pal = data.palette[String(finalBid)];
+          if (pal) ghostColor.setStyle(pal.color);
+          t.ghostInstancedMesh.setColorAt(b.index, ghostColor);
+        } else {
+          dummy.scale.set(0, 0, 0);
+          dummy.updateMatrix();
+          t.ghostInstancedMesh.setMatrixAt(b.index, dummy.matrix);
+        }
+      }
+    });
+
+    t.instancedMesh.instanceMatrix.needsUpdate = true;
+    if (t.ghostInstancedMesh) {
+      t.ghostInstancedMesh.instanceMatrix.needsUpdate = true;
+      if (t.ghostInstancedMesh.instanceColor) t.ghostInstancedMesh.instanceColor.needsUpdate = true;
+    }
+    requestThreeRender('buzz_balloon');
+  }
+
   // 暴露巴斯光年、妙蛙種子與妙蛙花 API
   window.PokopiaBuzz = {
     getState: () => buzzState,
@@ -14479,6 +15033,14 @@
     renderBuzzLayer,
     initBuzzThreeEngine,
     updateBuzz3DSliceFilter
+  };
+  window.PokopiaBuzzBalloon = {
+    getState: () => buzzBalloonState,
+    switchBuzzBalloon3DMode,
+    setBuzzBalloonLayer,
+    renderBuzzBalloonLayer,
+    initBuzzBalloonThreeEngine,
+    updateBuzzBalloon3DSliceFilter
   };
   window.PokopiaBulba = {
     getState: () => bulbaState,

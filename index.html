@@ -571,6 +571,7 @@
           <button id="btnSubVenusaur80V2" class="char-pill-btn" data-char="venusaur80_v2">🌺 妙蛙花 (80層動態版)</button>
           <button id="btnSubVenusaur" class="char-pill-btn" data-char="venusaur">🌺 妙蛙花 (103層)</button>
           <button id="btnSubBuzz" class="char-pill-btn active" data-char="buzz">🚀 巴斯光年</button>
+          <button id="btnSubBuzzBalloon" class="char-pill-btn" data-char="buzz_balloon">🎈 巴斯光年 (45層氣球版)</button>
         </div>
 
         <!-- 角色 1：巴斯光年 3D 方塊建造工作台 -->
@@ -1407,6 +1408,109 @@
             </div>
           </div>
         </div>
+
+        <!-- 角色 10：巴斯光年 (45層氣球版) 3D 方塊建造工作台 -->
+        <div id="paneBuzzBalloon" class="char-pane hidden">
+          <div class="bulba-builder-layout buzz-builder-layout">
+            <!-- 上欄：3D 立體模型展示與剖面連動 -->
+            <div class="bulba-3d-card buzz-3d-card">
+              <div class="bulba-card-header">
+                <div class="bulba-card-title">
+                  <span class="bulba-card-icon">🎈</span>
+                  <div class="bulba-card-text">
+                    <span class="bulba-card-name">巴斯光年 3D 方塊模型 (45層氣球版)</span>
+                    <span class="bulba-card-sub">Toy Story · 感恩節遊行飛天氣球 · 精準 45 層</span>
+                  </div>
+                </div>
+                <div class="bulba-mode-switch buzz-mode-switch">
+                  <button id="btnBuzzBalloonModeFull" class="bulba-mode-btn active" title="查看原生 Three.js 3D 方塊展台">原生 3D</button>
+                  <button id="btnBuzzBalloonModeSlice" class="bulba-mode-btn" title="隨下方切片進度動態過濾顯示">動態剖面</button>
+                  <button id="btnBuzzBalloonModeSketchfab" class="bulba-mode-btn" title="查看 Sketchfab 官方 3D 原作視窗">Sketchfab 原作</button>
+                </div>
+              </div>
+              <div id="buzz_balloon_3dCanvasWrap" class="bulba-canvas-wrap buzz-canvas-wrap">
+                <canvas id="buzz_balloon_3dCanvas" class="bulba-3d-canvas"></canvas>
+                <div class="bulba-canvas-hint">上下左右 360° 拖曳旋轉 / 滾輪縮放視角</div>
+              </div>
+              <!-- Sketchfab 官方沉浸展示視窗 -->
+              <div id="buzz_balloon_3dIframeWrap" class="buzz-iframe-wrap">
+                <iframe
+                  id="buzz_balloon_3dIframe"
+                  class="buzz-iframe"
+                  title="Buzz Lightyear Balloon 3D Model by Sketchfab"
+                  src="about:blank" data-src="https://sketchfab.com/models/aa573b92de754a268d693ffaedd16752/embed?autostart=1&autospin=0.2&ui_theme=dark&ui_infos=0&ui_watermark=0"
+                  frameborder="0"
+                  allow="autoplay; fullscreen; xr-spatial-tracking"
+                  xr-spatial-tracking="true"
+                  execution-while-out-of-viewport="true"
+                  execution-while-not-rendered="true"
+                  web-share="true"
+                  allowfullscreen>
+                </iframe>
+              </div>
+            </div>
+
+            <!-- 下欄：45 層逐層切片控制器與材料清單 -->
+            <div id="buzz_balloonSliceCard" class="bulba-slice-card buzz-slice-card">
+              <div class="bulba-card-header">
+                <div class="bulba-card-title">
+                  <span>📐 45 層建造切片指南</span>
+                  <span id="buzz_balloonLayerBadge" class="bulba-layer-badge buzz-layer-badge">第 1 / 45 層</span>
+                </div>
+                <span id="buzz_balloonLayerBlockCount" class="bulba-count-stat">本層 0 顆</span>
+              </div>
+
+              <!-- 樓層滑桿與控制按鈕 -->
+              <div class="bulba-slice-ctrl">
+                <div class="bulba-slider-row">
+                  <button id="btnBuzzBalloonPrevLayer" class="bulba-step-btn" title="上一層">◀</button>
+                  <input type="range" id="buzz_balloonLayerSlider" class="bulba-slider buzz-slider" min="1" max="45" value="1" step="1">
+                  <button id="btnBuzzBalloonNextLayer" class="bulba-step-btn" title="下一層">▶</button>
+                </div>
+                <!-- 2D 切片縮放與平移工具列 -->
+                <div class="bulba-zoom-toolbar buzz-zoom-toolbar">
+                  <div class="bulba-zoom-btn-group">
+                    <button id="btnBuzzBalloonZoomOut" class="bulba-zoom-btn" title="縮小 (或滾輪向下)">🔍−</button>
+                    <button id="btnBuzzBalloonZoomReset" class="bulba-zoom-btn bulba-zoom-reset" title="重設為 100% 居中">100%</button>
+                    <button id="btnBuzzBalloonZoomIn" class="bulba-zoom-btn" title="放大 (或滾輪向上)">🔍+</button>
+                  </div>
+                  <span class="bulba-zoom-tip">可按住拖曳平移 ‧ 滾輪縮放</span>
+                </div>
+              </div>
+
+              <!-- 2D 點陣切片網格容器 (含工程雙軸長寬標註線) -->
+              <div class="bulba-grid-container buzz-grid-container">
+                <div class="bulba-grid-workspace">
+                  <!-- 頂部寬度分段標註線 -->
+                  <div id="buzz_balloonDimTop" class="bulba-dim-top"></div>
+                  <!-- 主體網格與右側長度分段標註線行 -->
+                  <div class="bulba-grid-row">
+                    <div id="buzz_balloonVoxelGrid" class="bulba-voxel-grid">
+                      <!-- 動態注入該層方塊元素 -->
+                    </div>
+                    <!-- 右側長度分段標註線 -->
+                    <div id="buzz_balloonDimRight" class="bulba-dim-right"></div>
+                  </div>
+                </div>
+                <div id="buzz_balloonHoverTooltip" class="bulba-hover-tooltip hidden">
+                  <span id="buzz_balloonTooltipColor" class="bulba-tooltip-color"></span>
+                  <span id="buzz_balloonTooltipText">白色混凝土 (X: 0, Z: 0)</span>
+                </div>
+              </div>
+
+              <!-- 本層所需材料清單 -->
+              <div class="bulba-materials-section">
+                <div class="bulba-mat-header">
+                  <span class="bulba-mat-title">📦 本層所需材料</span>
+                  <span id="buzz_balloonMatTypesCount" class="bulba-mat-count-badge">0 種建材</span>
+                </div>
+                <div id="buzz_balloonMatList" class="bulba-mat-list">
+                  <!-- 動態注入本層方塊材料項目 -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
     
@@ -1623,6 +1727,7 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
   <script src="buzz_voxel_data.js?v=4.101.1"></script>
+  <script src="buzz_balloon_voxel_data.js?v=4.101.4"></script>
   <script src="bulbasaur_voxel_data.js?v=4.101.1"></script>
   <script src="bulbasaur28_v2_voxel_data.js?v=4.101.1"></script>
   <script src="bulbasaur28_voxel_data.js?v=4.101.1"></script>

@@ -30,6 +30,7 @@ CORE_FILES = [
     "video_data.js",
     "habitat_5x5_data.js",
     "buzz_voxel_data.js",
+    "buzz_balloon_voxel_data.js",
     "bulbasaur_voxel_data.js",
     "bulbasaur28_v2_voxel_data.js",
     "bulbasaur28_voxel_data.js",
