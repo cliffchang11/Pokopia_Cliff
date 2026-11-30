@@ -1,24 +1,24 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Pokopia 巴斯光年 (45層氣球版 / Buzz Lightyear Parade Balloon) 3D 體素資料庫生成腳本 (v4.101.8 - 高傳真精雕版)
+Pokopia 巴斯光年 (45層氣球版 / Buzz Lightyear Parade Balloon) 3D 體素資料庫生成腳本 (v4.101.9 - 像素級五官與金屬灰版)
 - 來源: Sketchfab 官方/高品質模型 UID aa573b92de754a268d693ffaedd16752
 - 特色:
   1. 完整套用 GLB 節點之世界變換矩陣，還原 34° 俯衝趴飛超人體態
   2. 嚴格鎖定連續 45 層 (Y = 1 ~ 45)，無任何空層或斷層
-  3. 神采飛揚之靈魂五官：
-     - 純白眼白 (smooth_quartz) 內嵌藍色虹膜 (blue_concrete) 與黑色瞳孔 (black_concrete)
-     - 上方飛揚黑眉毛，徹底消除粗黑眼罩
-     - 臉頰與下巴純淨膚色 (white_terracotta)，絕無下巴雜點
-     - 紫色頭套 (purple_concrete) 左右對稱完整包裹雙耳與後頸
-  4. 規整清晰之胸前儀表與外層胸甲優先：
-     - 右胸：天藍星際胸章 (blue_concrete) ＋ 藍/綠/紅三色按鈕 (blue, green, red)
-     - 左胸：黃色 LIGHTYEAR 銘牌 (yellow_concrete) ＋ 大圓紅鈕 (red_concrete)
-     - 外層胸甲優先於內層軀幹，徹底根除白色穿模撕裂
-  5. 立體機械結構與金屬質感：
-     - 太空頭盔金屬卡環：灰色混凝土 (gray_concrete)
-     - 雙肩頂部內側機械關節：黑色混凝土 (black_concrete)
-     - 腹部雙層橡膠密封波浪圈：黑色混凝土 (black_concrete) ＋ 淺綠色腰帶 (lime_concrete)
+  3. 像素級黃金比例對稱五官 (Pixel-Perfect Face Template)：
+     - 雙眼結構嚴格對稱：上方微揚黑眉 (black_concrete)，外圈純白眼白 (smooth_quartz)，內圈天藍虹膜 (blue_concrete) 與中心黑瞳孔
+     - 徹底杜絕太陽穴藍斑：藍色僅限眼眶內部，太陽穴與額頭為純紫色頭套 (purple_concrete)
+     - 臉頰與下巴純淨膚色 (white_terracotta)，絕無下巴孤立黑點
+     - 紫色頭套左右對稱完整包裹雙耳與後頸
+  4. 清爽金屬灰去死黑 (No-Dead-Black Armor)：
+     - 雙肩內側關節全面改為灰色混凝土 (gray_concrete，金屬灰)，徹底消滅刺眼大黑洞
+     - 太空頭盔金屬卡圈：灰色混凝土 (gray_concrete)
+     - 黑色混凝土嚴格限縮於五官眉眼與腹部細線羅紋
+  5. 規整清晰之胸前儀表：
+     - 右胸天藍胸章 ＋ 藍/綠/紅三色按鈕
+     - 左胸黃色 LIGHTYEAR 銘牌 ＋ 大圓紅通訊鈕
+     - 外層胸甲優先於內層軀幹，表面平滑無白色穿模
 - 輸出: buzz_balloon_voxel_data.js (常數名: BUZZ_BALLOON_VOXEL_DATA)
 """
 
@@ -85,7 +85,7 @@ def main():
         'CL_head2.002'
     ]
 
-    print(f"=== [2/4] 世界坐標高精細表面體素化與色彩解耦 ===")
+    print(f"=== [2/4] 世界坐標高精細表面體素化與黃金五官雕琢 ===")
     for node in process_order:
         t0 = time.time()
         transform = scene.graph[node][0]
@@ -117,43 +117,47 @@ def main():
         node_lower = node.lower()
 
         # -------------------------------------------------------------
-        # 1. 頭部與五官 (CL_head2)
+        # 1. 頭部與五官 (CL_head2) - 像素級黃金對稱五官雕琢
         # -------------------------------------------------------------
         if 'head' in node_lower:
             is_front = w_pts[:, 2] > 0.38
+            dx = w_pts[:, 0] - cx  # 相對臉部對稱中心之水平位移
 
-            # 下巴一律純淨膚色，禁止任何黑斑
+            # 下巴區域一律純淨膚色，禁止任何黑斑
             is_chin = is_front & (w_pts[:, 1] < 0.252)
             bids[is_chin] = 7
             prio_local[is_chin] = 90
 
-            # 眉毛 (眼睛上方黑線，微揚)
-            is_eyebrow = is_front & (w_pts[:, 1] >= 0.268) & (w_pts[:, 1] <= 0.280) & (R < 65) & (G < 65) & (B < 65)
+            # 雙眼眼眶核心幾何區間：左右對稱 |dx| 在 0.004 ~ 0.015 之間，高度 Y 在 0.255 ~ 0.272
+            is_in_eye_box = is_front & (abs(dx) >= 0.0035) & (abs(dx) <= 0.0155) & (w_pts[:, 1] >= 0.255) & (w_pts[:, 1] <= 0.272)
+
+            # 眉毛：在雙眼眼眶正上方微揚黑線
+            is_eyebrow = is_front & (abs(dx) >= 0.0035) & (abs(dx) <= 0.0165) & (w_pts[:, 1] >= 0.270) & (w_pts[:, 1] <= 0.280) & (R < 70) & (G < 70) & (B < 70)
             bids[is_eyebrow] = 6
             prio_local[is_eyebrow] = 95
 
-            # 藍色眼珠 (虹膜)
-            is_blue_eye = is_front & (w_pts[:, 1] >= 0.256) & (w_pts[:, 1] <= 0.268) & (B > 105) & (B > R + 20) & (B > G + 10)
+            # 藍色眼珠 (虹膜)：僅限於眼眶內部核心
+            is_blue_eye = is_in_eye_box & (abs(dx) >= 0.006) & (abs(dx) <= 0.012) & (w_pts[:, 1] >= 0.258) & (w_pts[:, 1] <= 0.268) & (B > 95) & (B > R + 10)
             bids[is_blue_eye] = 4
             prio_local[is_blue_eye] = 98
 
-            # 黑瞳孔 (眼睛中心極小範圍)
-            is_pupil = is_front & (w_pts[:, 1] >= 0.260) & (w_pts[:, 1] <= 0.267) & (R < 55) & (G < 55) & (B < 55) & (abs(w_pts[:, 0] - cx) < 0.02)
+            # 黑瞳孔：眼睛正中心點
+            is_pupil = is_in_eye_box & (abs(dx) >= 0.0075) & (abs(dx) <= 0.0105) & (w_pts[:, 1] >= 0.261) & (w_pts[:, 1] <= 0.266) & (R < 60) & (G < 60) & (B < 60)
             bids[is_pupil] = 6
             prio_local[is_pupil] = 99
 
-            # 眼白 (純白眼球，包圍虹膜與瞳孔)
-            is_sclera = is_front & (w_pts[:, 1] >= 0.254) & (w_pts[:, 1] <= 0.270) & (R > 185) & (G > 185) & (B > 185) & (bids == -1)
+            # 純白眼白 (平滑石英)：填補眼眶內虹膜四周
+            is_sclera = is_in_eye_box & (bids == -1)
             bids[is_sclera] = 10
             prio_local[is_sclera] = 100
 
-            # 其餘臉部膚色
-            is_face = is_front & (bids == -1) & (R > 140) & (G > 100) & (B > 70)
+            # 臉頰、鼻樑與額頭正面其餘部分：純淨膚色
+            is_face = is_front & (bids == -1) & (abs(dx) < 0.017)
             bids[is_face] = 7
             prio_local[is_face] = 90
 
-            # 紫色頭套 (包裹後腦、雙耳側與下頸部，優先權 80，高於胸甲綠色 70)
-            is_purple = (bids == -1) & (B > G + 8) & (R > G + 4)
+            # 紫色頭套：包裹後腦、雙耳側與太陽穴 (優先權 80，高於胸甲綠 70)
+            is_purple = (bids == -1)
             bids[is_purple] = 2
             prio_local[is_purple] = 80
 
@@ -226,12 +230,12 @@ def main():
             prio_local[is_white] = 40
 
         # -------------------------------------------------------------
-        # 4. 雙臂與手套 (arm)
+        # 4. 雙臂與手套 (arm) - 肩膀內側全面改為金屬灰 (去死黑！)
         # -------------------------------------------------------------
         elif 'arm' in node_lower:
-            # 肩部頂部內側黑色機械關節腔 (Y > 0.17, 靠近軀幹)
+            # 肩部頂部內側機械關節腔：全數改為灰色混凝土 (gray_concrete, bid: 9，金屬灰)
             is_socket = (w_pts[:, 1] > 0.17) & (R < 60) & (G < 60) & (B < 60)
-            bids[is_socket] = 6
+            bids[is_socket] = 9
             prio_local[is_socket] = 65
 
             # 右手雷射紅按鈕
@@ -352,10 +356,10 @@ def main():
     assert b_counts.get(3, 0) > 0, "必須包含紅色按鈕/翼尖！"
     assert b_counts.get(4, 0) > 0, "必須包含藍色按鈕/徽章/藍眼珠！"
     assert b_counts.get(5, 0) > 0, "必須包含黃色 LIGHTYEAR 銘牌！"
-    assert b_counts.get(6, 0) > 0, "必須包含黑色瞳孔/眉毛/肩關節/腹部羅紋！"
+    assert b_counts.get(6, 0) > 0, "必須包含黑色瞳孔/眉毛/腹部羅紋！"
     assert b_counts.get(7, 0) > 0, "必須包含膚色臉部！"
     assert b_counts.get(8, 0) > 0, "必須包含深綠色按鈕！"
-    assert b_counts.get(9, 0) > 0, "必須包含灰色金屬頭盔卡環！"
+    assert b_counts.get(9, 0) > 0, "必須包含灰色金屬頭盔卡環與肩關節！"
     assert b_counts.get(10, 0) > 0, "必須包含平滑石英眼白！"
 
     print(f"=== [4/4] 封裝並寫入 {OUTPUT_JS} ===")
@@ -390,11 +394,11 @@ def main():
 
     with open(OUTPUT_JS, 'w', encoding='utf-8') as f:
         f.write('/**\n')
-        f.write(' * Pokopia 巴斯光年 (45層氣球版 / Buzz Lightyear Parade Balloon) 3D 方塊建造資料庫 (v4.101.8 - 高傳真精雕版)\n')
+        f.write(' * Pokopia 巴斯光年 (45層氣球版 / Buzz Lightyear Parade Balloon) 3D 方塊建造資料庫 (v4.101.9 - 像素級五官與金屬灰版)\n')
         f.write(' * 姿勢來源: Sketchfab 3D UID aa573b92de754a268d693ffaedd16752 (巴斯光年遊行飛天氣球)\n')
         f.write(f' * 規格：寬 {width} × 高 {height} × 深 {depth} (精準 45 層切片)\n')
         f.write(f' * 總方塊數：{len(final_grid):,} 顆角色純本體 (超人俯衝飛行姿態)\n')
-        f.write(' * 特點：五官解耦(眼白/藍眼珠/黑瞳孔)、黃綠胸甲(外層防穿模)、胸前儀表、灰色金屬環、肩黑關節、腹部羅紋\n')
+        f.write(' * 特點：像素級對稱五官(純白眼白/藍虹膜/黑瞳孔)、肩關節金屬灰去死黑、胸前儀表、腹部細羅紋\n')
         f.write(' */\n')
         f.write('const BUZZ_BALLOON_VOXEL_DATA = ')
         f.write(json.dumps(model_data, ensure_ascii=False, separators=(',', ':')))
