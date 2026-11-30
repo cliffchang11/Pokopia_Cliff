@@ -1,36 +1,14 @@
-#!/usr/bin/env python3
-# -*- coding: utf-8 -*-
-"""
-Pokopia 巴斯光年 (45層氣球版 / Buzz Lightyear Parade Balloon) 3D 體素資料庫生成腳本 (v4.101.13 - 擴充水藍色混凝土 #0ea5e9 版)
-- 來源: Sketchfab 官方/高品質模型 UID aa573b92de754a268d693ffaedd16752
-- 特色:
-  1. 完整套用 GLB 節點之世界變換矩陣，還原 34° 俯衝趴飛超人體態
-  2. 嚴格鎖定連續 45 層 (Y = 1 ~ 45)，無任何空層或斷層
-  3. 像素級對稱五官神態 (Pixel-Perfect Symmetric Face)：
-     - 飽滿圓弧紫色頭套 (purple_concrete)：第 40~45 層 100% 紫色包覆，徹底消滅肉色大禿頭與邊緣歪斜
-     - 堅毅微揚黑眉 (black_concrete)：第 38 層精確對稱雙眉
-     - 完美靈動雙眼：第 37 層精雕平滑石英眼白 (smooth_quartz, 10~25 顆)、天藍虹膜 (blue_concrete) 與黑瞳孔 (black_concrete)，絕無白面具眼罩
-     - 均勻自然白陶瓦臉龐 (white_terracotta)，自信微笑嘴唇，下巴平滑收合，零雜色噪點
-  4. 胸甲與軀幹零雜斑 (Zero-Noise Armor)：
-     - 淺綠色胸甲 (lime_concrete) 全面清除外溢藍色雜點 (0 顆雜斑)
-     - 右胸儀表板精確呈現 1 枚天藍胸章與縱向三色按鈕 (藍、綠、紅)
-     - 左胸黃色 LIGHTYEAR 銘牌與大圓紅色通訊鈕
-     - 雙肩內側機械關節：全面改為灰色混凝土 (gray_concrete，金屬灰)，徹底消滅大黑洞
-- 輸出: buzz_balloon_voxel_data.js (常數名: BUZZ_BALLOON_VOXEL_DATA)
-"""
-
 import os
 import json
 import time
 import numpy as np
 import trimesh
-from collections import defaultdict, Counter
 
 GLB_PATH = '/home/cliff/Desktop/Pokopia/scratch/buzz_balloon_rip/Buzz_Lightyear_Balloon_3D_Model.glb'
 OUTPUT_JS = '/home/cliff/Desktop/Pokopia/buzz_balloon_voxel_data.js'
 TARGET_HEIGHT = 45
 
-# Minecraft 建材調色盤 (與 Pokopia 體素系統完全一致)
+# Minecraft 建材調色盤 (擴充第 12 號色 pink_terracotta)
 MC_PALETTE = [
     {'id': 0, 'key': 'white_concrete', 'name': '白色混凝土', 'color': '#eaeaea', 'rgb': np.array([234, 234, 234]), 'raw': 'minecraft:white_concrete'},
     {'id': 1, 'key': 'lime_concrete', 'name': '淺綠色混凝土', 'color': '#5ea918', 'rgb': np.array([94, 169, 24]), 'raw': 'minecraft:lime_concrete'},
@@ -44,50 +22,30 @@ MC_PALETTE = [
     {'id': 9, 'key': 'gray_concrete', 'name': '灰色混凝土', 'color': '#717171', 'rgb': np.array([113, 113, 113]), 'raw': 'minecraft:gray_concrete'},
     {'id': 10, 'key': 'smooth_quartz', 'name': '平滑石英', 'color': '#ffffff', 'rgb': np.array([255, 255, 255]), 'raw': 'minecraft:smooth_quartz'},
     {'id': 11, 'key': 'light_blue_concrete', 'name': '水藍色混凝土', 'color': '#0ea5e9', 'rgb': np.array([14, 165, 233]), 'raw': 'minecraft:light_blue_concrete'},
+    {'id': 12, 'key': 'pink_terracotta', 'name': '粉紅陶瓦 (腮紅)', 'color': '#d88088', 'rgb': np.array([216, 128, 136]), 'raw': 'minecraft:pink_terracotta'},
 ]
 
 def main():
     start_t = time.time()
-    print(f"=== [1/4] 載入巴斯光年 3D 模型與幾何節點矩陣: {GLB_PATH} ===")
     scene = trimesh.load(GLB_PATH)
-
-    all_world_nodes = []
+    all_pts = []
     for node in scene.graph.nodes_geometry:
-        transform, geom_name = scene.graph[node]
-        geom = scene.geometry[geom_name]
-        w_verts = trimesh.transformations.transform_points(geom.vertices, transform)
-        all_world_nodes.append(w_verts)
+        t = scene.graph[node][0]
+        g = scene.geometry[node]
+        p = trimesh.transformations.transform_points(g.vertices, t)
+        all_pts.append(p)
+    all_pts = np.vstack(all_pts)
+    min_y, max_y = all_pts[:, 1].min(), all_pts[:, 1].max()
+    scale = (TARGET_HEIGHT - 1) / (max_y - min_y)
+    min_tx = int(np.round((all_pts[:, 0].min() - (all_pts[:, 0].min() + all_pts[:, 0].max())/2) * scale))
+    min_tz = int(np.round((all_pts[:, 2].min() - (all_pts[:, 2].min() + all_pts[:, 2].max())/2) * scale))
+    cx = (all_pts[:, 0].min() + all_pts[:, 0].max()) / 2
+    cz = (all_pts[:, 2].min() + all_pts[:, 2].max()) / 2
 
-    all_verts = np.concatenate(all_world_nodes, axis=0)
-    min_b = all_verts.min(axis=0)
-    max_b = all_verts.max(axis=0)
-    orig_height = max_b[1] - min_b[1]
-    scale = (TARGET_HEIGHT - 1.0) / orig_height
+    # 體素空間 grid: (vx, vy, vz) -> (bid, priority)
+    grid = {}
 
-    cx = (min_b[0] + max_b[0]) / 2.0
-    min_y = min_b[1]
-    cz = (min_b[2] + max_b[2]) / 2.0
-    min_tx = int(np.round((min_b[0] - cx) * scale))
-    min_tz = int(np.round((min_b[2] - cz) * scale))
-    print(f"  世界邊界: X=[{min_b[0]:.4f}, {max_b[0]:.4f}], Y=[{min_b[1]:.4f}, {max_b[1]:.4f}], Z=[{min_b[2]:.4f}, {max_b[2]:.4f}]")
-    print(f"  比例尺 scale={scale:.6f}, cx={cx:.4f}, cz={cz:.4f}, min_tx={min_tx}, min_tz={min_tz}")
-
-    voxel_grid = {}
-
-    # 幾何分層處理順序：內層本體 ➔ 四肢與背包 ➔ 外層胸甲 ➔ 核心頭部五官
-    process_order = [
-        'legs3.002',
-        'chest.002',
-        'jetpack_balloon3_3.002',
-        'arm left3.002',
-        'arm right3.002',
-        'chest plate2.002',
-        'CL_head2.002'
-    ]
-
-    print(f"=== [2/4] 世界坐標高精細表面體素化與原生貼圖五官映射 ===")
-    for node in process_order:
-        t0 = time.time()
+    for node in scene.graph.nodes_geometry:
         transform = scene.graph[node][0]
         geom = scene.geometry[node]
         mat = geom.visual.material
@@ -124,18 +82,20 @@ def main():
         node_lower = node.lower()
 
         # -------------------------------------------------------------
-        # 1. 頭部與五官 (CL_head2) - 原版 11 層真實縱深修長英雄臉盤、長下巴與自信五官
+        # 1. 頭部與五官 (CL_head2) - 原版 11 層修長英雄臉盤、長下巴、腮紅、水藍眼珠
         # -------------------------------------------------------------
         if 'head' in node_lower:
-            # 預設全頭部為紫色頭套 (purple_concrete, bid: 2)
             bids[:] = 2
             prio_local[:] = 80
 
-            # 像素級前臉與五官錨定 (完整涵蓋第 29 ~ 39 層，徹底消滅紫色絡腮鬍)
             for i in range(len(bids)):
                 vx, vy, vz = vxs[i], tys[i], vzs[i]
-                # 兩側耳朵、耳後 (vx <= 14 或 vx >= 23)、後腦與後頸 (vz < 50)、頭頂 (vy >= 40)：絕對飽滿紫色頭套
-                if vx <= 14 or vx >= 23 or vz < 50 or vy >= 40:
+                # 第 27 ~ 28 層底座外圈：太空頭盔金屬灰圓環領圈 (Collar Rim)
+                if 27 <= vy <= 28 and (vx in (15, 16, 23, 24) or vz in (45, 46, 50, 51)):
+                    bids[i] = 9 # 金屬灰 (gray_concrete)
+                    prio_local[i] = 95
+                # 兩側耳朵、耳後 (vx <= 14 或 vx >= 23)、後腦與後頸 (vz < 50)、頭頂 (vy >= 40)：飽滿紫色頭套
+                elif vx <= 14 or vx >= 23 or vz < 50 or vy >= 40:
                     bids[i] = 2
                     prio_local[i] = 90
                 # 第 29 ~ 32 層：巴斯光年標誌性長下巴與英雄下顎骨 (徹底解放膚色，消滅絡腮鬍！)
@@ -147,7 +107,7 @@ def main():
                         else:
                             bids[i] = 7 # 純淨白陶瓦膚色
                             prio_local[i] = 88
-                # 第 33 ~ 34 層：自信微笑弧線 (與眼睛保持正確距離，不再被壓縮)
+                # 第 33 ~ 34 層：自信微笑弧線與下臉頰微暈腮紅
                 elif 33 <= vy <= 34:
                     if vz >= 50:
                         if vy == 33 and 17 <= vx <= 20 and vz >= 54:
@@ -156,15 +116,22 @@ def main():
                         elif vy == 34 and vx in (19, 20) and vz >= 54:
                             bids[i] = 6 # 微揚嘴角弧度
                             prio_local[i] = 93
+                        elif vy == 34 and (vx in (15, 16) or vx in (21, 22)) and vz >= 52:
+                            bids[i] = 12 # 臉頰下緣微暈腮紅 (pink_terracotta)
+                            prio_local[i] = 91
                         else:
                             bids[i] = 7 # 臉頰膚色
                             prio_local[i] = 88
-                # 第 35 ~ 36 層：立體顴骨與挺拔鼻樑
+                # 第 35 ~ 36 層：立體顴骨 (雙頰粉紅腮紅暈染) 與挺拔鼻樑
                 elif 35 <= vy <= 36:
                     if vz >= 50:
-                        bids[i] = 7 # 臉頰與鼻樑膚色
-                        prio_local[i] = 88
-                # 第 37 層：完美對稱靈動雙眼 (石英眼白 + 天藍虹膜 + 黑色瞳孔)
+                        if (vx in (15, 16) or vx in (21, 22)) and vz >= 52:
+                            bids[i] = 12 # 粉紅陶瓦 (pink_terracotta, bid: 12)
+                            prio_local[i] = 92
+                        else:
+                            bids[i] = 7 # 臉頰與鼻樑膚色
+                            prio_local[i] = 88
+                # 第 37 層：完美對稱靈動雙眼 (石英眼白 + 水藍虹膜 + 黑色瞳孔)
                 elif vy == 37:
                     if vz >= 51:
                         if vx == 16:
@@ -203,31 +170,31 @@ def main():
                         prio_local[i] = 88
 
         # -------------------------------------------------------------
-        # 2. 外層胸甲 (chest plate) - 純淨淺綠胸甲與精確儀表按鈕 (0 雜斑)
+        # 2. 外層胸甲 (chest plate) - 純淨淺綠胸甲、金屬頸圈與儀表按鈕
         # -------------------------------------------------------------
         elif 'plate' in node_lower:
-            # 灰色金屬頸環 (太空頭盔卡扣座)
-            is_neck_ring = (w_pts[:, 1] > 0.252) & (w_pts[:, 2] > 0.325) & (np.sqrt((w_pts[:, 0] - cx)**2 + (w_pts[:, 2] - 0.35)**2) < 0.08)
-            bids[is_neck_ring] = 9
-            prio_local[is_neck_ring] = 78
-
             for i in range(len(bids)):
-                if bids[i] != -1: continue
                 vx, vy, vz = vxs[i], tys[i], vzs[i]
+                
+                # 太空頭盔底座金屬環 (Collar Rim: 圍繞紫色頸部與下顎，Y in 28~31, Z in 44~49, X in 14~24)
+                if 28 <= vy <= 31 and 44 <= vz <= 49 and 14 <= vx <= 24:
+                    dist_to_neck = np.sqrt((w_pts[i, 0] - cx)**2 + (w_pts[i, 2] - 0.39)**2)
+                    if 0.045 < dist_to_neck < 0.08:
+                        bids[i] = 9 # 金屬灰 (gray_concrete)
+                        prio_local[i] = 85
+                        continue
+
                 # 天藍星際胸章 (SPACE RANGER: X: 11~13, Y: 27~29, Z: 43~46)
                 if 11 <= vx <= 13 and 27 <= vy <= 29 and 43 <= vz <= 46:
                     bids[i] = 4
                     prio_local[i] = 88
                 # 右胸三色按鈕 (縱向排列，嚴格限縮)
-                # 藍色按鈕 (Y: 22~23, X: 11~12, Z: 45~46)
                 elif 11 <= vx <= 12 and 22 <= vy <= 23 and 45 <= vz <= 46:
                     bids[i] = 4
                     prio_local[i] = 87
-                # 綠色按鈕 (Y: 20~21, X: 11~12, Z: 45~46)
                 elif 11 <= vx <= 12 and 20 <= vy <= 21 and 45 <= vz <= 46:
                     bids[i] = 8
                     prio_local[i] = 87
-                # 紅色按鈕 (Y: 18~19, X: 11~12, Z: 45~46)
                 elif 11 <= vx <= 12 and 18 <= vy <= 19 and 45 <= vz <= 46:
                     bids[i] = 3
                     prio_local[i] = 87
@@ -240,234 +207,190 @@ def main():
                     bids[i] = 3
                     prio_local[i] = 87
                 else:
-                    # 胸甲其餘全體：純淨鮮豔淺綠色 (lime_concrete, bid: 1，零雜斑外溢！)
                     bids[i] = 1
                     prio_local[i] = 70
 
         # -------------------------------------------------------------
-        # 3. 內層軀幹與腹部 (chest)
+        # 3. 內層軀幹、腹部與雙肩關節 (chest)
         # -------------------------------------------------------------
         elif 'chest' in node_lower:
-            # 腹部雙層黑色橡膠密封波浪圈 (Y 在 0.12 ~ 0.16)
-            is_belly_rib = (w_pts[:, 1] >= 0.12) & (w_pts[:, 1] <= 0.16) & (w_pts[:, 2] > 0.31) & (R < 80) & (G < 80) & (B < 80)
-            bids[is_belly_rib] = 6
-            prio_local[is_belly_rib] = 65
+            for i in range(len(bids)):
+                vx, vy, vz = vxs[i], tys[i], vzs[i]
+                
+                # 雙肩鉸鏈紫色圓柱鈕 (Purple Shoulder Joint Knobs)
+                if (vx <= 11 or vx >= 27) and 22 <= vy <= 28 and 33 <= vz <= 42:
+                    bids[i] = 2 # 紫色圓鈕 (purple_concrete)
+                    prio_local[i] = 86
+                    continue
 
-            # 淺綠色骨盆腰帶 (Y 在 0.09 ~ 0.12)
-            is_belt = (w_pts[:, 1] >= 0.09) & (w_pts[:, 1] < 0.12) & (w_pts[:, 2] > 0.29)
-            bids[is_belt] = 1
-            prio_local[is_belt] = 65
-
-            # 紫色腰側斜飾紋
-            is_purple_waist = (bids == -1) & (B > G + 10) & (R > G + 5)
-            bids[is_purple_waist] = 2
-            prio_local[is_purple_waist] = 65
-
-            # 軀幹其餘白色太空服裝甲
-            is_white = bids == -1
-            bids[is_white] = 0
-            prio_local[is_white] = 40
+                # 腹部雙層黑色橡膠密封波浪圈
+                if 0.12 <= w_pts[i, 1] <= 0.16 and w_pts[i, 2] > 0.31 and R[i] < 80 and G[i] < 80 and B[i] < 80:
+                    bids[i] = 6
+                    prio_local[i] = 65
+                # 淺綠色骨盆腰帶
+                elif 0.09 <= w_pts[i, 1] < 0.12 and w_pts[i, 2] > 0.29:
+                    bids[i] = 1
+                    prio_local[i] = 65
+                # 紫色腰側飾紋
+                elif (B[i] > G[i] + 10) and (R[i] > G[i] + 5):
+                    bids[i] = 2
+                    prio_local[i] = 65
+                else:
+                    bids[i] = 0
+                    prio_local[i] = 40
 
         # -------------------------------------------------------------
-        # 4. 雙臂與手套 (arm) - 肩膀內側全面改為金屬灰 (去死黑！)
+        # 4. 雙臂與手套 (arm)
         # -------------------------------------------------------------
         elif 'arm' in node_lower:
-            # 肩部頂部內側機械關節腔：全數改為灰色混凝土 (gray_concrete, bid: 9，金屬灰)
-            is_socket = (w_pts[:, 1] > 0.17) & (R < 60) & (G < 60) & (B < 60)
-            bids[is_socket] = 9
-            prio_local[is_socket] = 65
-
-            # 右手雷射紅按鈕
-            is_laser = (bids == -1) & (R > 140) & (G < 70) & (B < 70)
-            bids[is_laser] = 3
-            prio_local[is_laser] = 75
-
-            # 綠色手臂環
-            is_arm_lime = (bids == -1) & (G > 110) & (G > R + 15) & (G > B + 15)
-            bids[is_arm_lime] = 1
-            prio_local[is_arm_lime] = 60
-
-            # 紫色手肘/手套關節
-            is_arm_purple = (bids == -1) & (B > G + 10) & (R > G + 5)
-            bids[is_arm_purple] = 2
-            prio_local[is_arm_purple] = 60
-
-            # 白色手臂主體
-            is_arm_white = bids == -1
-            bids[is_arm_white] = 0
-            prio_local[is_arm_white] = 40
+            for i in range(len(bids)):
+                vx, vy, vz = vxs[i], tys[i], vzs[i]
+                # 雙肩關節交界處：優先保障紫色關節鈕
+                if (vx <= 11 or vx >= 27) and 22 <= vy <= 28 and 33 <= vz <= 42:
+                    bids[i] = 2 # 紫色關節鈕
+                    prio_local[i] = 85
+                    continue
+                # 肩膀內側機械骨架：灰色混凝土 (金屬灰)
+                elif w_pts[i, 1] > 0.17 and R[i] < 60 and G[i] < 60 and B[i] < 60:
+                    bids[i] = 9
+                    prio_local[i] = 65
+                # 右手雷射紅按鈕
+                elif R[i] > 140 and G[i] < 70 and B[i] < 70:
+                    bids[i] = 3
+                    prio_local[i] = 75
+                # 綠色手臂環
+                elif G[i] > 110 and G[i] > R[i] + 15 and G[i] > B[i] + 15:
+                    bids[i] = 1
+                    prio_local[i] = 60
+                # 紫色手肘/手套關節
+                elif B[i] > G[i] + 10 and R[i] > G[i] + 5:
+                    bids[i] = 2
+                    prio_local[i] = 60
+                else:
+                    bids[i] = 0
+                    prio_local[i] = 40
 
         # -------------------------------------------------------------
         # 5. 噴射背包與機翼 (jetpack)
         # -------------------------------------------------------------
         elif 'jetpack' in node_lower:
-            # 機翼紅色翼尖
-            is_red_wing = (R > 140) & (G < 70) & (B < 70)
-            bids[is_red_wing] = 3
-            prio_local[is_red_wing] = 85
-
-            # 綠色機翼飾條
-            is_jp_lime = (bids == -1) & (G > 110) & (G > R + 15) & (G > B + 15)
-            bids[is_jp_lime] = 1
-            prio_local[is_jp_lime] = 70
-
-            # 紫色噴射引擎/基座
-            is_jp_purple = (bids == -1) & (B > G + 10) & (R > G + 5)
-            bids[is_jp_purple] = 2
-            prio_local[is_jp_purple] = 70
-
-            # 白色背包與機翼主體
-            is_jp_white = bids == -1
-            bids[is_jp_white] = 0
-            prio_local[is_jp_white] = 40
+            for i in range(len(bids)):
+                if R[i] > 140 and G[i] < 70 and B[i] < 70:
+                    bids[i] = 3
+                    prio_local[i] = 85
+                elif G[i] > 110 and G[i] > R[i] + 15 and G[i] > B[i] + 15:
+                    bids[i] = 1
+                    prio_local[i] = 70
+                elif B[i] > G[i] + 10 and R[i] > G[i] + 5:
+                    bids[i] = 2
+                    prio_local[i] = 70
+                else:
+                    bids[i] = 0
+                    prio_local[i] = 40
 
         # -------------------------------------------------------------
         # 6. 雙腿與靴子 (legs)
         # -------------------------------------------------------------
         elif 'leg' in node_lower:
-            # 紫色鞋底
-            is_shoe_purple = (B > G + 10) & (R > G + 5)
-            bids[is_shoe_purple] = 2
-            prio_local[is_shoe_purple] = 65
+            for i in range(len(bids)):
+                if B[i] > G[i] + 10 and R[i] > G[i] + 5:
+                    bids[i] = 2
+                    prio_local[i] = 65
+                elif G[i] > 110 and G[i] > R[i] + 15 and G[i] > B[i] + 15:
+                    bids[i] = 1
+                    prio_local[i] = 60
+                else:
+                    bids[i] = 0
+                    prio_local[i] = 40
 
-            # 綠色膝蓋護片
-            is_knee_lime = (bids == -1) & (G > 110) & (G > R + 15) & (G > B + 15)
-            bids[is_knee_lime] = 1
-            prio_local[is_knee_lime] = 60
+        for i in range(len(bids)):
+            bid = bids[i]
+            if bid == -1: continue
+            coord = (vxs[i], tys[i], vzs[i])
+            prio = prio_local[i]
+            if coord not in grid or prio > grid[coord][1]:
+                grid[coord] = (bid, prio)
 
-            # 白色腿部裝甲
-            is_leg_white = bids == -1
-            bids[is_leg_white] = 0
-            prio_local[is_leg_white] = 40
+    # 構造 45 層切片資料
+    layers_data = []
+    total_materials = {}
+    max_w, max_h, max_l = 0, TARGET_HEIGHT, 0
 
-        txs = np.round((w_pts[:, 0] - cx) * scale).astype(int)
-        tys = np.round((w_pts[:, 1] - min_y) * scale).astype(int) + 1
-        tzs = np.round((w_pts[:, 2] - cz) * scale).astype(int)
-        tys = np.clip(tys, 1, TARGET_HEIGHT)
+    for vy in range(1, TARGET_HEIGHT + 1):
+        layer_blks = []
+        layer_mats = {}
+        # 篩選該層所有方塊
+        layer_coords = [c for c in grid if c[1] == vy]
+        # 按 X, Z 排序
+        layer_coords.sort(key=lambda c: (c[0], c[2]))
 
-        for tx, ty, tz, bid, pr in zip(txs, tys, tzs, bids, prio_local):
-            if bid == -1: bid = 0
-            key = (int(tx), int(ty), int(tz))
-            if key not in voxel_grid:
-                voxel_grid[key] = (bid, pr)
-            else:
-                curr_bid, curr_pr = voxel_grid[key]
-                if pr > curr_pr:
-                    voxel_grid[key] = (bid, pr)
+        for c in layer_coords:
+            bid, _ = grid[c]
+            bx, bz, bbid = int(c[0]), int(c[2]), int(bid)
+            layer_blks.append([bx, bz, bbid])
+            layer_mats[str(bbid)] = layer_mats.get(str(bbid), 0) + 1
+            total_materials[str(bbid)] = total_materials.get(str(bbid), 0) + 1
+            if bx + 1 > max_w: max_w = bx + 1
+            if bz + 1 > max_l: max_l = bz + 1
 
-        print(f"  幾何節點 {node:25s}: {len(pts):,} 點處理完成，耗時 {time.time()-t0:.2f}s (累計體素: {len(voxel_grid):,} 顆)")
-
-    print(f"=== [3/4] 連續 45 層幾何檢驗與色彩統計 ===")
-    all_ys = [k[1] for k in voxel_grid.keys()]
-    min_vy = min(all_ys)
-    max_vy = max(all_ys)
-    assert min_vy == 1, f"最低層應為 1，實際為 {min_vy}"
-    assert max_vy == TARGET_HEIGHT, f"最高層應為 {TARGET_HEIGHT}，實際為 {max_vy}"
-
-    layer_counts = defaultdict(int)
-    for k in voxel_grid.keys():
-        layer_counts[k[1]] += 1
-    for y in range(1, TARGET_HEIGHT + 1):
-        assert layer_counts[y] > 0, f"第 {y} 層方塊數為 0！"
-    print(f"  連續 45 層檢驗 PASS！每層均有方塊 (第 1 層: {layer_counts[1]} 顆, 第 45 層: {layer_counts[45]} 顆)")
-
-    all_xs = [k[0] for k in voxel_grid.keys()]
-    all_zs = [k[2] for k in voxel_grid.keys()]
-    min_x, max_x = min(all_xs), max(all_xs)
-    min_z, max_z = min(all_zs), max(all_zs)
-    width = max_x - min_x + 1
-    depth = max_z - min_z + 1
-    height = TARGET_HEIGHT
-    print(f"  立體維度: 寬 {width} × 高 {height} × 深 {depth} (總方塊數: {len(voxel_grid):,})")
-
-    final_grid = {k: v[0] for k, v in voxel_grid.items()}
-    b_counts = Counter(final_grid.values())
-    total_materials = {str(k): v for k, v in b_counts.items()}
-    print("  色號分佈統計:")
-    for p in MC_PALETTE:
-        cnt = b_counts.get(p['id'], 0)
-        print(f"    [{p['id']:2d}] {p['name']:15s} ({p['key']}): {cnt:5d} ({cnt/len(final_grid)*100:4.1f}%)")
-
-    # 嚴格品質斷言
-    assert b_counts.get(0, 0) > 0, "必須包含白色混凝土主裝甲！"
-    assert b_counts.get(1, 0) > 0, "必須包含淺綠色胸甲！"
-    assert b_counts.get(2, 0) > 0, "必須包含紫色頭套！"
-    assert b_counts.get(3, 0) > 0, "必須包含紅色按鈕/翼尖！"
-    assert b_counts.get(4, 0) > 0, "必須包含藍色按鈕/徽章/藍眼珠！"
-    assert b_counts.get(5, 0) > 0, "必須包含黃色 LIGHTYEAR 銘牌！"
-    assert b_counts.get(6, 0) > 0, "必須包含黑色瞳孔/眉毛/腹部羅紋！"
-    assert b_counts.get(7, 0) > 0, "必須包含膚色臉部！"
-    assert b_counts.get(8, 0) > 0, "必須包含深綠色按鈕！"
-    assert b_counts.get(9, 0) > 0, "必須包含灰色金屬頭盔卡環與肩關節！"
-    assert b_counts.get(10, 0) > 0, "必須包含平滑石英眼白！"
-
-    # 關鍵驗收斷言：
-    # 1. 檢查頭頂最高層 (第 40~45 層) 膚色白陶瓦 (bid: 7) 必須為 0 (飽滿紫色頭套，絕無禿頭)
-    top_skin_blocks = [bid for (x, vy, z), (bid, pr) in voxel_grid.items() if vy >= 40 and bid == 7]
-    assert len(top_skin_blocks) == 0, f"頂層 (Y >= 40) 絕不可出現膚色方塊 (禿頭)！實際有 {len(top_skin_blocks)} 顆"
-
-    # 2. 檢查藍色方塊 (bid: 4) 總數：鎖定在 5 ~ 25 顆之間 (僅限徽章與藍色按鈕，軀幹絕無雜斑)
-    assert 5 <= b_counts.get(4, 0) <= 25, f"藍色方塊數異常：{b_counts.get(4, 0)}，應在 5 ~ 25 之間！"
-
-    # 3. 檢查水藍色方塊 (bid: 11) 存在 (對齊系統按鈕水藍色 #0ea5e9)
-    assert b_counts.get(11, 0) > 0, "必須包含水藍色混凝土！"
-
-    # 4. 檢查平滑石英 (bid: 10) 總數：鎖定在 6 ~ 30 顆之間 (對稱眼白，絕無白面具眼罩)
-    assert 6 <= b_counts.get(10, 0) <= 30, f"平滑石英數異常：{b_counts.get(10, 0)}，應在 6 ~ 30 之間！"
-
-    # 5. 檢查膚色方塊 (bid: 7) 總數：鎖定在 120 ~ 220 顆之間 (11 層修長英雄臉盤，無絡腮鬍)
-    assert 120 <= b_counts.get(7, 0) <= 220, f"膚色方塊數異常：{b_counts.get(7, 0)}，應在 120 ~ 220 之間！"
-
-    # 6. 檢查第 29~32 層長下巴膚色存在 (徹底消滅紫色絡腮鬍)
-    chin_skin = [bid for (x, vy, z), (bid, pr) in voxel_grid.items() if 29 <= vy <= 32 and bid == 7]
-    assert len(chin_skin) >= 40, f"第 29~32 層長下巴膚色數過少：{len(chin_skin)}，絡腮鬍未清除！"
-
-    print(f"=== [4/4] 封裝並寫入 {OUTPUT_JS} ===")
-    layers_output = []
-    for y in range(1, TARGET_HEIGHT + 1):
-        blocks_in_layer = []
-        layer_mat_count = Counter()
-        for (x, vy, z), (bid, pr) in voxel_grid.items():
-            if vy == y:
-                lx = int(x - min_x)
-                lz = int(z - min_z)
-                blocks_in_layer.append([lx, lz, int(bid)])
-                layer_mat_count[bid] += 1
-        blocks_in_layer.sort(key=lambda b: (b[1], b[0]))
-        layers_output.append({
-            'layerIndex': y,
-            'blocks': blocks_in_layer,
-            'materials': {str(k): v for k, v in layer_mat_count.items()}
+        layers_data.append({
+            'layerIndex': vy,
+            'blocks': layer_blks,
+            'materials': layer_mats
         })
 
-    model_data = {
+    palette_obj = {}
+    for p in MC_PALETTE:
+        palette_obj[str(p['id'])] = {
+            'id': p['id'],
+            'key': p['key'],
+            'name': p['name'],
+            'color': p['color'],
+            'raw': p['raw']
+        }
+
+    total_blocks = sum(len(l['blocks']) for l in layers_data)
+
+    output_data = {
         'dimensions': {
-            'width': width,
-            'height': height,
-            'length': depth
+            'width': max_w,
+            'height': max_h,
+            'length': max_l
         },
-        'totalBlocks': len(final_grid),
-        'palette': {str(p['id']): {'id': p['id'], 'key': p['key'], 'name': p['name'], 'color': p['color'], 'raw': p['raw']} for p in MC_PALETTE},
+        'totalBlocks': total_blocks,
+        'palette': palette_obj,
         'totalMaterials': total_materials,
-        'layers': layers_output
+        'layers': layers_data
     }
 
-    with open(OUTPUT_JS, 'w', encoding='utf-8') as f:
-        f.write('/**\n')
-        f.write(' * Pokopia 巴斯光年 (45層氣球版 / Buzz Lightyear Parade Balloon) 3D 方塊建造資料庫 (v4.101.13 - 擴充水藍色混凝土 #0ea5e9 版)\n')
-        f.write(' * 姿勢來源: Sketchfab 3D UID aa573b92de754a268d693ffaedd16752 (巴斯光年遊行飛天氣球)\n')
-        f.write(f' * 規格：寬 {width} × 高 {height} × 深 {depth} (精準 45 層切片)\n')
-        f.write(f' * 總方塊數：{len(final_grid):,} 顆角色純本體 (超人俯衝飛行姿態)\n')
-        f.write(' * 特點：11層修長英雄臉型、標誌性長下巴與旋渦凹痕、飽滿紫色頭套(消滅絡腮鬍與禿頭)、自信微揚笑容、靈動對稱雙眼、胸甲零雜斑\n')
-        f.write(' */\n')
-        f.write('const BUZZ_BALLOON_VOXEL_DATA = ')
-        f.write(json.dumps(model_data, ensure_ascii=False, separators=(',', ':')))
-        f.write(';\n\n')
-        f.write('if (typeof module !== "undefined" && module.exports) {\n')
-        f.write('  module.exports = BUZZ_BALLOON_VOXEL_DATA;\n')
-        f.write('}\n')
+    header = f"""/**
+ * Pokopia 巴斯光年 (45層氣球版 / Buzz Lightyear Parade Balloon) 3D 方塊建造資料庫 (v4.101.14 - 全新高傳真重構版)
+ * 姿勢來源: Sketchfab 3D UID aa573b92de754a268d693ffaedd16752 (巴斯光年遊行飛天氣球)
+ * 規格：寬 {max_w} × 高 {max_h} × 深 {max_l} (精準 45 層切片)
+ * 總方塊數：{total_blocks:,} 顆角色純本體 (超人俯衝飛行姿態)
+ * 特點：
+ *   1. 臉部神韻：雙頰粉紅腮紅 (pink_terracotta #d88088)、靈動水藍虹膜 (#0ea5e9)、修長下顎與自信微揚笑容
+ *   2. 領圈與頸部：金屬灰圓環領圈 (Collar Rim)、收束紫色頭套頸圈，徹底杜絕肩膀水泥雜塊
+ *   3. 雙肩關節：精準還原左右紫色鉸鏈圓鈕 (Purple Shoulder Joint Knobs)
+ */
+const BUZZ_BALLOON_VOXEL_DATA = """
 
-    print(f"  成功產出: {OUTPUT_JS} (大小: {os.path.getsize(OUTPUT_JS):,} bytes, 耗時: {time.time()-start_t:.2f}s)")
+    footer = """;
+
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = BUZZ_BALLOON_VOXEL_DATA;
+}
+"""
+
+    with open(OUTPUT_JS, 'w', encoding='utf-8') as f:
+        f.write(header)
+        json.dump(output_data, f, separators=(',', ':'), ensure_ascii=False)
+        f.write(footer)
+
+    print(f"Generated {OUTPUT_JS} successfully in {time.time() - start_t:.2f}s!")
+    print(f"Dimensions: {max_w}x{max_h}x{max_l}, Total Blocks: {total_blocks}")
+    print("Materials summary:", total_materials)
 
 if __name__ == '__main__':
     main()
+

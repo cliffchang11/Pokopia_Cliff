@@ -245,6 +245,113 @@
     return null;
   }
 
+  // ─────────────────────────────────────────────────────────
+  // 自訂調色盤擴充管理 (Custom Palette Management)
+  // ─────────────────────────────────────────────────────────
+  function getCustomPalette(charKey) {
+    if (typeof localStorage === 'undefined') return {};
+    try {
+      const raw = localStorage.getItem('pokopia_custom_palette_' + charKey);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    } catch (_) {}
+    return {};
+  }
+
+  function saveCustomPalette(charKey, customMap) {
+    if (typeof localStorage === 'undefined') return;
+    try {
+      localStorage.setItem('pokopia_custom_palette_' + charKey, JSON.stringify(customMap));
+    } catch (_) {}
+  }
+
+  function getEffectivePalette(charKey) {
+    const base = getBaseData(charKey);
+    const basePal = (base && base.palette) ? Object.assign({}, base.palette) : {};
+    const customPal = getCustomPalette(charKey);
+    Object.keys(customPal).forEach(bid => {
+      basePal[bid] = customPal[bid];
+    });
+    return basePal;
+  }
+
+  function addCustomColor(charKey, hexColor, name) {
+    if (!hexColor) return null;
+    const effPal = getEffectivePalette(charKey);
+    let maxBid = 0;
+    Object.keys(effPal).forEach(k => {
+      const n = Number(k);
+      if (!isNaN(n) && n > maxBid) maxBid = n;
+    });
+    const newBid = maxBid + 1;
+    const newColorItem = {
+      id: newBid,
+      key: `custom_${newBid}`,
+      name: name || `自訂顏色 #${newBid}`,
+      color: hexColor,
+      raw: `pokopia:custom_${newBid}`,
+      isCustom: true
+    };
+    const customPal = getCustomPalette(charKey);
+    customPal[newBid] = newColorItem;
+    saveCustomPalette(charKey, customPal);
+
+    // 同步寫入記憶體中的 baseData.palette，確保 3D 著色引擎與 2D 切片立即取得到
+    const base = getBaseData(charKey);
+    if (base && base.palette) {
+      base.palette[newBid] = newColorItem;
+    }
+
+    _state.selectedBid = newBid;
+    _state.tool = 'paint';
+    _state.editorMode = true;
+
+    // 觸發重新渲染調色盤 DOM
+    renderPaletteDOM(charKey);
+    updateToolbarUI(charKey);
+
+    return newColorItem;
+  }
+
+  function renderPaletteDOM(charKey) {
+    if (typeof document === 'undefined') return;
+    const effPal = getEffectivePalette(charKey);
+    const bids = Object.keys(effPal);
+    let curColorName = '預設材質';
+    let paletteHtml = '';
+
+    bids.forEach(bid => {
+      const item = effPal[bid];
+      const isSelected = Number(bid) === Number(_state.selectedBid);
+      if (isSelected && item && item.name) curColorName = item.name;
+      paletteHtml += `
+        <button type="button" class="ve-color-dot ${isSelected ? 'active' : ''}" data-bid="${bid}" title="${item.name || '方塊'}" style="background-color: ${item.color};">
+        </button>
+      `;
+    });
+
+    const addBtnHtml = `
+      <label class="ve-btn-add-color-label" title="自訂顏色 (+)">
+        <input type="color" class="ve-color-picker-input" data-char="${charKey}" style="display:none;" value="#38bdf8">
+        <span class="ve-btn-add-color">+</span>
+      </label>
+    `;
+
+    const containers = document.querySelectorAll(`[id="voxelToolbar_${charKey}"], [id="voxelToolbar2D_${charKey}"]`);
+    containers.forEach(container => {
+      const gridEl = container.querySelector('.ve-palette-grid');
+      if (gridEl) {
+        gridEl.innerHTML = paletteHtml + addBtnHtml;
+      }
+      const curColorEl = container.querySelector(`[id^="vePaletteCurColor_"], [id^="vePaletteCurColor2D_"]`);
+      if (curColorEl) {
+        curColorEl.textContent = curColorName;
+      }
+    });
+  }
+
   const _charBounds = {};
 
   // 取得角色模型實體的真實幾何邊界與對稱中心
@@ -965,8 +1072,8 @@
     wrap.className = 'voxel-editor-container';
     wrap.id = `voxelToolbar_${charKey}`;
 
-    // 建立整合式調色盤色票 HTML
-    const palette = baseData && baseData.palette ? baseData.palette : {};
+    // 建立整合式調色盤色票 HTML (含自訂色票與 '+' 新增按鈕)
+    const palette = getEffectivePalette(charKey);
     let paletteHtml = '';
     const bids = Object.keys(palette);
     if (bids.length > 0 && !_state.selectedBid) {
@@ -983,6 +1090,13 @@
         </button>
       `;
     });
+
+    const addBtnHtml = `
+      <label class="ve-btn-add-color-label" title="自訂顏色 (+)">
+        <input type="color" class="ve-color-picker-input" data-char="${charKey}" style="display:none;" value="#38bdf8">
+        <span class="ve-btn-add-color">+</span>
+      </label>
+    `;
 
     wrap.innerHTML = `
       <!-- PWA 常駐開關膠囊按鈕 (大點擊熱區，高度 34px，居於自然排版流) -->
@@ -1029,7 +1143,7 @@
                 <span class="ve-palette-cur-color" id="vePaletteCurColor_${charKey}">${curColorName}</span>
               </div>
               <div class="ve-palette-grid">
-                ${paletteHtml}
+                ${paletteHtml}${addBtnHtml}
               </div>
             </div>
           </div>
@@ -1733,9 +1847,8 @@
         btnClearSel.innerHTML = selCount > 0 ? `✕ 清空 (${selCount})` : '✕ 清空';
       });
 
-      // 色票 active 與名稱提示 (整合式調色盤)
-      const base = getBaseData(charKey);
-      const curPalette = (base && base.palette) ? base.palette : {};
+      // 色票 active 與名稱提示 (整合式調色盤，含自訂色票支援)
+      const curPalette = getEffectivePalette(charKey);
       const curItem = curPalette[_state.selectedBid];
       bar.querySelectorAll('[data-role="palette-cur-color"], [id^="vePaletteCurColor_"], [id^="vePaletteCurColor2D_"]').forEach(el => {
         el.textContent = curItem && curItem.name ? curItem.name : '已選材質';
@@ -1871,6 +1984,17 @@
     }
 
     if (panel) {
+      // 監聽原生 Color Picker 輸入變更
+      panel.addEventListener('change', (e) => {
+        if (e.target && e.target.classList.contains('ve-color-picker-input')) {
+          const hex = e.target.value;
+          if (hex) {
+            addCustomColor(charKey, hex);
+            syncThreeMeshFromOverrides(charKey, threeState, baseData);
+          }
+        }
+      });
+
       panel.addEventListener('click', (e) => {
         const target = e.target.closest('button');
         if (!target) return;
@@ -2070,6 +2194,12 @@
         });
       }
     },
+    // 自訂調色盤擴充模組
+    getCustomPalette,
+    saveCustomPalette,
+    getEffectivePalette,
+    addCustomColor,
+    renderPaletteDOM,
     // Three 編輯器模組
     attachEditorToScene,
     attachEditorTo2D,

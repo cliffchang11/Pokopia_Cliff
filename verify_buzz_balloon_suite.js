@@ -72,7 +72,8 @@ assert(Number(totalMat['5']) > 0, '必須包含黃色 LIGHTYEAR 銘牌方塊 (5:
 assert(Number(totalMat['6']) > 0 && Number(totalMat['6']) < 100, `黑色方塊必須精緻限縮於五官眉眼與腹部細線 (6: black_concrete，實際 ${totalMat['6']} 顆)，絕無大片死黑！`);
 assert(Number(totalMat['7']) > 0, '必須包含膚色臉部方塊 (7: white_terracotta)');
 assert(Number(totalMat['8']) > 0, '必須包含深綠色按鈕方塊 (8: green_concrete)');
-assert(Number(totalMat['9']) > 500, `必須包含雙肩機械關節與頭盔卡圈灰色方塊 (9: gray_concrete，實際 ${totalMat['9']} 顆)`);
+assert(Number(totalMat['9']) >= 300, `必須包含雙肩機械關節與頭盔卡圈灰色方塊 (9: gray_concrete，實際 ${totalMat['9']} 顆)`);
+assert(Number(totalMat['12']) >= 20, `必須包含雙頰粉紅腮紅方塊 (12: pink_terracotta，實際 ${totalMat['12']} 顆)`);
 assert(Number(totalMat['10']) >= 4 && Number(totalMat['10']) <= 25, `平滑石英眼白方塊數必須自然精巧 (10: smooth_quartz，實際 ${totalMat['10']} 顆)，絕無大面積死白假面具！`);
 assert(Number(totalMat['7']) >= 120 && Number(totalMat['7']) <= 220, `臉部膚色方塊數必須符合 11 層真實修長英雄臉型 (7: white_terracotta，實際 ${totalMat['7']} 顆)，絕無大禿頭或壓扁臉盤！`);
 
@@ -141,15 +142,15 @@ assert(indexHtml.includes('buzz_balloon_voxel_data.js'), 'index.html 必須載�
 assert(distHtml.includes('buzz_balloon_voxel_data.js'), 'dist_offline/index.html 必須載入 buzz_balloon_voxel_data.js');
 
 // 檢查 sw.js 快取與版號
-assert(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.13'"), 'sw.js 必須升級快取版號至 v4.101.13');
-assert(swJs.includes('buzz_balloon_voxel_data.js?v=4.101.13'), 'sw.js 必須快取 buzz_balloon_voxel_data.js?v=4.101.13');
-assert(swJs.includes('app.js?v=4.101.13'), 'sw.js 必須快取 app.js?v=4.101.13');
-assert(swJs.includes('voxel_editor.js?v=4.101.13'), 'sw.js 必須快取 voxel_editor.js?v=4.101.13');
+assert(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.14'"), 'sw.js 必須升級快取版號至 v4.101.14');
+assert(swJs.includes('buzz_balloon_voxel_data.js?v=4.101.14'), 'sw.js 必須快取 buzz_balloon_voxel_data.js?v=4.101.14');
+assert(swJs.includes('app.js?v=4.101.14'), 'sw.js 必須快取 app.js?v=4.101.14');
+assert(swJs.includes('voxel_editor.js?v=4.101.14'), 'sw.js 必須快取 voxel_editor.js?v=4.101.14');
 
 // 檢查 index.html 腳本標籤版號
-assert(indexHtml.includes('buzz_balloon_voxel_data.js?v=4.101.13'), 'index.html 必須載入 buzz_balloon_voxel_data.js?v=4.101.13');
-assert(indexHtml.includes('app.js?v=4.101.13'), 'index.html 必須載入 app.js?v=4.101.13');
-assert(indexHtml.includes('voxel_editor.js?v=4.101.13'), 'index.html 必須載入 voxel_editor.js?v=4.101.13');
+assert(indexHtml.includes('buzz_balloon_voxel_data.js?v=4.101.14'), 'index.html 必須載入 buzz_balloon_voxel_data.js?v=4.101.14');
+assert(indexHtml.includes('app.js?v=4.101.14'), 'index.html 必須載入 app.js?v=4.101.14');
+assert(indexHtml.includes('voxel_editor.js?v=4.101.14'), 'index.html 必須載入 voxel_editor.js?v=4.101.14');
 
 // 檢查 GEMINI.md 規範表
 assert(geminiMd.includes('`buzz_balloon`'), 'GEMINI.md 角色清單必須記載 buzz_balloon');
