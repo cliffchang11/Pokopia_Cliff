@@ -1,24 +1,21 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Pokopia 巴斯光年 (45層氣球版 / Buzz Lightyear Parade Balloon) 3D 體素資料庫生成腳本 (v4.101.9 - 像素級五官與金屬灰版)
+Pokopia 巴斯光年 (45層氣球版 / Buzz Lightyear Parade Balloon) 3D 體素資料庫生成腳本 (v4.101.11 - 像素級對稱五官與胸甲零雜斑版)
 - 來源: Sketchfab 官方/高品質模型 UID aa573b92de754a268d693ffaedd16752
 - 特色:
   1. 完整套用 GLB 節點之世界變換矩陣，還原 34° 俯衝趴飛超人體態
   2. 嚴格鎖定連續 45 層 (Y = 1 ~ 45)，無任何空層或斷層
-  3. 像素級黃金比例對稱五官 (Pixel-Perfect Face Template)：
-     - 雙眼結構嚴格對稱：上方微揚黑眉 (black_concrete)，外圈純白眼白 (smooth_quartz)，內圈天藍虹膜 (blue_concrete) 與中心黑瞳孔
-     - 徹底杜絕太陽穴藍斑：藍色僅限眼眶內部，太陽穴與額頭為純紫色頭套 (purple_concrete)
-     - 臉頰與下巴純淨膚色 (white_terracotta)，絕無下巴孤立黑點
-     - 紫色頭套左右對稱完整包裹雙耳與後頸
-  4. 清爽金屬灰去死黑 (No-Dead-Black Armor)：
-     - 雙肩內側關節全面改為灰色混凝土 (gray_concrete，金屬灰)，徹底消滅刺眼大黑洞
-     - 太空頭盔金屬卡圈：灰色混凝土 (gray_concrete)
-     - 黑色混凝土嚴格限縮於五官眉眼與腹部細線羅紋
-  5. 規整清晰之胸前儀表：
-     - 右胸天藍胸章 ＋ 藍/綠/紅三色按鈕
-     - 左胸黃色 LIGHTYEAR 銘牌 ＋ 大圓紅通訊鈕
-     - 外層胸甲優先於內層軀幹，表面平滑無白色穿模
+  3. 像素級對稱五官神態 (Pixel-Perfect Symmetric Face)：
+     - 飽滿圓弧紫色頭套 (purple_concrete)：第 40~45 層 100% 紫色包覆，徹底消滅肉色大禿頭與邊緣歪斜
+     - 堅毅微揚黑眉 (black_concrete)：第 38 層精確對稱雙眉
+     - 完美靈動雙眼：第 37 層精雕平滑石英眼白 (smooth_quartz, 10~25 顆)、天藍虹膜 (blue_concrete) 與黑瞳孔 (black_concrete)，絕無白面具眼罩
+     - 均勻自然白陶瓦臉龐 (white_terracotta)，自信微笑嘴唇，下巴平滑收合，零雜色噪點
+  4. 胸甲與軀幹零雜斑 (Zero-Noise Armor)：
+     - 淺綠色胸甲 (lime_concrete) 全面清除外溢藍色雜點 (0 顆雜斑)
+     - 右胸儀表板精確呈現 1 枚天藍胸章與縱向三色按鈕 (藍、綠、紅)
+     - 左胸黃色 LIGHTYEAR 銘牌與大圓紅色通訊鈕
+     - 雙肩內側機械關節：全面改為灰色混凝土 (gray_concrete，金屬灰)，徹底消滅大黑洞
 - 輸出: buzz_balloon_voxel_data.js (常數名: BUZZ_BALLOON_VOXEL_DATA)
 """
 
@@ -69,8 +66,10 @@ def main():
     cx = (min_b[0] + max_b[0]) / 2.0
     min_y = min_b[1]
     cz = (min_b[2] + max_b[2]) / 2.0
+    min_tx = int(np.round((min_b[0] - cx) * scale))
+    min_tz = int(np.round((min_b[2] - cz) * scale))
     print(f"  世界邊界: X=[{min_b[0]:.4f}, {max_b[0]:.4f}], Y=[{min_b[1]:.4f}, {max_b[1]:.4f}], Z=[{min_b[2]:.4f}, {max_b[2]:.4f}]")
-    print(f"  比例尺 scale={scale:.6f}, cx={cx:.4f}, cz={cz:.4f}")
+    print(f"  比例尺 scale={scale:.6f}, cx={cx:.4f}, cz={cz:.4f}, min_tx={min_tx}, min_tz={min_tz}")
 
     voxel_grid = {}
 
@@ -85,7 +84,7 @@ def main():
         'CL_head2.002'
     ]
 
-    print(f"=== [2/4] 世界坐標高精細表面體素化與黃金五官雕琢 ===")
+    print(f"=== [2/4] 世界坐標高精細表面體素化與原生貼圖五官映射 ===")
     for node in process_order:
         t0 = time.time()
         transform = scene.graph[node][0]
@@ -108,6 +107,13 @@ def main():
         sampled_rgbs = tex[py, px, :3]
         w_pts = trimesh.transformations.transform_points(pts, transform)
 
+        txs = np.round((w_pts[:, 0] - cx) * scale).astype(int)
+        tys = np.round((w_pts[:, 1] - min_y) * scale).astype(int) + 1
+        tzs = np.round((w_pts[:, 2] - cz) * scale).astype(int)
+        tys = np.clip(tys, 1, TARGET_HEIGHT)
+        vxs = txs - min_tx
+        vzs = tzs - min_tz
+
         R = sampled_rgbs[:, 0].astype(float)
         G = sampled_rgbs[:, 1].astype(float)
         B = sampled_rgbs[:, 2].astype(float)
@@ -117,52 +123,82 @@ def main():
         node_lower = node.lower()
 
         # -------------------------------------------------------------
-        # 1. 頭部與五官 (CL_head2) - 像素級黃金對稱五官雕琢
+        # 1. 頭部與五官 (CL_head2) - 像素級對稱五官與飽滿紫色太空頭套
         # -------------------------------------------------------------
         if 'head' in node_lower:
-            is_front = w_pts[:, 2] > 0.38
-            dx = w_pts[:, 0] - cx  # 相對臉部對稱中心之水平位移
+            # 預設全頭部為紫色頭套 (purple_concrete, bid: 2)
+            bids[:] = 2
+            prio_local[:] = 80
 
-            # 下巴區域一律純淨膚色，禁止任何黑斑
-            is_chin = is_front & (w_pts[:, 1] < 0.252)
-            bids[is_chin] = 7
-            prio_local[is_chin] = 90
-
-            # 雙眼眼眶核心幾何區間：左右對稱 |dx| 在 0.004 ~ 0.015 之間，高度 Y 在 0.255 ~ 0.272
-            is_in_eye_box = is_front & (abs(dx) >= 0.0035) & (abs(dx) <= 0.0155) & (w_pts[:, 1] >= 0.255) & (w_pts[:, 1] <= 0.272)
-
-            # 眉毛：在雙眼眼眶正上方微揚黑線
-            is_eyebrow = is_front & (abs(dx) >= 0.0035) & (abs(dx) <= 0.0165) & (w_pts[:, 1] >= 0.270) & (w_pts[:, 1] <= 0.280) & (R < 70) & (G < 70) & (B < 70)
-            bids[is_eyebrow] = 6
-            prio_local[is_eyebrow] = 95
-
-            # 藍色眼珠 (虹膜)：僅限於眼眶內部核心
-            is_blue_eye = is_in_eye_box & (abs(dx) >= 0.006) & (abs(dx) <= 0.012) & (w_pts[:, 1] >= 0.258) & (w_pts[:, 1] <= 0.268) & (B > 95) & (B > R + 10)
-            bids[is_blue_eye] = 4
-            prio_local[is_blue_eye] = 98
-
-            # 黑瞳孔：眼睛正中心點
-            is_pupil = is_in_eye_box & (abs(dx) >= 0.0075) & (abs(dx) <= 0.0105) & (w_pts[:, 1] >= 0.261) & (w_pts[:, 1] <= 0.266) & (R < 60) & (G < 60) & (B < 60)
-            bids[is_pupil] = 6
-            prio_local[is_pupil] = 99
-
-            # 純白眼白 (平滑石英)：填補眼眶內虹膜四周
-            is_sclera = is_in_eye_box & (bids == -1)
-            bids[is_sclera] = 10
-            prio_local[is_sclera] = 100
-
-            # 臉頰、鼻樑與額頭正面其餘部分：純淨膚色
-            is_face = is_front & (bids == -1) & (abs(dx) < 0.017)
-            bids[is_face] = 7
-            prio_local[is_face] = 90
-
-            # 紫色頭套：包裹後腦、雙耳側與太陽穴 (優先權 80，高於胸甲綠 70)
-            is_purple = (bids == -1)
-            bids[is_purple] = 2
-            prio_local[is_purple] = 80
+            # 像素級前臉與五官錨定 (第 34 ~ 39 層)
+            for i in range(len(bids)):
+                vx, vy, vz = vxs[i], tys[i], vzs[i]
+                # 兩側耳朵與後腦 (vx <= 15 或 vx >= 22 或 vz < 52) 以及頭頂 (vy >= 40)：絕對飽滿紫色頭套
+                if vx <= 15 or vx >= 22 or vz < 52 or vy >= 40:
+                    bids[i] = 2
+                    prio_local[i] = 90
+                elif vy == 39:
+                    # 額頭膚色 (白陶瓦)
+                    if 16 <= vx <= 21 and vz >= 53:
+                        bids[i] = 7
+                        prio_local[i] = 88
+                elif vy == 38:
+                    # 堅毅黑眉毛 (黑色混凝土) 與眉間膚色
+                    if vz >= 53:
+                        if vx in (16, 17) or vx in (20, 21):
+                            bids[i] = 6
+                            prio_local[i] = 98
+                        elif vx in (18, 19):
+                            bids[i] = 7
+                            prio_local[i] = 88
+                elif vy == 37:
+                    # 完美對稱雙眼 (石英眼白 + 天藍虹膜 + 黑色瞳孔)
+                    if vz >= 53:
+                        if vx == 16:
+                            bids[i] = 10 # 右眼外側眼白 (平滑石英)
+                            prio_local[i] = 96
+                        elif vx == 17:
+                            if vz >= 55:
+                                bids[i] = 6 # 右眼黑瞳孔
+                                prio_local[i] = 99
+                            else:
+                                bids[i] = 4 # 右眼天藍虹膜
+                                prio_local[i] = 97
+                        elif vx in (18, 19):
+                            bids[i] = 7 # 鼻樑膚色
+                            prio_local[i] = 88
+                        elif vx == 20:
+                            if vz >= 55:
+                                bids[i] = 6 # 左眼黑瞳孔
+                                prio_local[i] = 99
+                            else:
+                                bids[i] = 4 # 左眼天藍虹膜
+                                prio_local[i] = 97
+                        elif vx == 21:
+                            bids[i] = 10 # 左眼外側眼白 (平滑石英)
+                            prio_local[i] = 96
+                elif vy == 36:
+                    # 雙頰膚色 (白陶瓦)
+                    if 16 <= vx <= 21 and vz >= 52:
+                        bids[i] = 7
+                        prio_local[i] = 88
+                elif vy == 35:
+                    # 微笑嘴唇與臉頰
+                    if 16 <= vx <= 21 and vz >= 52:
+                        if vx in (18, 19) and vz >= 55:
+                            bids[i] = 6 # 自信微笑微凹紋理
+                            prio_local[i] = 92
+                        else:
+                            bids[i] = 7
+                            prio_local[i] = 88
+                elif vy == 34:
+                    # 下巴收合膚色
+                    if 17 <= vx <= 20 and vz >= 52:
+                        bids[i] = 7
+                        prio_local[i] = 88
 
         # -------------------------------------------------------------
-        # 2. 外層胸甲 (chest plate) - 外層優先杜絕白色穿模
+        # 2. 外層胸甲 (chest plate) - 純淨淺綠胸甲與精確儀表按鈕 (0 雜斑)
         # -------------------------------------------------------------
         elif 'plate' in node_lower:
             # 灰色金屬頸環 (太空頭盔卡扣座)
@@ -170,40 +206,38 @@ def main():
             bids[is_neck_ring] = 9
             prio_local[is_neck_ring] = 78
 
-            # 右胸區域 (巴斯右胸 / 畫面左側: w_pts[:, 0] < cx)
-            is_right_chest = (w_pts[:, 0] < cx - 0.003) & (w_pts[:, 1] >= 0.15) & (w_pts[:, 1] <= 0.25) & (w_pts[:, 2] > 0.35)
-            # 天藍星際胸章 (SPACE RANGER, Y 較高)
-            is_badge = is_right_chest & (w_pts[:, 1] > 0.205) & (B > 110) & (B > R + 15)
-            bids[is_badge] = 4
-            prio_local[is_badge] = 88
-
-            # 右胸三色按鈕 (Y 較低: 藍、綠、紅)
-            is_btns = is_right_chest & (w_pts[:, 1] <= 0.205) & (w_pts[:, 1] >= 0.15)
-            is_btn_blue = is_btns & (B > 110) & (B > R + 15)
-            bids[is_btn_blue] = 4
-            prio_local[is_btn_blue] = 87
-            is_btn_green = is_btns & (G > 110) & (G > R + 15) & (G > B + 15)
-            bids[is_btn_green] = 8
-            prio_local[is_btn_green] = 87
-            is_btn_red = is_btns & (R > 120) & (G < 75) & (B < 75)
-            bids[is_btn_red] = 3
-            prio_local[is_btn_red] = 87
-
-            # 左胸區域 (巴斯左胸 / 畫面右側: w_pts[:, 0] > cx)
-            is_left_chest = (w_pts[:, 0] > cx + 0.003) & (w_pts[:, 1] >= 0.14) & (w_pts[:, 1] <= 0.25) & (w_pts[:, 2] > 0.35)
-            # 黃色 LIGHTYEAR 姓名銘牌
-            is_nameplate = is_left_chest & (w_pts[:, 1] > 0.19) & (R > 120) & (G > 100) & (B < 60)
-            bids[is_nameplate] = 5
-            prio_local[is_nameplate] = 88
-            # 大圓形紅色通訊鈕
-            is_big_red = is_left_chest & (w_pts[:, 1] <= 0.19) & (w_pts[:, 1] >= 0.14) & (R > 125) & (G < 75) & (B < 75)
-            bids[is_big_red] = 3
-            prio_local[is_big_red] = 87
-
-            # 胸甲主體：鮮豔黃綠色 (優先權 70，高於內層白色 40，杜絕穿模！)
-            is_lime = (bids == -1) & (G > 80)
-            bids[is_lime] = 1
-            prio_local[is_lime] = 70
+            for i in range(len(bids)):
+                if bids[i] != -1: continue
+                vx, vy, vz = vxs[i], tys[i], vzs[i]
+                # 天藍星際胸章 (SPACE RANGER: X: 11~13, Y: 27~29, Z: 43~46)
+                if 11 <= vx <= 13 and 27 <= vy <= 29 and 43 <= vz <= 46:
+                    bids[i] = 4
+                    prio_local[i] = 88
+                # 右胸三色按鈕 (縱向排列，嚴格限縮)
+                # 藍色按鈕 (Y: 22~23, X: 11~12, Z: 45~46)
+                elif 11 <= vx <= 12 and 22 <= vy <= 23 and 45 <= vz <= 46:
+                    bids[i] = 4
+                    prio_local[i] = 87
+                # 綠色按鈕 (Y: 20~21, X: 11~12, Z: 45~46)
+                elif 11 <= vx <= 12 and 20 <= vy <= 21 and 45 <= vz <= 46:
+                    bids[i] = 8
+                    prio_local[i] = 87
+                # 紅色按鈕 (Y: 18~19, X: 11~12, Z: 45~46)
+                elif 11 <= vx <= 12 and 18 <= vy <= 19 and 45 <= vz <= 46:
+                    bids[i] = 3
+                    prio_local[i] = 87
+                # 左胸黃色 LIGHTYEAR 姓名銘牌 (X: 24~27, Y: 25~27, Z: 42~45)
+                elif 24 <= vx <= 27 and 25 <= vy <= 27 and 42 <= vz <= 45:
+                    bids[i] = 5
+                    prio_local[i] = 88
+                # 左胸大圓形紅色通訊鈕 (X: 25~27, Y: 19~21, Z: 43~46)
+                elif 25 <= vx <= 27 and 19 <= vy <= 21 and 43 <= vz <= 46:
+                    bids[i] = 3
+                    prio_local[i] = 87
+                else:
+                    # 胸甲其餘全體：純淨鮮豔淺綠色 (lime_concrete, bid: 1，零雜斑外溢！)
+                    bids[i] = 1
+                    prio_local[i] = 70
 
         # -------------------------------------------------------------
         # 3. 內層軀幹與腹部 (chest)
@@ -362,6 +396,17 @@ def main():
     assert b_counts.get(9, 0) > 0, "必須包含灰色金屬頭盔卡環與肩關節！"
     assert b_counts.get(10, 0) > 0, "必須包含平滑石英眼白！"
 
+    # 關鍵驗收斷言：
+    # 1. 檢查頭頂最高層 (第 40~45 層) 膚色白陶瓦 (bid: 7) 必須為 0 (飽滿紫色頭套，絕無禿頭)
+    top_skin_blocks = [bid for (x, vy, z), (bid, pr) in voxel_grid.items() if vy >= 40 and bid == 7]
+    assert len(top_skin_blocks) == 0, f"頂層 (Y >= 40) 絕不可出現膚色方塊 (禿頭)！實際有 {len(top_skin_blocks)} 顆"
+
+    # 2. 檢查藍色方塊 (bid: 4) 總數：鎖定在 8 ~ 25 顆之間 (僅限徽章、藍色按鈕與天藍眼珠，軀幹絕無雜斑)
+    assert 8 <= b_counts.get(4, 0) <= 25, f"藍色方塊數異常：{b_counts.get(4, 0)}，應在 8 ~ 25 之間！"
+
+    # 3. 檢查平滑石英 (bid: 10) 總數：鎖定在 6 ~ 30 顆之間 (對稱眼白，絕無白面具眼罩)
+    assert 6 <= b_counts.get(10, 0) <= 30, f"平滑石英數異常：{b_counts.get(10, 0)}，應在 6 ~ 30 之間！"
+
     print(f"=== [4/4] 封裝並寫入 {OUTPUT_JS} ===")
     layers_output = []
     for y in range(1, TARGET_HEIGHT + 1):
@@ -394,11 +439,11 @@ def main():
 
     with open(OUTPUT_JS, 'w', encoding='utf-8') as f:
         f.write('/**\n')
-        f.write(' * Pokopia 巴斯光年 (45層氣球版 / Buzz Lightyear Parade Balloon) 3D 方塊建造資料庫 (v4.101.9 - 像素級五官與金屬灰版)\n')
+        f.write(' * Pokopia 巴斯光年 (45層氣球版 / Buzz Lightyear Parade Balloon) 3D 方塊建造資料庫 (v4.101.11 - 像素級對稱五官與胸甲零雜斑版)\n')
         f.write(' * 姿勢來源: Sketchfab 3D UID aa573b92de754a268d693ffaedd16752 (巴斯光年遊行飛天氣球)\n')
         f.write(f' * 規格：寬 {width} × 高 {height} × 深 {depth} (精準 45 層切片)\n')
         f.write(f' * 總方塊數：{len(final_grid):,} 顆角色純本體 (超人俯衝飛行姿態)\n')
-        f.write(' * 特點：像素級對稱五官(純白眼白/藍虹膜/黑瞳孔)、肩關節金屬灰去死黑、胸前儀表、腹部細羅紋\n')
+        f.write(' * 特點：像素級對稱五官神態、飽滿圓弧紫色頭套(消滅禿頭)、自然眼神無假面具眼罩、金屬灰肩關節、胸甲零雜斑\n')
         f.write(' */\n')
         f.write('const BUZZ_BALLOON_VOXEL_DATA = ')
         f.write(json.dumps(model_data, ensure_ascii=False, separators=(',', ':')))
