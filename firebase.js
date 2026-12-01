@@ -134,10 +134,14 @@
         if (pack && pack.json) {
           try {
             const parsed = JSON.parse(pack.json);
-            data.voxelOverrides[k] = {
+            const unpacked = {
               data: parsed,
               updatedAt: Number(pack.updatedAt) || 1
             };
+            if (pack.schemaVer) {
+              unpacked.schemaVer = pack.schemaVer;
+            }
+            data.voxelOverrides[k] = unpacked;
           } catch (e) {
             console.warn('[Firebase] Failed to parse voxelOverridesPack for ' + k, e);
           }
@@ -482,6 +486,9 @@
       if (typeof localStorage !== 'undefined') {
         localStorage.setItem(storageKey, JSON.stringify(overrides || {}));
         localStorage.setItem(timeKey, String(now));
+        if (charKey === 'buzz_balloon') {
+          localStorage.setItem('pokopia_voxel_schema_buzz_balloon', '60x89_v1');
+        }
       }
 
       if (_currentUser) {
@@ -489,12 +496,16 @@
         // 徹底根除 11,726 個獨立鍵值導致 Firestore SDK 遍歷解析卡死 5 秒超時的硬傷，
         // 寫入耗時直接降至 30~50 毫秒瞬間完成！
         const jsonStr = JSON.stringify(overrides || {});
+        const packPayload = {
+          json: jsonStr,
+          updatedAt: now
+        };
+        if (charKey === 'buzz_balloon') {
+          packPayload.schemaVer = '60x89_v1';
+        }
         const cloudSaved = await saveCloudProgress(_currentUser.uid, {
           voxelOverridesPack: {
-            [charKey]: {
-              json: jsonStr,
-              updatedAt: now
-            }
+            [charKey]: packPayload
           }
         }, [`voxelOverridesPack.${charKey}`]);
 

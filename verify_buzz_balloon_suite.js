@@ -142,15 +142,15 @@ assert(indexHtml.includes('buzz_balloon_voxel_data.js'), 'index.html 必須載�
 assert(distHtml.includes('buzz_balloon_voxel_data.js'), 'dist_offline/index.html 必須載入 buzz_balloon_voxel_data.js');
 
 // 檢查 sw.js 快取與版號
-assert(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.17'"), 'sw.js 必須升級快取版號至 v4.101.17');
-assert(swJs.includes('buzz_balloon_voxel_data.js?v=4.101.17'), 'sw.js 必須快取 buzz_balloon_voxel_data.js?v=4.101.17');
-assert(swJs.includes('app.js?v=4.101.17'), 'sw.js 必須快取 app.js?v=4.101.17');
-assert(swJs.includes('voxel_editor.js?v=4.101.17'), 'sw.js 必須快取 voxel_editor.js?v=4.101.17');
+assert(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.18'"), 'sw.js 必須升級快取版號至 v4.101.18');
+assert(swJs.includes('buzz_balloon_voxel_data.js?v=4.101.18'), 'sw.js 必須快取 buzz_balloon_voxel_data.js?v=4.101.18');
+assert(swJs.includes('app.js?v=4.101.18'), 'sw.js 必須快取 app.js?v=4.101.18');
+assert(swJs.includes('voxel_editor.js?v=4.101.18'), 'sw.js 必須快取 voxel_editor.js?v=4.101.18');
 
 // 檢查 index.html 腳本標籤版號
-assert(indexHtml.includes('buzz_balloon_voxel_data.js?v=4.101.17'), 'index.html 必須載入 buzz_balloon_voxel_data.js?v=4.101.17');
-assert(indexHtml.includes('app.js?v=4.101.17'), 'index.html 必須載入 app.js?v=4.101.17');
-assert(indexHtml.includes('voxel_editor.js?v=4.101.17'), 'index.html 必須載入 voxel_editor.js?v=4.101.17');
+assert(indexHtml.includes('buzz_balloon_voxel_data.js?v=4.101.18'), 'index.html 必須載入 buzz_balloon_voxel_data.js?v=4.101.18');
+assert(indexHtml.includes('app.js?v=4.101.18'), 'index.html 必須載入 app.js?v=4.101.18');
+assert(indexHtml.includes('voxel_editor.js?v=4.101.18'), 'index.html 必須載入 voxel_editor.js?v=4.101.18');
 
 // 檢查 GEMINI.md 規範表
 assert(geminiMd.includes('`buzz_balloon`'), 'GEMINI.md 角色清單必須記載 buzz_balloon');
@@ -222,17 +222,28 @@ const allOverrides = store.getAllOverrides();
 assert(allOverrides.buzz_balloon, 'getAllOverrides 必須包含 buzz_balloon');
 assert(allOverrides.buzz_balloon.data[`${testCoord.x},${testCoord.y},${testCoord.z}`] === testBid);
 
-// 模擬遠端水合
+// 模擬遠端水合 (新版帶 schemaVer 原位水合 + 舊版無 schemaVer 自動 X + 19 遷移)
 const remoteCloudPack = {
   buzz_balloon: {
     data: { '10,20,30': 4 },
-    updatedAt: Date.now() + 50000
+    updatedAt: Date.now() + 50000,
+    schemaVer: '60x89_v1'
   }
 };
 store.hydrateFromCloud(remoteCloudPack);
 const hydrated = store.getOverrides('buzz_balloon');
-assert.strictEqual(hydrated['10,20,30'], 4, 'hydrateFromCloud 必須成功水合遠端 buzz_balloon 資料');
-console.log('  - 雲端原子字串包封裝與水合還原 PASS');
+assert.strictEqual(hydrated['10,20,30'], 4, 'hydrateFromCloud 必須原位水合含 schemaVer 的遠端 buzz_balloon 資料');
+
+const legacyRemotePack = {
+  buzz_balloon: {
+    data: { '10,20,30': 5 },
+    updatedAt: Date.now() + 60000
+  }
+};
+store.hydrateFromCloud(legacyRemotePack);
+const hydratedLegacy = store.getOverrides('buzz_balloon');
+assert.strictEqual(hydratedLegacy['29,20,30'], 5, 'hydrateFromCloud 必須將舊版無 schemaVer 的遠端資料自動平移 X + 19');
+console.log('  - 雲端原子字串包封裝、schemaVer 原位水合與舊版 X+19 自動遷移 PASS');
 
 // ─────────────────────────────────────────────────────────────
 // 測試階段 5：app.js 模組介面、控制器綁定與語法檢驗
