@@ -30,7 +30,7 @@
   | `ivysaur40` | 🌿 妙蛙草 (40層精巧版) | `pokopia_voxel_overrides_ivysaur40` | `voxelOverridesPack.ivysaur40` | 14,698 顆方塊精巧工作台，獨立 Undo/Redo |
   | `ivysaur` | 🌿 妙蛙草 (76層經典版) | `pokopia_voxel_overrides_ivysaur` | `voxelOverridesPack.ivysaur` | 具備 11,726 筆固化防護與 13,708 筆雲端資產 |
   | `buzz` | 🚀 巴斯光年 | `pokopia_voxel_overrides_buzz` | `voxelOverridesPack.buzz` | 42 層建造模型 |
-  | `buzz_balloon` | 🎈 巴斯光年 (60層氣球版) | `pokopia_voxel_overrides_buzz_balloon` | `voxelOverridesPack.buzz_balloon` | 21,535 顆方塊（60層原生貼圖高傳真重構版，14色含淺灰金屬領圈、對稱圓潤英雄頭型與3x3靈動雙眼），獨立 Undo/Redo |
+  | `buzz_balloon` | 🎈 巴斯光年 (60層氣球版) | `pokopia_voxel_overrides_buzz_balloon` | `voxelOverridesPack.buzz_balloon` | 23,339 顆方塊（60層原生貼圖高傳真重構版，寬89格兩段式展開長機翼＋左紅右綠翼尖燈、對稱圓潤英雄頭型與3x3靈動雙眼），獨立 Undo/Redo |
   | `venusaur80` | 🌺 妙蛙花 (80層精巧版) | `pokopia_voxel_overrides_venusaur80` | `voxelOverridesPack.venusaur80` | 43,663 顆方塊等比例精巧工作台，獨立 Undo/Redo |
   | `venusaur80_v2` | 🌺 妙蛙花 (80層動態版) | `pokopia_voxel_overrides_venusaur80_v2` | `voxelOverridesPack.venusaur80_v2` | 59,191 顆方塊張嘴咆哮生動體態，純本體四足獨立踏地，獨立 Undo/Redo |
   | `venusaur` | 🌺 妙蛙花 (103層巨型版) | `pokopia_voxel_overrides_venusaur` | `voxelOverridesPack.venusaur` | 68,180 顆方塊大型展演模型 |

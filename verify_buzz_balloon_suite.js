@@ -31,12 +31,12 @@ assert(BUZZ_BALLOON_VOXEL_DATA && BUZZ_BALLOON_VOXEL_DATA.dimensions, '必須成
 const dim = BUZZ_BALLOON_VOXEL_DATA.dimensions;
 console.log(`  - 幾何尺寸: 寬 ${dim.width} × 高 ${dim.height} × 深 ${dim.length}`);
 assert.strictEqual(dim.height, 60, '模型高度必須精準等於 60 層');
-assert(dim.width >= 48 && dim.length >= 70, '60 層模型長寬比例必須符合 3D 空間網格');
-assert(dim.length > dim.width, `趴飛姿態長度 (${dim.length}) 應大於寬度 (${dim.width})`);
+assert(dim.width >= 85 && dim.length >= 75, '60 層長機翼展開模型必須具備寬展翼比例 (寬>=85, 深>=75)');
+assert(dim.width > dim.length, `展開長機翼翼展寬度 (${dim.width}) 應大於身深 (${dim.length})`);
 
 const totalBlocks = BUZZ_BALLOON_VOXEL_DATA.totalBlocks;
 console.log(`  - 方塊總數: ${totalBlocks.toLocaleString()} 顆`);
-assert(totalBlocks >= 18000 && totalBlocks <= 26000, `60 層方塊數應在 18k~26k 之間，實際為 ${totalBlocks}`);
+assert(totalBlocks >= 21000 && totalBlocks <= 28000, `60 層長機翼方塊數應在 21k~28k 之間，實際為 ${totalBlocks}`);
 
 const layers = BUZZ_BALLOON_VOXEL_DATA.layers;
 assert.strictEqual(layers.length, 60, '切片層數必須精確等於 60');
@@ -95,17 +95,17 @@ for (let y = 55; y <= 60; y++) {
   assert.strictEqual(skinBlocks.length, 0, `第 ${y} 層絕不可包含膚色方塊 (消滅禿頭)！`);
 }
 
-// 檢驗第 48~50 層使用者精雕 3x3 靈動雙眼 (雙眼各具 2 格水藍虹膜 X=23 與 X=27，及黑瞳 X=22 與 X=26)
+// 檢驗第 48~50 層使用者精雕 3x3 靈動雙眼 (中軸 X=44，雙眼各具 2 格水藍虹膜 X=42 與 X=46，及黑瞳 X=41 與 X=45)
 const l49Blocks = layers[48].blocks;
 const l50Blocks = layers[49].blocks;
-const rightIris49 = l49Blocks.find(b => b[0] === 23 && b[1] >= 73 && b[2] === 11);
-const leftIris49 = l49Blocks.find(b => b[0] === 27 && b[1] >= 73 && b[2] === 11);
-const rightIris50 = l50Blocks.find(b => b[0] === 23 && b[1] >= 73 && b[2] === 11);
-const leftIris50 = l50Blocks.find(b => b[0] === 27 && b[1] >= 73 && b[2] === 11);
-const rightPupil49 = l49Blocks.find(b => b[0] === 22 && b[1] >= 73 && b[2] === 6);
-const leftPupil49 = l49Blocks.find(b => b[0] === 26 && b[1] >= 73 && b[2] === 6);
-assert(rightIris49 && leftIris49 && rightIris50 && leftIris50, '第 49~50 層左右雙眼必須對稱具備 2 格高水藍虹膜 (X=23 與 X=27)');
-assert(rightPupil49 && leftPupil49, '第 49 層左右雙眼必須具備微左視黑瞳孔 (X=22 與 X=26)');
+const rightIris49 = l49Blocks.find(b => b[0] === 42 && b[1] >= 73 && b[2] === 11);
+const leftIris49 = l49Blocks.find(b => b[0] === 46 && b[1] >= 73 && b[2] === 11);
+const rightIris50 = l50Blocks.find(b => b[0] === 42 && b[1] >= 73 && b[2] === 11);
+const leftIris50 = l50Blocks.find(b => b[0] === 46 && b[1] >= 73 && b[2] === 11);
+const rightPupil49 = l49Blocks.find(b => b[0] === 41 && b[1] >= 73 && b[2] === 6);
+const leftPupil49 = l49Blocks.find(b => b[0] === 45 && b[1] >= 73 && b[2] === 6);
+assert(rightIris49 && leftIris49 && rightIris50 && leftIris50, '第 49~50 層左右雙眼必須對稱具備 2 格高水藍虹膜 (X=42 與 X=46)');
+assert(rightPupil49 && leftPupil49, '第 49 層左右雙眼必須具備微左視黑瞳孔 (X=41 與 X=45)');
 
 console.log('  - 60 層全身原生貼圖色彩與對稱五官檢驗 PASS');
 
@@ -142,15 +142,15 @@ assert(indexHtml.includes('buzz_balloon_voxel_data.js'), 'index.html 必須載�
 assert(distHtml.includes('buzz_balloon_voxel_data.js'), 'dist_offline/index.html 必須載入 buzz_balloon_voxel_data.js');
 
 // 檢查 sw.js 快取與版號
-assert(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.16'"), 'sw.js 必須升級快取版號至 v4.101.16');
-assert(swJs.includes('buzz_balloon_voxel_data.js?v=4.101.16'), 'sw.js 必須快取 buzz_balloon_voxel_data.js?v=4.101.16');
-assert(swJs.includes('app.js?v=4.101.16'), 'sw.js 必須快取 app.js?v=4.101.16');
-assert(swJs.includes('voxel_editor.js?v=4.101.16'), 'sw.js 必須快取 voxel_editor.js?v=4.101.16');
+assert(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.17'"), 'sw.js 必須升級快取版號至 v4.101.17');
+assert(swJs.includes('buzz_balloon_voxel_data.js?v=4.101.17'), 'sw.js 必須快取 buzz_balloon_voxel_data.js?v=4.101.17');
+assert(swJs.includes('app.js?v=4.101.17'), 'sw.js 必須快取 app.js?v=4.101.17');
+assert(swJs.includes('voxel_editor.js?v=4.101.17'), 'sw.js 必須快取 voxel_editor.js?v=4.101.17');
 
 // 檢查 index.html 腳本標籤版號
-assert(indexHtml.includes('buzz_balloon_voxel_data.js?v=4.101.16'), 'index.html 必須載入 buzz_balloon_voxel_data.js?v=4.101.16');
-assert(indexHtml.includes('app.js?v=4.101.16'), 'index.html 必須載入 app.js?v=4.101.16');
-assert(indexHtml.includes('voxel_editor.js?v=4.101.16'), 'index.html 必須載入 voxel_editor.js?v=4.101.16');
+assert(indexHtml.includes('buzz_balloon_voxel_data.js?v=4.101.17'), 'index.html 必須載入 buzz_balloon_voxel_data.js?v=4.101.17');
+assert(indexHtml.includes('app.js?v=4.101.17'), 'index.html 必須載入 app.js?v=4.101.17');
+assert(indexHtml.includes('voxel_editor.js?v=4.101.17'), 'index.html 必須載入 voxel_editor.js?v=4.101.17');
 
 // 檢查 GEMINI.md 規範表
 assert(geminiMd.includes('`buzz_balloon`'), 'GEMINI.md 角色清單必須記載 buzz_balloon');

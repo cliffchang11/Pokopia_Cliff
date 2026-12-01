@@ -14858,7 +14858,7 @@
     scene.background = new THREE.Color(0xe2e8f0);
 
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 2000);
-    camera.position.set(60, 60, 88);
+    camera.position.set(72, 68, 108);
 
     const renderer = new THREE.WebGLRenderer({
       canvas: DOM.buzz_balloon_3dCanvas,

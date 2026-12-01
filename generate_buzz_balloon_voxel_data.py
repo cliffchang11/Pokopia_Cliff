@@ -310,6 +310,13 @@ def main():
             bids = np.concatenate([bids_l, bids_l[mask_strict_left]])
             weights = np.concatenate([w_l, w_l[mask_strict_left]])
         else:
+            # 僅切除噴射背包原本兩側的短翅膀 (vxs <= 12 或 vxs >= 38)，完整鎖定背包中央本體 (13 <= vxs <= 37) 及其他所有部件零變動
+            if 'jetpack' in node_lower:
+                keep_jp = (vxs >= 13) & (vxs <= 37)
+                vxs = vxs[keep_jp]
+                tys = tys[keep_jp]
+                vzs = vzs[keep_jp]
+                sampled_rgbs = sampled_rgbs[keep_jp]
             bids, weights = classify_body_colors(sampled_rgbs, node_lower)
 
         # 高速聚合同 (vx, vy, vz, bid) 的加權票數
@@ -426,6 +433,133 @@ def main():
     eye_white_coords = [c for c in head_coords if grid.get(c) == 10]
     blush_coords = [c for c in head_coords if grid.get(c) == 12]
     print(f"  Symmetric Head sculpted: iris(11)={len(iris_coords)}, eye_white(10)={len(eye_white_coords)}, blush(12)={len(blush_coords)}")
+
+    # -------------------------------------------------------------
+    # 兩段伸縮展開長機翼重構 (Toy Story 5 黃金比例，總翼展寬度 89 格，中心軸 X = 44)
+    # 1. 將已完美的既有主體 (頭、胸、臂、腿、背包中心) 完整平移 +19 置中，一顆方塊不改動
+    # 2. 在兩側精準沿著 34° 俯衝背部平面建構兩段式展開長機翼：
+    #    - 內段寬主翼 (s = 0..16): 紅白斜條紋前緣 + 淺綠分界筋條 + 大片紫色主翼 + 伸縮段淺綠立柱
+    #    - 外段收窄副翼 (s = 16.5..28.5): 延續紅白斜條紋前緣 + 淺綠分界筋 + 紫色副翼
+    #    - 流線淺綠翼尖小翼 (s = 28.5..31.0) + 航空左紅右深綠導航燈 (背面視角：左紅 X=86..88、右深綠 X=0..2)
+    # -------------------------------------------------------------
+    SHIFT_X = 19
+    shifted_grid = {}
+    for (vx, vy, vz), bid in grid.items():
+        shifted_grid[(vx + SHIFT_X, vy, vz)] = bid
+    grid = shifted_grid
+
+    # 機翼傾斜平面局部座標系 (完全貼合原本背包翼根 X=11..12 的 35.5° 俯衝斜率)
+    # u 軸 (從翼後緣指向翼前緣頭頂方向), n 軸 (垂直機翼平面，指向背面上方)
+    Y0, Z0 = 47.2, 50.0
+    u_y, u_z = 0.5812, 0.8137
+    n_y, n_z = 0.8137, -0.5812
+
+    # 翼根起點 (緊接背包白色側壁 X=32 與 X=56，向內多嵌入 1 格填補接縫，絕不覆蓋既有背包方塊)
+    LEFT_ROOT_X = 32   # 背面右翼 (小 X 側: 32 -> 0, 翼尖為深綠燈)
+    RIGHT_ROOT_X = 56  # 背面左翼 (大 X 側: 56 -> 88, 翼尖為紅燈)
+
+    wing_added = 0
+    for side in (-1, 1):
+        # side = -1 -> X = 32 - s (背面看右邊 -> 巴斯右翼 -> 深綠翼尖燈 bid=8)
+        # side = +1 -> X = 56 + s (背面看左邊 -> 巴斯左翼 -> 紅色翼尖燈 bid=3)
+        root_x = LEFT_ROOT_X if side == -1 else RIGHT_ROOT_X
+        tip_light_bid = 8 if side == -1 else 3
+
+        # 細密體素掃描 (以 0.45 步長覆蓋確保 35.5° 斜面零破洞，單翼展開至 32 格覆蓋 X=0..88)
+        for s_i in range(-2, 73):  # s from -0.9 to 32.4
+            s = s_i * 0.45
+            if s > 32.0:
+                continue
+            vx = int(round(root_x + side * s))
+            if vx < 0 or vx > 88:
+                continue
+
+            # 判斷區段：內段主翼 / 外段伸縮副翼 / 立體翼尖小翼
+            if s < 17.0:
+                # 內段寬主翼：前緣柔和後掠，後緣平直
+                u_front = 8.6 - 0.14 * max(0.0, s)
+                u_back = -7.8
+                n_min, n_max = -1.1, 1.45
+                stripe_w = 3.5
+                green_bar_w = 1.25
+                is_joint_rib = (s >= 15.6)
+                is_tip_pod = False
+            elif s < 29.4:
+                # 外段略收副翼：呈現明顯的伸縮階梯感 (前緣略收 1.1 格，後緣略收 0.4 格)
+                ds = s - 17.0
+                u_front = 5.4 - 0.10 * ds
+                u_back = -7.4
+                n_min, n_max = -0.85, 1.15
+                stripe_w = 2.65
+                green_bar_w = 1.15
+                is_joint_rib = False
+                is_tip_pod = False
+            else:
+                # 立體流線型翼尖小翼 (Wingtip Pod + 導航燈罩，前後略微突出如圖二)
+                dt = s - 29.4  # 0 .. 2.6
+                taper = 0.0 if dt < 1.8 else (dt - 1.8) * 1.6
+                u_front = 5.8 - taper
+                u_back = -8.6 + taper * 1.1
+                n_min, n_max = -1.25 + taper * 0.3, 1.65 - taper * 0.35
+                stripe_w = 0.0
+                green_bar_w = 0.0
+                is_joint_rib = False
+                is_tip_pod = True
+
+            # 掃描翼弦 u 與厚度 n
+            u_steps = int((u_front - u_back) / 0.45) + 1
+            n_steps = int((n_max - n_min) / 0.45) + 1
+            for ui in range(u_steps + 1):
+                u = u_back + ui * 0.45
+                if u > u_front:
+                    u = u_front
+                # 翼剖面微弧厚度：前後緣略薄、中段略厚，立體流線感更自然
+                u_norm = (u - u_back) / max(1.0, (u_front - u_back))
+                profile_scale = 0.72 + 0.28 * np.sin(u_norm * np.pi)
+                cur_n_min = n_min * profile_scale
+                cur_n_max = n_max * profile_scale
+
+                # 決定顏色 (100% 忠實圖二)
+                if is_tip_pod:
+                    # 前端導航燈 (背面左紅 3 / 右深綠 8)，其餘流線淺綠小翼 (1)
+                    if u >= u_front - 2.35:
+                        bid = tip_light_bid
+                    else:
+                        bid = 1
+                else:
+                    if u >= u_front - stripe_w:
+                        # 伸縮接縫立柱 (淺綠 1) 貫穿前緣分隔內外兩段紅白條紋 (如圖二)
+                        if is_joint_rib:
+                            bid = 1
+                        else:
+                            # 俐落 45° 紅白斜條紋 (向翼尖外斜，左右對稱斜切)
+                            phase = (s + (u_front - u) * 0.88) % 5.0
+                            bid = 3 if phase < 2.45 else 0
+                    elif u >= u_front - stripe_w - green_bar_w:
+                        # 前緣與紫翼之間的淺綠分隔筋條
+                        bid = 1
+                    else:
+                        # 翼面主體：飽滿紫色混凝土 (2)，內外段交界處背面略帶一格深紫/淺綠框邊
+                        if is_joint_rib and u >= u_front - stripe_w - green_bar_w - 0.6:
+                            bid = 1
+                        else:
+                            bid = 2
+
+                for ni in range(n_steps + 1):
+                    nv = cur_n_min + ni * 0.45
+                    if nv > cur_n_max:
+                        continue
+                    vy = int(round(Y0 + u * u_y + nv * n_y))
+                    vz = int(round(Z0 + u * u_z + nv * n_z))
+                    if vy < 1 or vy > TARGET_HEIGHT:
+                        continue
+                    coord = (vx, vy, vz)
+                    # 鐵律：絕不覆蓋既有的身體、頭部、手臂、腿或背包中心方塊！
+                    if coord not in grid:
+                        grid[coord] = bid
+                        wing_added += 1
+
+    print(f"  Long Wings sculpted (89-wide, 34-deg swept, 2-stage + Port Red / Stbd Green): +{wing_added:,} blocks")
 
     # 構造 60 層切片資料
     layers_data = []
