@@ -291,7 +291,24 @@ def main():
         vzs = tzs - min_tz
 
         if 'head' in node_lower:
-            bids, weights = classify_head_colors(sampled_rgbs, tys)
+            # 1. 以鼻樑中軸 X = 25 將飽滿的左半邊 3D 頭骨與頭套曲面 (vx <= 25) 鏡像為 100% 左右對稱圓潤頭型
+            #    先分辨「紫色頭套/耳罩/脖子 (2)」與「前臉膚色底 (7)」，徹底清除歪頭殘留的偏移眼白與雜點
+            h_raw, s_raw, v_raw = rgb_to_hsv_batch(sampled_rgbs)
+            R_h, G_h, B_h = sampled_rgbs[:, 0], sampled_rgbs[:, 1], sampled_rgbs[:, 2]
+            is_hood = ((h_raw >= 250.0) & (h_raw <= 325.0) & (s_raw >= 0.22)) | ((B_h > G_h + 22.0) & (R_h > G_h + 10.0) & (R_h < 195.0))
+            base_head_bids = np.where(is_hood, 2, 7).astype(np.int32)
+            base_head_w = np.where(is_hood, 1.15, 1.0).astype(np.float32)
+
+            mask_left = vxs <= 25
+            vxs_l, tys_l, vzs_l = vxs[mask_left], tys[mask_left], vzs[mask_left]
+            bids_l, w_l = base_head_bids[mask_left], base_head_w[mask_left]
+
+            mask_strict_left = vxs_l < 25
+            vxs = np.concatenate([vxs_l, 50 - vxs_l[mask_strict_left]])
+            tys = np.concatenate([tys_l, tys_l[mask_strict_left]])
+            vzs = np.concatenate([vzs_l, vzs_l[mask_strict_left]])
+            bids = np.concatenate([bids_l, bids_l[mask_strict_left]])
+            weights = np.concatenate([w_l, w_l[mask_strict_left]])
         else:
             bids, weights = classify_body_colors(sampled_rgbs, node_lower)
 
@@ -349,7 +366,7 @@ def main():
             grid[coord] = chosen_bid
 
     # -------------------------------------------------------------
-    # 臉部五官超採樣清晰化微調 (僅保護 60 層前臉極小雙眼/眉/唇清晰對稱，絕不破壞自然頭套與腮紅)
+    # 臉部五官精雕固化 (在 100% 左右對稱圓潤頭型上，原封不動呈現使用者改完的帥氣表情)
     # -------------------------------------------------------------
     head_coords = [c for c in voxel_votes_by_prio[NODE_LAYER_PRIORITY['head']].keys()]
     head_front_z = {}
@@ -361,28 +378,54 @@ def main():
         if (vx, vy) in head_front_z:
             grid[(vx, vy, head_front_z[(vx, vy)])] = bid
 
-    # 1. 雙眼對稱清晰化 (對齊原版貼圖量測座標: 右眼 X=22..24, 左眼 X=26..28, Y=49..50)
-    #    每隻眼皆呈現：純白眼白 (10) + 水藍虹膜 (11) + 深邃黑瞳 (6)
-    set_front_voxel(22, 49, 10)  # 右眼外側眼白
-    set_front_voxel(22, 50, 10)  # 右眼上外側眼白
-    set_front_voxel(23, 49, 11)  # 右眼水藍虹膜 (#0ea5e9)
-    set_front_voxel(23, 50, 6)   # 右眼黑瞳孔
-    set_front_voxel(24, 49, 10)  # 右眼內側眼白
-    set_front_voxel(26, 49, 10)  # 左眼內側眼白
-    set_front_voxel(27, 49, 11)  # 左眼水藍虹膜 (#0ea5e9)
-    set_front_voxel(27, 50, 6)   # 左眼黑瞳孔
-    set_front_voxel(28, 49, 10)  # 左眼外側眼白
-    set_front_voxel(28, 50, 10)  # 左眼上外側眼白
+    # 1. 額頭上緣弧線 (Y53) 對稱修飾：正中 X=24..26 飽滿紫頭套微微下垂、兩側額角 X=22..23 & 27..28 柔和露額，外緣 X<=21 & X>=29 飽滿紫頭套圓弧收邊
+    for vx in (20, 21, 24, 25, 26, 29, 30):
+        set_front_voxel(vx, 53, 2)
+    for vx in (22, 23, 27, 28):
+        set_front_voxel(vx, 53, 7)
+    # Y54..55 全圓頂飽滿紫頭套
+    for (vx, vy, vz) in head_coords:
+        if vy >= 54:
+            grid[(vx, vy, vz)] = 2
 
-    # 2. 巴斯光年標誌性「自信微揚微笑弧線」(依原版貼圖量測座標: Y=44 X=24..25, Y=45 X=26, Y=46 X=27 嘴角)
-    #    使用柔和灰色混凝土 (9) 勾勒自然嘴唇陰影，神韻生動而不顯生硬
+    # 2. 對稱八字拱眉 (忠實還原使用者截圖: Y52 X=22,23 & 27,28; Y51 X=21,24 & 26,29)
+    for vx in (22, 23, 27, 28):
+        set_front_voxel(vx, 52, 6)
+    for vx in (21, 24, 26, 29):
+        set_front_voxel(vx, 51, 6)
+
+    # 3. 3x3 靈動大眼 (100% 逐格忠實還原使用者改完的 3x3 水藍雙眼結構)
+    #    左眼 (X=22, 23, 24) 與右眼 (X=26, 27, 28)，中間 X=25 鼻樑純淨膚色
+    for eye_x0 in (22, 26):
+        # 上排 Y50: [白(10), 水藍(11), 白(10)]
+        set_front_voxel(eye_x0 + 0, 50, 10)
+        set_front_voxel(eye_x0 + 1, 50, 11)
+        set_front_voxel(eye_x0 + 2, 50, 10)
+        # 中排 Y49: [黑瞳(6), 水藍(11), 白(10)]
+        set_front_voxel(eye_x0 + 0, 49, 6)
+        set_front_voxel(eye_x0 + 1, 49, 11)
+        set_front_voxel(eye_x0 + 2, 49, 10)
+        # 下排 Y48: [白(10), 白(10), 白(10)]
+        set_front_voxel(eye_x0 + 0, 48, 10)
+        set_front_voxel(eye_x0 + 1, 48, 10)
+        set_front_voxel(eye_x0 + 2, 48, 10)
+
+    # 4. 雙頰左右對稱齊平粉紅腮紅 (自然托在雙眼下方兩側: Y47 2格, Y46 3格, Y45 3格)
+    for vx in (21, 22, 28, 29):
+        set_front_voxel(vx, 47, 12)
+    for vx in (21, 22, 23, 27, 28, 29):
+        set_front_voxel(vx, 46, 12)
+        set_front_voxel(vx, 45, 12)
+
+    # 5. 右揚自信微笑弧線 (保留使用者微調的微笑嘴角: Y44 X=24..25, Y45 X=26)
     set_front_voxel(24, 44, 9)
     set_front_voxel(25, 44, 9)
     set_front_voxel(26, 45, 9)
 
     iris_coords = [c for c in head_coords if grid.get(c) == 11]
     eye_white_coords = [c for c in head_coords if grid.get(c) == 10]
-    print(f"  Head refined: iris(11)={len(iris_coords)}, eye_white(10)={len(eye_white_coords)}")
+    blush_coords = [c for c in head_coords if grid.get(c) == 12]
+    print(f"  Symmetric Head sculpted: iris(11)={len(iris_coords)}, eye_white(10)={len(eye_white_coords)}, blush(12)={len(blush_coords)}")
 
     # 構造 60 層切片資料
     layers_data = []

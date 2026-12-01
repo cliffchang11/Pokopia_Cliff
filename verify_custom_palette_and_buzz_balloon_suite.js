@@ -90,12 +90,29 @@ assert.ok(leftArmBlue >= 5, `左臂水藍太空標誌必須存在 (當前: ${lef
 assert.ok(legsBlack >= 150 && legsLightGray >= 300, `雙腿黑髖關節(${legsBlack})與淺灰膝蓋線條(${legsLightGray})必須完整還原`);
 console.log(`  ✓ PASS: 1.6 雙臂左右徽章與雙腿黑灰關節細節全數達標`);
 
-// 1.7 頭部雙頰粉紅腮紅與雙眼水藍虹膜
+// 1.7 頭部對稱圓潤頭型 (X=25 中軸左右完全對稱) ＋ 使用者精雕 3x3 靈動雙眼、對稱腮紅與右揚微笑
 const blushCount = buzzData.totalMaterials['12'] || 0;
 const headIrisCount = countInBox(20, 30, 48, 51, 70, 77, 11);
-assert.ok(blushCount >= 16, `雙頰粉紅腮紅方塊數必須 >= 16 顆 (當前: ${blushCount})`);
-assert.strictEqual(headIrisCount, 2, `左右雙眼水藍虹膜必須對稱呈現 2 顆 (當前: ${headIrisCount})`);
-console.log(`  ✓ PASS: 1.7 臉部雙頰腮紅 (${blushCount} 顆) 與雙眼對稱水藍虹膜 (${headIrisCount} 顆) 完美呈現`);
+const headWhiteCount = countInBox(20, 30, 48, 51, 70, 77, 10);
+assert.strictEqual(blushCount, 16, `雙頰左右對稱齊平腮紅必須精確為 16 顆 (左8+右8，當前: ${blushCount})`);
+assert.strictEqual(headIrisCount, 4, `左右 3x3 雙眼 2 格高水藍虹膜必須為 4 顆 (當前: ${headIrisCount})`);
+assert.strictEqual(headWhiteCount, 12, `左右 3x3 雙眼純白眼白必須為 12 顆 (當前: ${headWhiteCount})`);
+
+// 檢驗頭頂與耳罩 100% 左右幾何對稱 (以 X=25 為中軸，Y=46..55, Z>=68)
+const headOcc = new Set();
+for (let y = 46; y <= 55; y++) {
+  for (const [x, z] of buzzData.layers[y - 1].blocks) {
+    if (x >= 19 && x <= 31 && z >= 68) headOcc.add(`${x},${y},${z}`);
+  }
+}
+let asymCount = 0;
+for (const key of headOcc) {
+  const [x, y, z] = key.split(',').map(Number);
+  const mx = 50 - x;
+  if (!headOcc.has(`${mx},${y},${z}`)) asymCount++;
+}
+assert.strictEqual(asymCount, 0, `頭部前段外輪廓必須以 X=25 達成 100% 左右對稱 (發現 ${asymCount} 處不對稱)`);
+console.log(`  ✓ PASS: 1.7 對稱圓潤英雄頭型 (0 處不對稱)、雙頰對稱腮紅 (${blushCount}) 與 3x3 靈動水藍雙眼 (虹膜:${headIrisCount}, 眼白:${headWhiteCount}) 完美呈現`);
 
 // -------------------------------------------------------------
 // 【測試組 2: 自訂調色盤 (Custom Palette) 模組測試】
