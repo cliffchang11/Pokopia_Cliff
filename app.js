@@ -8714,9 +8714,9 @@
       setTimeout(initVenusaurThreeEngine, 60);
     } else if (char === 'buzz_balloon') {
       if (DOM.catalogBadgeIcon) DOM.catalogBadgeIcon.textContent = '🎈';
-      const bTotal = (typeof BUZZ_BALLOON_VOXEL_DATA !== 'undefined' && BUZZ_BALLOON_VOXEL_DATA.totalBlocks) ? BUZZ_BALLOON_VOXEL_DATA.totalBlocks.toLocaleString() : '6,500';
-      const bLayers = (typeof BUZZ_BALLOON_VOXEL_DATA !== 'undefined' && BUZZ_BALLOON_VOXEL_DATA.layers) ? BUZZ_BALLOON_VOXEL_DATA.layers.length : '45';
-      if (DOM.catalogBadgeText) DOM.catalogBadgeText.innerHTML = `<strong>${bTotal}</strong> 顆方塊 ‧ ${bLayers} 層切片 (45層氣球版)`;
+      const bTotal = (typeof BUZZ_BALLOON_VOXEL_DATA !== 'undefined' && BUZZ_BALLOON_VOXEL_DATA.totalBlocks) ? BUZZ_BALLOON_VOXEL_DATA.totalBlocks.toLocaleString() : '21,538';
+      const bLayers = (typeof BUZZ_BALLOON_VOXEL_DATA !== 'undefined' && BUZZ_BALLOON_VOXEL_DATA.layers) ? BUZZ_BALLOON_VOXEL_DATA.layers.length : '60';
+      if (DOM.catalogBadgeText) DOM.catalogBadgeText.innerHTML = `<strong>${bTotal}</strong> 顆方塊 ‧ ${bLayers} 層切片 (60層氣球版)`;
       renderBuzzBalloonLayer(buzzBalloonState.curLayer);
       setTimeout(initBuzzBalloonThreeEngine, 60);
     } else {
@@ -14858,7 +14858,7 @@
     scene.background = new THREE.Color(0xe2e8f0);
 
     const camera = new THREE.PerspectiveCamera(40, width / height, 0.1, 2000);
-    camera.position.set(45, 45, 65);
+    camera.position.set(60, 60, 88);
 
     const renderer = new THREE.WebGLRenderer({
       canvas: DOM.buzz_balloon_3dCanvas,

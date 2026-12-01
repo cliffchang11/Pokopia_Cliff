@@ -1,9 +1,9 @@
-const CACHE_NAME = 'pokopia-cache-v4.101.14';
+const CACHE_NAME = 'pokopia-cache-v4.101.15';
 
 const STATIC_ASSETS = [
   './',
   './index.html',
-  './index.css?v=4.101.14',
+  './index.css?v=4.101.15',
   './data.js?v=4.15.0',
   './preferences_db.js?v=4.15.0',
   './autofarm_data.js?v=4.15.0',
@@ -12,7 +12,7 @@ const STATIC_ASSETS = [
   './habitat_5x5_data.js?v=4.101.1',
   './firebase.js?v=4.101.1',
   './buzz_voxel_data.js?v=4.101.1',
-  './buzz_balloon_voxel_data.js?v=4.101.14',
+  './buzz_balloon_voxel_data.js?v=4.101.15',
   './bulbasaur_voxel_data.js?v=4.101.1',
   './bulbasaur28_v2_voxel_data.js?v=4.101.1',
   './bulbasaur28_voxel_data.js?v=4.101.1',
@@ -21,8 +21,8 @@ const STATIC_ASSETS = [
   './venusaur80_voxel_data.js?v=4.101.1',
   './venusaur80_v2_voxel_data.js?v=4.101.1',
   './venusaur_voxel_data.js?v=4.101.1',
-  './voxel_editor.js?v=4.101.14',
-  './app.js?v=4.101.14',
+  './voxel_editor.js?v=4.101.15',
+  './app.js?v=4.101.15',
   './manifest.json',
   './assets/logo.png?v=4.80.0',
   './assets/icons/icon-192.png',

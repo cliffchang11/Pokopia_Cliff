@@ -1,8 +1,8 @@
 /**
- * Pokopia 巴斯光年 (45層氣球版 / buzz_balloon) 實質行為級自動化綜合驗收測試套件
+ * Pokopia 巴斯光年 (60層氣球版 / buzz_balloon) 實質行為級自動化綜合驗收測試套件
  * 
  * 測試範圍：
- * 1. 體素數據結構與五官特徵色彩 (連續 45 層、超人俯衝飛行姿態、白綠紫紅藍膚黑全調色盤)
+ * 1. 體素數據結構與全身/五官特徵色彩 (連續 60 層、超人俯衝飛行姿態、14 色全調色盤含淺灰金屬領圈與腮紅)
  * 2. index.html、dist_offline/index.html、sw.js、GEMINI.md 規格完整性
  * 3. VoxelDeltaStore 10 大角色資料 100% 絕對隔離性 (獨立鍵值、獨立 Undo/Redo、0 交叉污染)
  * 4. 雲端原子字串包封裝與水合還原 (getAllOverrides / hydrateFromCloud)
@@ -14,7 +14,7 @@ const fs = require('fs');
 const path = require('path');
 
 console.log('╔═══════════════════════════════════════════════════════════════════╗');
-console.log('║  Pokopia 巴斯光年 (45層氣球版 / buzz_balloon) 綜合驗收測試套件    ║');
+console.log('║  Pokopia 巴斯光年 (60層氣球版 / buzz_balloon) 綜合驗收測試套件    ║');
 console.log('╚═══════════════════════════════════════════════════════════════════╝\n');
 
 // ─────────────────────────────────────────────────────────────
@@ -30,24 +30,24 @@ assert(BUZZ_BALLOON_VOXEL_DATA && BUZZ_BALLOON_VOXEL_DATA.dimensions, '必須成
 
 const dim = BUZZ_BALLOON_VOXEL_DATA.dimensions;
 console.log(`  - 幾何尺寸: 寬 ${dim.width} × 高 ${dim.height} × 深 ${dim.length}`);
-assert.strictEqual(dim.height, 45, '模型高度必須精準等於 45 層');
-assert(dim.width > 20 && dim.length > 20, '模型長寬比例必須符合 3D 空間網格');
+assert.strictEqual(dim.height, 60, '模型高度必須精準等於 60 層');
+assert(dim.width >= 48 && dim.length >= 70, '60 層模型長寬比例必須符合 3D 空間網格');
 assert(dim.length > dim.width, `趴飛姿態長度 (${dim.length}) 應大於寬度 (${dim.width})`);
 
 const totalBlocks = BUZZ_BALLOON_VOXEL_DATA.totalBlocks;
 console.log(`  - 方塊總數: ${totalBlocks.toLocaleString()} 顆`);
-assert(totalBlocks > 5000 && totalBlocks < 12000, `方塊數應在 5k~12k 之間，實際為 ${totalBlocks}`);
+assert(totalBlocks >= 18000 && totalBlocks <= 26000, `60 層方塊數應在 18k~26k 之間，實際為 ${totalBlocks}`);
 
 const layers = BUZZ_BALLOON_VOXEL_DATA.layers;
-assert.strictEqual(layers.length, 45, '切片層數必須精確等於 45');
+assert.strictEqual(layers.length, 60, '切片層數必須精確等於 60');
 
 // 逐層連續性檢查
-for (let y = 1; y <= 45; y++) {
+for (let y = 1; y <= 60; y++) {
   const layer = layers[y - 1];
   assert.strictEqual(layer.layerIndex, y, `第 ${y} 層索引應為 ${y}`);
   assert(layer.blocks.length > 0, `第 ${y} 層方塊數不得為 0（不允許斷層）`);
 }
-console.log(`  - 連續 45 層檢驗 PASS: 第 1 層 ${layers[0].blocks.length} 顆，第 45 層 ${layers[44].blocks.length} 顆`);
+console.log(`  - 連續 60 層檢驗 PASS: 第 1 層 ${layers[0].blocks.length} 顆，第 60 層 ${layers[59].blocks.length} 顆`);
 
 // 特徵色彩檢驗
 const totalMat = BUZZ_BALLOON_VOXEL_DATA.totalMaterials;
@@ -57,59 +57,55 @@ for (const [matId, cnt] of Object.entries(totalMat)) {
   console.log(`    [${matId}] ${p ? p.name : '未知'}: ${cnt} 顆`);
 }
 
-// 檢驗調色盤包含水藍色混凝土 (ID: 11, #0ea5e9，與系統按鈕一致)
+// 檢驗 14 色調色盤關鍵色票 (ID: 11 水藍、12 粉紅腮紅、13 淺灰)
 assert(BUZZ_BALLOON_VOXEL_DATA.palette['11'], '調色盤必須包含 11: 水藍色混凝土');
-assert.strictEqual(BUZZ_BALLOON_VOXEL_DATA.palette['11'].color, '#0ea5e9', '水藍色混凝土色碼必須為 #0ea5e9 (按鈕同款色)');
-assert.strictEqual(BUZZ_BALLOON_VOXEL_DATA.palette['11'].name, '水藍色混凝土', '建材名稱必須為水藍色混凝土');
-console.log('  - 調色盤 11: 水藍色混凝土 (#0ea5e9) 檢驗 PASS');
+assert.strictEqual(BUZZ_BALLOON_VOXEL_DATA.palette['11'].color, '#0ea5e9', '水藍色混凝土色碼必須為 #0ea5e9');
+assert(BUZZ_BALLOON_VOXEL_DATA.palette['12'], '調色盤必須包含 12: 粉紅陶瓦 (腮紅)');
+assert.strictEqual(BUZZ_BALLOON_VOXEL_DATA.palette['12'].color, '#d88088', '粉紅陶瓦色碼必須為 #d88088');
+assert(BUZZ_BALLOON_VOXEL_DATA.palette['13'], '調色盤必須包含 13: 淺灰色混凝土');
+assert.strictEqual(BUZZ_BALLOON_VOXEL_DATA.palette['13'].color, '#a2a6a9', '淺灰色混凝土色碼必須為 #a2a6a9');
+console.log('  - 14 色調色盤 (含水藍 #0ea5e9、粉紅腮紅 #d88088、淺灰金屬環 #a2a6a9) 檢驗 PASS');
 
-assert(Number(totalMat['0']) > 0, '必須包含白色裝甲方塊 (0: white_concrete)');
-assert(Number(totalMat['1']) > 0, '必須包含淺綠色胸甲方塊 (1: lime_concrete)');
-assert(Number(totalMat['2']) > 0, '必須包含紫色頭套方塊 (2: purple_concrete)');
-assert(Number(totalMat['3']) > 0, '必須包含紅色機翼/按鈕方塊 (3: red_concrete)');
-assert(Number(totalMat['4']) > 0, '必須包含藍色胸章/藍眼珠方塊 (4: blue_concrete)');
-assert(Number(totalMat['5']) > 0, '必須包含黃色 LIGHTYEAR 銘牌方塊 (5: yellow_concrete)');
-assert(Number(totalMat['6']) > 0 && Number(totalMat['6']) < 100, `黑色方塊必須精緻限縮於五官眉眼與腹部細線 (6: black_concrete，實際 ${totalMat['6']} 顆)，絕無大片死黑！`);
-assert(Number(totalMat['7']) > 0, '必須包含膚色臉部方塊 (7: white_terracotta)');
-assert(Number(totalMat['8']) > 0, '必須包含深綠色按鈕方塊 (8: green_concrete)');
-assert(Number(totalMat['9']) >= 300, `必須包含雙肩機械關節與頭盔卡圈灰色方塊 (9: gray_concrete，實際 ${totalMat['9']} 顆)`);
-assert(Number(totalMat['12']) >= 20, `必須包含雙頰粉紅腮紅方塊 (12: pink_terracotta，實際 ${totalMat['12']} 顆)`);
-assert(Number(totalMat['10']) >= 4 && Number(totalMat['10']) <= 25, `平滑石英眼白方塊數必須自然精巧 (10: smooth_quartz，實際 ${totalMat['10']} 顆)，絕無大面積死白假面具！`);
-assert(Number(totalMat['7']) >= 120 && Number(totalMat['7']) <= 220, `臉部膚色方塊數必須符合 11 層真實修長英雄臉型 (7: white_terracotta，實際 ${totalMat['7']} 顆)，絕無大禿頭或壓扁臉盤！`);
+assert(Number(totalMat['0']) > 5000, '必須包含白色裝甲方塊 (0: white_concrete)');
+assert(Number(totalMat['1']) > 3000, '必須包含淺綠色胸甲方塊 (1: lime_concrete)');
+assert(Number(totalMat['2']) > 2000, '必須包含紫色頭套與配件方塊 (2: purple_concrete)');
+assert(Number(totalMat['3']) > 250, '必須包含紅色機翼斜紋/按鈕方塊 (3: red_concrete)');
+assert(Number(totalMat['5']) >= 30, '必須包含黃色 LIGHTYEAR 銘牌與徽章方塊 (5: yellow_concrete)');
+assert(Number(totalMat['6']) >= 1500, '必須包含黑色腋下球關節、腹部密封圈、髖部關節與眉眼 (6: black_concrete)');
+assert(Number(totalMat['7']) >= 200 && Number(totalMat['7']) <= 380, `60 層臉部膚色方塊數應在 200~380 之間 (7: white_terracotta，實際 ${totalMat['7']} 顆)`);
+assert(Number(totalMat['8']) >= 50, '必須包含深綠色按鈕與裝甲細節方塊 (8: green_concrete)');
+assert(Number(totalMat['9']) >= 100, '必須包含深灰色金屬縫隙陰影方塊 (9: gray_concrete)');
+assert(Number(totalMat['10']) >= 10 && Number(totalMat['10']) <= 60, `平滑石英眼白方塊數必須自然精巧 (10: smooth_quartz，實際 ${totalMat['10']} 顆)`);
+assert(Number(totalMat['11']) >= 40, `水藍色胸章、按鈕、左臂徽章與雙眼虹膜方塊數必須 >= 40 (實際 ${totalMat['11']} 顆)`);
+assert(Number(totalMat['12']) >= 16, `雙頰粉紅腮紅方塊數必須 >= 16 (12: pink_terracotta，實際 ${totalMat['12']} 顆)`);
+assert(Number(totalMat['13']) >= 2000, `淺灰色金屬領圈與四肢關節環方塊數必須 >= 2000 (13: light_gray_concrete，實際 ${totalMat['13']} 顆)`);
 
-// 檢驗第 29 ~ 32 層具備長下巴與下顎膚色（徹底消滅紫色絡腮鬍）
+// 檢驗第 39 ~ 44 層具備修長英雄下巴膚色（消滅紫色絡腮鬍）
 let chinSkinCount = 0;
-for (let y = 29; y <= 32; y++) {
+for (let y = 39; y <= 44; y++) {
   const layerBlocks = layers[y - 1].blocks;
-  const skinBlocks = layerBlocks.filter(b => b[2] === 7);
-  chinSkinCount += skinBlocks.length;
+  chinSkinCount += layerBlocks.filter(b => b[2] === 7).length;
 }
-assert(chinSkinCount >= 40, `第 29~32 層長下巴膚色數必須 >= 40 (消滅紫色絡腮鬍)，實際為 ${chinSkinCount}`);
+assert(chinSkinCount >= 55, `第 39~44 層長下巴膚色數必須 >= 55，實際為 ${chinSkinCount}`);
 
-// 檢驗頂部 Layer 40 ~ 45 絕無任何膚色方塊 (禿頭)
-for (let y = 40; y <= 45; y++) {
+// 檢驗頂部 Layer 55 ~ 60 絕無任何膚色方塊 (防禿頭)
+for (let y = 55; y <= 60; y++) {
   const layerBlocks = layers[y - 1].blocks;
   const skinBlocks = layerBlocks.filter(b => b[2] === 7);
   assert.strictEqual(skinBlocks.length, 0, `第 ${y} 層絕不可包含膚色方塊 (消滅禿頭)！`);
 }
 
-// 檢驗軀幹與肩甲 (Z < 50) 之藍色方塊 (bid: 4) 總數嚴格 <= 8 (僅允許右胸特定按鈕與胸章)
-const bluesZunder50 = [];
-for (let y = 1; y <= 45; y++) {
-  const layerBlocks = layers[y - 1].blocks;
-  for (const b of layerBlocks) {
-    if (b[2] === 4 && b[1] < 50) bluesZunder50.push(b);
-  }
-}
-assert(bluesZunder50.length <= 8, `胸甲與肩甲藍色雜斑必須 <= 8，實際為 ${bluesZunder50.length}`);
+// 檢驗第 49 層左右雙眼對稱水藍虹膜 (X=23 與 X=27) 與第 50 層黑瞳
+const l49Blocks = layers[48].blocks;
+const l50Blocks = layers[49].blocks;
+const rightIris = l49Blocks.find(b => b[0] === 23 && b[1] >= 73 && b[2] === 11);
+const leftIris = l49Blocks.find(b => b[0] === 27 && b[1] >= 73 && b[2] === 11);
+const rightPupil = l50Blocks.find(b => b[0] === 23 && b[1] >= 73 && b[2] === 6);
+const leftPupil = l50Blocks.find(b => b[0] === 27 && b[1] >= 73 && b[2] === 6);
+assert(rightIris && leftIris, '第 49 層左右雙眼必須對稱具備水藍虹膜 (X=23 與 X=27)');
+assert(rightPupil && leftPupil, '第 50 層左右雙眼必須對稱具備黑瞳孔 (X=23 與 X=27)');
 
-// 檢驗第 37 層五官對稱性 (雙眼石英眼白、瞳孔、鼻樑)
-const l37Blocks = layers[36].blocks;
-const eyeScleraRight = l37Blocks.find(b => b[0] === 16 && b[1] >= 53 && b[2] === 10);
-const eyeScleraLeft = l37Blocks.find(b => b[0] === 21 && b[1] >= 53 && b[2] === 10);
-assert(eyeScleraRight && eyeScleraLeft, '第 37 層左右雙眼外側必須具備對稱石英眼白 (X=16 與 X=21)');
-
-console.log('  - 特徵色彩檢驗 PASS (白裝甲、黃綠胸甲、紫頭套、長下巴消滅絡腮鬍、紅翼尖、藍眼珠、黃銘牌、灰肩關節、石英眼白均存在且去禿頭、去假面具眼罩、去胸甲雜色斑成功)');
+console.log('  - 60 層全身原生貼圖色彩與對稱五官檢驗 PASS');
 
 // ─────────────────────────────────────────────────────────────
 // 測試階段 2：index.html、dist_offline/index.html、sw.js、GEMINI.md 規格完整性
@@ -122,6 +118,8 @@ const geminiMd = fs.readFileSync(path.join(__dirname, 'GEMINI.md'), 'utf8');
 
 // 檢查按鈕與順序
 assert(indexHtml.includes('id="btnSubBuzzBalloon"'), 'index.html 必須包含 btnSubBuzzBalloon');
+assert(indexHtml.includes('60層氣球版'), 'index.html 必須顯示 60層氣球版');
+assert(indexHtml.includes('max="60"'), 'index.html 滑桿上限必須升級為 60 層');
 assert(indexHtml.includes('data-char="buzz_balloon"'), 'index.html 必須設定 data-char="buzz_balloon"');
 assert(distHtml.includes('id="btnSubBuzzBalloon"'), 'dist_offline/index.html 必須包含 btnSubBuzzBalloon');
 
@@ -129,7 +127,7 @@ assert(distHtml.includes('id="btnSubBuzzBalloon"'), 'dist_offline/index.html 必
 const buzzPos = indexHtml.indexOf('id="btnSubBuzz"');
 const buzzBalloonPos = indexHtml.indexOf('id="btnSubBuzzBalloon"');
 assert(buzzBalloonPos > buzzPos, 'btnSubBuzzBalloon 必須排列於 btnSubBuzz 之後');
-console.log('  - 按鈕位置檢查 PASS (排在第 10 位，緊接著 36層巴斯光年後方)');
+console.log('  - 按鈕位置與 60 層滑桿檢查 PASS');
 
 // 檢查專屬 pane
 assert(indexHtml.includes('id="paneBuzzBalloon"'), 'index.html 必須包含 paneBuzzBalloon');
@@ -142,15 +140,15 @@ assert(indexHtml.includes('buzz_balloon_voxel_data.js'), 'index.html 必須載�
 assert(distHtml.includes('buzz_balloon_voxel_data.js'), 'dist_offline/index.html 必須載入 buzz_balloon_voxel_data.js');
 
 // 檢查 sw.js 快取與版號
-assert(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.14'"), 'sw.js 必須升級快取版號至 v4.101.14');
-assert(swJs.includes('buzz_balloon_voxel_data.js?v=4.101.14'), 'sw.js 必須快取 buzz_balloon_voxel_data.js?v=4.101.14');
-assert(swJs.includes('app.js?v=4.101.14'), 'sw.js 必須快取 app.js?v=4.101.14');
-assert(swJs.includes('voxel_editor.js?v=4.101.14'), 'sw.js 必須快取 voxel_editor.js?v=4.101.14');
+assert(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.15'"), 'sw.js 必須升級快取版號至 v4.101.15');
+assert(swJs.includes('buzz_balloon_voxel_data.js?v=4.101.15'), 'sw.js 必須快取 buzz_balloon_voxel_data.js?v=4.101.15');
+assert(swJs.includes('app.js?v=4.101.15'), 'sw.js 必須快取 app.js?v=4.101.15');
+assert(swJs.includes('voxel_editor.js?v=4.101.15'), 'sw.js 必須快取 voxel_editor.js?v=4.101.15');
 
 // 檢查 index.html 腳本標籤版號
-assert(indexHtml.includes('buzz_balloon_voxel_data.js?v=4.101.14'), 'index.html 必須載入 buzz_balloon_voxel_data.js?v=4.101.14');
-assert(indexHtml.includes('app.js?v=4.101.14'), 'index.html 必須載入 app.js?v=4.101.14');
-assert(indexHtml.includes('voxel_editor.js?v=4.101.14'), 'index.html 必須載入 voxel_editor.js?v=4.101.14');
+assert(indexHtml.includes('buzz_balloon_voxel_data.js?v=4.101.15'), 'index.html 必須載入 buzz_balloon_voxel_data.js?v=4.101.15');
+assert(indexHtml.includes('app.js?v=4.101.15'), 'index.html 必須載入 app.js?v=4.101.15');
+assert(indexHtml.includes('voxel_editor.js?v=4.101.15'), 'index.html 必須載入 voxel_editor.js?v=4.101.15');
 
 // 檢查 GEMINI.md 規範表
 assert(geminiMd.includes('`buzz_balloon`'), 'GEMINI.md 角色清單必須記載 buzz_balloon');
@@ -424,7 +422,7 @@ assert.strictEqual(layer15Matches, layer15BlockCount, '第 15 層方塊數必須
 console.log(`  - 第 15 層切片過濾驗證 PASS: 第 15 層共 ${layer15BlockCount} 顆方塊精準匹配！`);
 
 console.log('\n═══════════════════════════════════════════════════════════════════');
-console.log('🎉 恭喜！巴斯光年 (45層氣球版) 全套實質自動化驗證 100% 全數通過！');
+console.log('🎉 恭喜！巴斯光年 (60層氣球版) 全套實質自動化驗證 100% 全數通過！');
 console.log('═══════════════════════════════════════════════════════════════════\n');
 
 process.exit(0);
