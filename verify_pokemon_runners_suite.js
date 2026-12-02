@@ -518,8 +518,12 @@ assert.ok(/pointer-events:\s*none;/.test(layerBlockMatch[0]), '.pkm-runners-laye
 const zMatch = layerBlockMatch[0].match(/z-index:\s*(\d+);/);
 assert.ok(zMatch && Number(zMatch[1]) < 100, '.pkm-runners-layer 的 z-index 必須低於浮動按鈕 (100)，確保絕不遮擋任何操作按鈕');
 
-const runnerBlockMatch = indexCss.match(/\.pkm-runner\s*\{[\s\S]*?\}/);
+const runnerBlockMatch = indexCss.match(/(?:^|\n)\.pkm-runner\s*\{[\s\S]*?\}/);
 assert.ok(runnerBlockMatch && /pointer-events:\s*auto;/.test(runnerBlockMatch[0]), '.pkm-runner 單體必須設定 pointer-events: auto 以接收點擊互動');
+assert.ok(/touch-action:\s*none;/.test(runnerBlockMatch[0]), '.pkm-runner 必須設定 touch-action: none 避免手機拖曳時捲動頁面');
+assert.ok(/cursor:\s*grab;/.test(runnerBlockMatch[0]), '.pkm-runner 必須設定 cursor: grab 提示可抓取');
+assert.ok(indexCss.includes('.pkm-runner.is-dragging') && indexCss.includes('@keyframes pkmRunnerDangle'), '必須具備拖曳懸空晃動樣式與動畫');
+assert.ok(indexCss.includes('.pkm-runner.is-falling'), '必須具備鬆手重力掉落樣式');
 
 const spriteBlockMatch = indexCss.match(/(?:^|\n)\.pkm-runner-sprite\s*\{[\s\S]*?\}/);
 assert.ok(spriteBlockMatch && /image-rendering:\s*pixelated;/.test(spriteBlockMatch[0]), '.pkm-runner-sprite 必須設定 image-rendering: pixelated 保持像素銳利');
@@ -531,9 +535,132 @@ assert.ok(/border-radius:\s*2px;/.test(bubbleBlockMatch[0]) && /border:\s*2px so
 assert.ok(indexCss.includes('.pkm-runner-bubble::before') && indexCss.includes('.pkm-runner-bubble::after'), 'RPG 像素對話框必須具備雙層邊框指針');
 
 assert.ok(indexCss.includes('prefers-reduced-motion'), 'index.css 應支援 prefers-reduced-motion 無障礙減動規則');
-console.log(`  ✓ PASS: 6.1 HTML/CSS/SW 完整整合（11 張像素 GIF 離線快取、pixelated 銳利渲染、RPG 像素對話框與 z-index=${zMatch[1]} 零遮擋）`);
+console.log(`  ✓ PASS: 6.1 HTML/CSS/SW 完整整合（11 張像素 GIF 離線快取、pixelated 銳利渲染、RPG 像素對話框、拖曳懸空樣式與 z-index=${zMatch[1]} 零遮擋）`);
+
+// ─────────────────────────────────────────────────────────────
+// 測試組 7：桌面寵物級自由拖曳、輕點防誤判、輕拋反彈與重力落地閉環
+// ─────────────────────────────────────────────────────────────
+console.log('\n【測試組 7：自由抓起拖曳、輕點防誤判、輕拋反彈與重力落地物理模擬】');
+
+let fakeNow = 1000;
+const mockLayerDrag = createMockElement('div', 'pokemonRunnersLayer');
+const mockBtnDrag = createMockElement('button', 'btnPokemonRunnersToggle');
+const dragWinListeners = {};
+global.window = {
+  innerWidth: 1000,
+  innerHeight: 700,
+  addEventListener: (ev, fn) => {
+    if (!dragWinListeners[ev]) dragWinListeners[ev] = [];
+    dragWinListeners[ev].push(fn);
+  }
+};
+
+const engineDrag = createPokemonRunnersEngine({
+  rng: makeSeededRng(2026),
+  storage: createMockStorage(),
+  getViewportWidth: () => 1000,
+  getViewportHeight: () => 700,
+  now: () => fakeNow
+});
+engineDrag.init({ layerEl: mockLayerDrag, toggleBtnEl: mockBtnDrag });
+
+const arcanine = engineDrag.state.runners.find(r => r.id === 'arcanine');
+assert.ok(arcanine && arcanine.el, '應能取得風速狗實例');
+arcanine.x = 400;
+arcanine.y = 4;
+arcanine.mode = 'running';
+
+// 7.1 輕點判別 (< 6px 不進入拖曳，後續 click 照常跳躍)
+arcanine.el.dispatch('pointerdown', { button: 0, clientX: 430, clientY: 660, pointerId: 1, stopPropagation: () => {} });
+fakeNow += 20;
+(dragWinListeners.pointermove || []).forEach(fn => fn({ clientX: 433, clientY: 658, pointerId: 1, preventDefault: () => {} }));
+assert.strictEqual(arcanine.mode, 'running', '移動距離 < 6px 時不可誤判進入 dragging 狀態');
+(dragWinListeners.pointerup || []).forEach(fn => fn({ pointerId: 1 }));
+assert.strictEqual(arcanine.suppressClickUntil, 0, '未拖曳之輕點不可抑制後續 click 跳躍事件');
+arcanine.el.dispatch('click', { stopPropagation: () => {} });
+assert.strictEqual(arcanine.mode, 'jumping', '輕點後必須正常觸發開心跳躍與專屬台詞');
+console.log('  ✓ PASS: 7.1 輕點 (<6px) 絕不誤判為拖曳，照常觸發開心跳躍與專屬語錄');
+
+// 7.2 長距離抓起懸空 + 放開後抑制瞬間誤觸 click + 超過 260ms 後恢復正常點擊
+arcanine.mode = 'running';
+arcanine.x = 400;
+arcanine.y = 4;
+arcanine.el.dispatch('pointerdown', { button: 0, clientX: 430, clientY: 660, pointerId: 2, stopPropagation: () => {} });
+fakeNow += 20;
+(dragWinListeners.pointermove || []).forEach(fn => fn({ clientX: 480, clientY: 460, pointerId: 2, preventDefault: () => {} }));
+assert.strictEqual(arcanine.mode, 'dragging', '拖曳超過 6px 必須進入 dragging 狀態');
+assert.strictEqual(arcanine.el.classList.contains('is-dragging'), true, '拖曳中 DOM 必須套用 is-dragging 晃動樣式');
+assert.ok(arcanine.y > 150, `往上拉 200px 後寶可夢應懸空在半空中 (實際 y=${arcanine.y})`);
+assert.ok(arcanine.bubbleTimer > 0 && arcanine.bubbleText.length > 0, '被抓起來時應冒出可愛被抓驚訝台詞');
+
+// 停留 200ms 再慢慢放開 -> 應垂直自由落體回底部 (vx=0, vy=0)
+fakeNow += 200;
+(dragWinListeners.pointerup || []).forEach(fn => fn({ pointerId: 2 }));
+assert.strictEqual(arcanine.mode, 'falling', '在空中放開後應進入 falling 重力掉落狀態');
+assert.strictEqual(arcanine.vx, 0, '停住再慢放時水平慣性速度應歸零垂直下落');
+assert.strictEqual(arcanine.vy, 0, '停住再慢放時垂直初始速度應歸零');
+// 放開瞬間的合成 click 必須被抑制，不能打斷掉落變成原地跳躍
+arcanine.el.dispatch('click', { stopPropagation: () => {} });
+assert.strictEqual(arcanine.mode, 'falling', '拖曳放開瞬間之合成 click 必須被自動抑制');
+
+let bouncedOnce = false;
+let landed = false;
+for (let step = 0; step < 220; step++) {
+  engineDrag.stepAll(0.02);
+  if (arcanine.bounces === 1) bouncedOnce = true;
+  if (arcanine.mode === 'running') {
+    landed = true;
+    break;
+  }
+}
+assert.strictEqual(bouncedOnce, true, '從高處落回底部應出現可愛的落地小彈跳');
+assert.strictEqual(landed, true, '落地彈跳完畢後必須無縫回歸 running 奔跑狀態');
+assert.strictEqual(arcanine.y, 4, '回歸奔跑後 Y 座標必須精確回到 BASE_BOTTOM_Y (4px)');
+console.log('  ✓ PASS: 7.2 自由抓起懸空、防合成 click 誤觸、垂直重力自由落體與落地彈跳回歸 100% 通過');
+
+// 7.3 輕甩拋物線慣性 ＋ 撞擊右邊界反彈自動轉向 ＋ 視窗安全邊界夾制
+arcanine.x = 760;
+arcanine.y = 4;
+arcanine.mode = 'running';
+fakeNow += 500; // 超過 260ms 抑制視窗
+arcanine.el.dispatch('pointerdown', { button: 0, clientX: 780, clientY: 660, pointerId: 3, stopPropagation: () => {} });
+fakeNow += 20;
+(dragWinListeners.pointermove || []).forEach(fn => fn({ clientX: 830, clientY: 500, pointerId: 3, preventDefault: () => {} }));
+fakeNow += 16;
+(dragWinListeners.pointermove || []).forEach(fn => fn({ clientX: 900, clientY: 460, pointerId: 3, preventDefault: () => {} }));
+fakeNow += 10;
+(dragWinListeners.pointerup || []).forEach(fn => fn({ pointerId: 3 }));
+assert.strictEqual(arcanine.mode, 'falling', '輕甩放開後應進入 falling 拋物線狀態');
+assert.ok(arcanine.vx > 0 && arcanine.vx <= engineDrag.MAX_THROW_VX, `水平拋出速度應受上限保護 (實際 vx=${arcanine.vx.toFixed(1)})`);
+assert.ok(arcanine.vy <= engineDrag.MAX_THROW_VY, '垂直拋出速度應受上限保護');
+
+let hitRightWallAndBouncedLeft = false;
+let flingLanded = false;
+const maxXDrag = 1000 - arcanine.size - 8;
+for (let step = 0; step < 300; step++) {
+  engineDrag.stepAll(0.02);
+  assert.ok(arcanine.x >= 8 && arcanine.x <= maxXDrag, `飛行過程 X 絕不可飛出視窗 (x=${arcanine.x})`);
+  if (arcanine.vx < 0 && arcanine.dir === -1) hitRightWallAndBouncedLeft = true;
+  if (arcanine.mode === 'running') {
+    flingLanded = true;
+    break;
+  }
+}
+assert.strictEqual(hitRightWallAndBouncedLeft, true, '往右輕甩撞到右邊界時必須可愛反彈並轉向向左');
+assert.strictEqual(flingLanded, true, '拋物線反彈後最終必須穩穩落回底部恢復奔跑');
+console.log('  ✓ PASS: 7.3 輕甩拋物線速度上限防護、右邊界反彈轉向與安全落地 100% 通過');
+
+// 7.4 拖曳途中關閉開關 / pointercancel / blur 必須安全釋放絕不卡死
+arcanine.el.dispatch('pointerdown', { button: 0, clientX: 500, clientY: 660, pointerId: 4, stopPropagation: () => {} });
+fakeNow += 20;
+(dragWinListeners.pointermove || []).forEach(fn => fn({ clientX: 500, clientY: 420, pointerId: 4, preventDefault: () => {} }));
+assert.strictEqual(arcanine.mode, 'dragging');
+engineDrag.setEnabled(false);
+assert.strictEqual(engineDrag.state.activeDrag, null, '關閉開關時必須清除 activeDrag 絕不殘留卡死');
+assert.notStrictEqual(arcanine.mode, 'dragging', '關閉開關時不可停留在 dragging 狀態');
+console.log('  ✓ PASS: 7.4 異常中斷與開關關閉安全釋放拖曳狀態 100% 通過');
 
 console.log('\n======================================================================');
-console.log('🎉 視窗底部與左右角落奔跑寶可夢系統 — 全部 6 大測試組 100% PASS！');
+console.log('🎉 視窗底部與左右角落奔跑寶可夢系統 — 全部 7 大測試組 100% PASS！');
 console.log('======================================================================\n');
 

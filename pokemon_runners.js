@@ -15,6 +15,19 @@
   const EDGE_MARGIN = 8;
   const BASE_BOTTOM_Y = 4;
   const MAX_CORNER_CLIMB = 66;
+  const TOP_SAFE_MARGIN = 68;
+  const DRAG_THRESHOLD_PX = 6;
+  const GRAVITY = 1480;
+  const MAX_THROW_VX = 620;
+  const MAX_THROW_VY = 580;
+
+  // 被玩家抓起來懸空時的可愛即時反應台詞
+  const DRAG_QUOTES = [
+    '哇啊！飛起來了！✨',
+    '咦？要去哪裡呀？👀',
+    '好高喔～！☁️',
+    '輕輕放我下來喔！💫'
+  ];
 
   // 11 隻指定經典《黑／白》動態像素寶可夢資料與個性化參數 (每隻 6 句專屬台詞，共 66 句)
   const POKEMON_ROSTER = [
@@ -242,6 +255,12 @@
     const getViewportWidth = typeof opts.getViewportWidth === 'function'
       ? opts.getViewportWidth
       : () => (typeof window !== 'undefined' ? window.innerWidth : 1280);
+    const getViewportHeight = typeof opts.getViewportHeight === 'function'
+      ? opts.getViewportHeight
+      : () => (typeof window !== 'undefined' ? window.innerHeight : 760);
+    const nowFn = typeof opts.now === 'function'
+      ? opts.now
+      : () => (typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now());
 
     const state = {
       enabled: true,
@@ -251,7 +270,8 @@
       lastTs: 0,
       layerEl: null,
       toggleBtnEl: null,
-      initialized: false
+      initialized: false,
+      activeDrag: null
     };
 
     function loadEnabledPreference() {
@@ -290,7 +310,7 @@
         y: BASE_BOTTOM_Y,
         dir: dir, // 1 = 向右, -1 = 向左
         speed: spec.speed * (isMobile ? 0.84 : 1.0),
-        mode: 'running', // 'running' | 'paused' | 'corner_climb' | 'jumping'
+        mode: 'running', // 'running' | 'paused' | 'corner_climb' | 'jumping' | 'dragging' | 'falling'
         prevModeBeforeJump: 'running',
         modeTimer: randRange(2.2, 5.8, rng),
         jumpTimer: 0,
@@ -300,9 +320,18 @@
         cornerSide: 0, // -1 左角, +1 右角
         cornerPhase: 0, // 1 上爬, -1 下滑
         cornerTargetY: BASE_BOTTOM_Y,
+        vx: 0,
+        vy: 0,
+        bounces: 0,
+        suppressClickUntil: 0,
         el: null,
         bubbleEl: null
       };
+    }
+
+    function getMaxY(r) {
+      const vpHeight = getViewportHeight();
+      return Math.max(BASE_BOTTOM_Y + 40, vpHeight - r.size - TOP_SAFE_MARGIN);
     }
 
     function syncRunnerDOM(r, vpWidth) {
@@ -317,6 +346,8 @@
         r.el.classList.toggle('is-running', r.mode === 'running' || r.mode === 'corner_climb');
         r.el.classList.toggle('is-paused', r.mode === 'paused');
         r.el.classList.toggle('is-jumping', r.mode === 'jumping');
+        r.el.classList.toggle('is-dragging', r.mode === 'dragging');
+        r.el.classList.toggle('is-falling', r.mode === 'falling');
       }
 
       // 氣泡邊界防裁切對齊
@@ -330,6 +361,119 @@
           r.bubbleEl.textContent = r.bubbleText;
         }
       }
+    }
+
+    function pickDragQuote(runner) {
+      if (runner && runner.id === 'slowpoke') {
+        return '呀…咚…怎麼飄起來了…☁️';
+      }
+      const idx = Math.floor(rng() * DRAG_QUOTES.length);
+      return DRAG_QUOTES[idx];
+    }
+
+    function startDrag(runner, clientX, clientY, pointerId) {
+      if (!runner) return;
+      state.activeDrag = {
+        runner,
+        pointerId: pointerId !== undefined ? pointerId : null,
+        startClientX: clientX,
+        startClientY: clientY,
+        startRunnerX: runner.x,
+        startRunnerY: runner.y,
+        lastMoveTs: nowFn(),
+        moved: false
+      };
+    }
+
+    function moveDrag(clientX, clientY, pointerId) {
+      const drag = state.activeDrag;
+      if (!drag) return false;
+      if (drag.pointerId !== null && pointerId !== undefined && pointerId !== null && pointerId !== drag.pointerId) {
+        return false;
+      }
+      const r = drag.runner;
+      const dxTotal = clientX - drag.startClientX;
+      const dyTotal = clientY - drag.startClientY;
+
+      if (!drag.moved) {
+        if (Math.hypot(dxTotal, dyTotal) < DRAG_THRESHOLD_PX) {
+          return false;
+        }
+        drag.moved = true;
+        r.mode = 'dragging';
+        r.vx = 0;
+        r.vy = 0;
+        r.bounces = 0;
+        r.bubbleText = pickDragQuote(r);
+        r.bubbleTimer = 1.8;
+      }
+
+      const vpWidth = getViewportWidth();
+      const maxX = Math.max(EDGE_MARGIN, vpWidth - r.size - EDGE_MARGIN);
+      const maxY = getMaxY(r);
+      const nextX = Math.max(EDGE_MARGIN, Math.min(maxX, drag.startRunnerX + dxTotal));
+      const nextY = Math.max(BASE_BOTTOM_Y, Math.min(maxY, drag.startRunnerY - dyTotal));
+
+      const ts = nowFn();
+      const dtMove = Math.max(0.008, (ts - drag.lastMoveTs) / 1000);
+      if (dtMove < 0.16) {
+        const instVx = (nextX - r.x) / dtMove;
+        const instVy = (nextY - r.y) / dtMove;
+        r.vx = r.vx * 0.45 + instVx * 0.55;
+        r.vy = r.vy * 0.45 + instVy * 0.55;
+      } else {
+        r.vx = 0;
+        r.vy = 0;
+      }
+
+      if (Math.abs(nextX - r.x) > 1.5) {
+        r.dir = nextX > r.x ? 1 : -1;
+      }
+      r.x = nextX;
+      r.y = nextY;
+      drag.lastMoveTs = ts;
+      syncRunnerDOM(r, vpWidth);
+      return true;
+    }
+
+    function endDrag(pointerId, isCancel) {
+      const drag = state.activeDrag;
+      if (!drag) return false;
+      if (drag.pointerId !== null && pointerId !== undefined && pointerId !== null && pointerId !== drag.pointerId) {
+        return false;
+      }
+      state.activeDrag = null;
+      const r = drag.runner;
+      if (!drag.moved) {
+        return false;
+      }
+
+      const ts = nowFn();
+      r.suppressClickUntil = ts + 260;
+      if (isCancel || (ts - drag.lastMoveTs) > 120) {
+        r.vx = 0;
+        r.vy = 0;
+      } else {
+        r.vx = Math.max(-MAX_THROW_VX, Math.min(MAX_THROW_VX, r.vx));
+        r.vy = Math.max(-MAX_THROW_VY, Math.min(MAX_THROW_VY, r.vy));
+      }
+
+      if (r.y <= BASE_BOTTOM_Y + 1 && r.vy <= 0 && Math.abs(r.vx) < 40) {
+        r.y = BASE_BOTTOM_Y;
+        r.vx = 0;
+        r.vy = 0;
+        r.mode = 'running';
+        r.modeTimer = randRange(2.0, 5.0, rng);
+      } else {
+        r.mode = 'falling';
+        r.bounces = 0;
+      }
+      syncRunnerDOM(r, getViewportWidth());
+      return true;
+    }
+
+    function cancelDrag() {
+      return endDrag(null, true);
     }
 
     function triggerJumpAndBubble(runner) {
@@ -367,6 +511,57 @@
       // 氣泡倒數
       if (r.bubbleTimer > 0) {
         r.bubbleTimer = Math.max(0, r.bubbleTimer - clampedDt);
+      }
+
+      // 0a. 被玩家抓起來拖曳中 (位置由指標即時控制)
+      if (r.mode === 'dragging') {
+        if (r.x > maxX) r.x = maxX;
+        if (r.x < EDGE_MARGIN) r.x = EDGE_MARGIN;
+        return;
+      }
+
+      // 0b. 放開後重力拋物線自由落體 ＋ 左右/頂部邊界反彈 ＋ 落地小彈跳
+      if (r.mode === 'falling') {
+        const maxY = getMaxY(r);
+        r.vy -= GRAVITY * clampedDt;
+        const airDrag = Math.max(0, 1 - 0.85 * clampedDt);
+        r.vx *= airDrag;
+        r.x += r.vx * clampedDt;
+        r.y += r.vy * clampedDt;
+
+        // 左／右邊界可愛反彈並自動轉向
+        if (r.x <= EDGE_MARGIN) {
+          r.x = EDGE_MARGIN;
+          r.vx = Math.abs(r.vx) * 0.62;
+          r.dir = 1;
+        } else if (r.x >= maxX) {
+          r.x = maxX;
+          r.vx = -Math.abs(r.vx) * 0.62;
+          r.dir = -1;
+        }
+
+        // 頂部安全邊界防飛出
+        if (r.y >= maxY) {
+          r.y = maxY;
+          if (r.vy > 0) r.vy = -r.vy * 0.35;
+        }
+
+        // 落回視窗底部邊線 -> 彈跳一次後無縫回歸奔跑
+        if (r.y <= BASE_BOTTOM_Y) {
+          r.y = BASE_BOTTOM_Y;
+          if (r.bounces === 0 && Math.abs(r.vy) > 170) {
+            r.vy = Math.min(260, Math.abs(r.vy) * 0.34);
+            r.vx *= 0.65;
+            r.bounces = 1;
+          } else {
+            r.vy = 0;
+            r.vx = 0;
+            r.bounces = 0;
+            r.mode = 'running';
+            r.modeTimer = randRange(2.0, 5.2, rng);
+          }
+        }
+        return;
       }
 
       // 1. 點擊跳躍中 (原地停住跳完)
@@ -491,8 +686,8 @@
       el.setAttribute('role', 'button');
       el.setAttribute('tabindex', '0');
       el.setAttribute('data-pkm-id', r.id);
-      el.setAttribute('title', `點擊跟 ${r.name} 打招呼！`);
-      el.setAttribute('aria-label', `${r.name}，點擊互動`);
+      el.setAttribute('title', `點擊跟 ${r.name} 打招呼，或按住抓起來玩！`);
+      el.setAttribute('aria-label', `${r.name}，點擊互動或拖曳`);
       el.style.width = `${r.size}px`;
       el.style.height = `${r.size + 6}px`;
       el.style.setProperty('--stride-dur', `${r.spec.strideDur}s`);
@@ -521,8 +716,18 @@
       el.appendChild(body);
       el.appendChild(shadow);
 
+      el.addEventListener('pointerdown', (e) => {
+        if (!e || (typeof e.button === 'number' && e.button !== 0)) return;
+        if (typeof e.stopPropagation === 'function') e.stopPropagation();
+        startDrag(r, e.clientX, e.clientY, e.pointerId);
+      });
       el.addEventListener('click', (e) => {
         if (e && typeof e.stopPropagation === 'function') e.stopPropagation();
+        if (r.suppressClickUntil && nowFn() < r.suppressClickUntil) {
+          r.suppressClickUntil = 0;
+          return;
+        }
+        r.suppressClickUntil = 0;
         triggerJumpAndBubble(r);
       });
       el.addEventListener('keydown', (e) => {
@@ -538,6 +743,7 @@
     }
 
     function rebuildRunners() {
+      state.activeDrag = null;
       const vpWidth = getViewportWidth();
       const isMobile = vpWidth < DESKTOP_BREAKPOINT;
       state.isMobileMode = isMobile;
@@ -620,6 +826,7 @@
         if (state.runners.length === 0) rebuildRunners();
         startLoop();
       } else {
+        cancelDrag();
         stopLoop();
       }
       return state.enabled;
@@ -668,6 +875,24 @@
           clearTimeout(resizeTimer);
           resizeTimer = setTimeout(handleResize, 150);
         });
+        window.addEventListener('pointermove', (e) => {
+          if (!state.activeDrag || !e) return;
+          const moved = moveDrag(e.clientX, e.clientY, e.pointerId);
+          if (moved && typeof e.preventDefault === 'function') {
+            e.preventDefault();
+          }
+        });
+        window.addEventListener('pointerup', (e) => {
+          if (!state.activeDrag) return;
+          endDrag(e ? e.pointerId : null, false);
+        });
+        window.addEventListener('pointercancel', (e) => {
+          if (!state.activeDrag) return;
+          endDrag(e ? e.pointerId : null, true);
+        });
+        window.addEventListener('blur', () => {
+          if (state.activeDrag) cancelDrag();
+        });
       }
 
       if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
@@ -687,6 +912,10 @@
     const api = {
       STORAGE_KEY,
       POKEMON_ROSTER,
+      DRAG_THRESHOLD_PX,
+      GRAVITY,
+      MAX_THROW_VX,
+      MAX_THROW_VY,
       state,
       init,
       setEnabled,
@@ -694,6 +923,10 @@
       stepRunner,
       stepAll,
       triggerJumpAndBubble,
+      startDrag,
+      moveDrag,
+      endDrag,
+      cancelDrag,
       rebuildRunners,
       handleResize,
       startLoop,

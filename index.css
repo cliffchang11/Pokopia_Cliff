@@ -14099,13 +14099,14 @@ body.has-floating-back .scroll-top-btn {
   display: none !important;
 }
 
-/* 單隻奔跑寶可夢外框 (僅本體可點擊) */
+/* 單隻奔跑寶可夢外框 (僅本體可點擊與自由拖曳) */
 .pkm-runner {
   position: fixed;
   left: 0;
   bottom: 0;
   pointer-events: auto;
-  cursor: pointer;
+  cursor: grab;
+  touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -14115,6 +14116,11 @@ body.has-floating-back .scroll-top-btn {
   align-items: center;
   justify-content: flex-end;
   outline: none;
+}
+
+.pkm-runner.is-dragging {
+  cursor: grabbing;
+  z-index: 5;
 }
 
 .pkm-runner:hover .pkm-runner-sprite {
@@ -14188,6 +14194,36 @@ body.has-floating-back .scroll-top-btn {
 
 .pkm-runner.is-jumping .pkm-runner-shadow {
   animation: pkmRunnerShadowJump 0.68s ease-in-out forwards;
+}
+
+/* 狀態 4：被玩家抓起拖曳懸空輕晃 */
+.pkm-runner.is-dragging .pkm-runner-body {
+  animation: pkmRunnerDangle 0.42s ease-in-out infinite alternate;
+  transform-origin: center top;
+}
+
+.pkm-runner.is-dragging .pkm-runner-shadow {
+  transform: scaleX(0.42);
+  opacity: 0.14;
+}
+
+/* 狀態 5：鬆手後重力拋物線掉落中 */
+.pkm-runner.is-falling .pkm-runner-body {
+  transform: scaleX(0.95) scaleY(1.06);
+}
+
+.pkm-runner.is-falling .pkm-runner-shadow {
+  transform: scaleX(0.5);
+  opacity: 0.18;
+}
+
+@keyframes pkmRunnerDangle {
+  0% {
+    transform: rotate(-8deg) scale(1.06);
+  }
+  100% {
+    transform: rotate(8deg) scale(1.06);
+  }
 }
 
 @keyframes pkmRunnerStride {
