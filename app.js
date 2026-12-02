@@ -195,9 +195,25 @@
     prefItemCat: '材料',
     regionAssignments: (function() {
       const saved = loadProgress('pokopia_region_assignments', null);
-      if (saved && typeof saved === 'object') return saved;
-      const initial = {};
       const regData = (window.POKOPIA_REGION_DATA && window.POKOPIA_REGION_DATA.regions) || [];
+      if (saved && typeof saved === 'object') {
+        const assignedElsewhere = new Set();
+        Object.values(saved).forEach(list => {
+          if (Array.isArray(list)) list.forEach(id => assignedElsewhere.add(id));
+        });
+        let addedNewRegion = false;
+        regData.forEach(r => {
+          if (!Array.isArray(saved[r.id])) {
+            saved[r.id] = (r.defaultPokemonIds || []).filter(id => !assignedElsewhere.has(id));
+            addedNewRegion = true;
+          }
+        });
+        if (addedNewRegion) {
+          try { localStorage.setItem('pokopia_region_assignments', JSON.stringify(saved)); } catch (e) {}
+        }
+        return saved;
+      }
+      const initial = {};
       regData.forEach(r => {
         initial[r.id] = [...(r.defaultPokemonIds || [])];
       });
@@ -1258,7 +1274,7 @@
             state.customBoxes   = merged.customBoxes;
           }
           if (merged.regionAssignments && typeof merged.regionAssignments === 'object') {
-            state.regionAssignments = merged.regionAssignments;
+            state.regionAssignments = ensureAllRegionKeys(merged.regionAssignments);
             try {
               localStorage.setItem('pokopia_region_assignments', JSON.stringify(state.regionAssignments));
             } catch (e) {}
@@ -1433,7 +1449,7 @@
                 state.deletedVideoIds = updated.deletedVideoIds;
               }
               if (updated.regionAssignments && typeof updated.regionAssignments === 'object') {
-                state.regionAssignments = updated.regionAssignments;
+                state.regionAssignments = ensureAllRegionKeys(updated.regionAssignments);
                 try {
                   localStorage.setItem('pokopia_region_assignments', JSON.stringify(state.regionAssignments));
                 } catch (e) {}
@@ -6241,14 +6257,32 @@
   // 地區地圖與世界觀指南 (Region Map & World Guide)
   // ==========================================================================
 
+  function ensureAllRegionKeys(assignments) {
+    const out = (assignments && typeof assignments === 'object') ? assignments : {};
+    const regData = (window.POKOPIA_REGION_DATA && window.POKOPIA_REGION_DATA.regions) || [];
+    const assignedElsewhere = new Set();
+    Object.values(out).forEach(list => {
+      if (Array.isArray(list)) list.forEach(id => assignedElsewhere.add(id));
+    });
+    regData.forEach(r => {
+      if (!Array.isArray(out[r.id])) {
+        out[r.id] = (r.defaultPokemonIds || []).filter(id => !assignedElsewhere.has(id));
+      }
+    });
+    return out;
+  }
+
   function getRegionAssignments() {
     if (!state.regionAssignments || typeof state.regionAssignments !== 'object') {
-      state.regionAssignments = {};
-      const regData = (window.POKOPIA_REGION_DATA && window.POKOPIA_REGION_DATA.regions) || [];
-      regData.forEach(r => {
-        state.regionAssignments[r.id] = [...(r.defaultPokemonIds || [])];
-      });
+      state.regionAssignments = ensureAllRegionKeys({});
       saveRegionAssignments();
+    } else {
+      const regData = (window.POKOPIA_REGION_DATA && window.POKOPIA_REGION_DATA.regions) || [];
+      const hasMissing = regData.some(r => !Array.isArray(state.regionAssignments[r.id]));
+      if (hasMissing) {
+        ensureAllRegionKeys(state.regionAssignments);
+        saveRegionAssignments();
+      }
     }
     return state.regionAssignments;
   }

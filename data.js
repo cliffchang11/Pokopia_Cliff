@@ -11211,8 +11211,15 @@ window.POKOPIA_DATA = {
       "raw_number": 6,
       "order": 313,
       "name": "醜醜魚",
+      "name_en": "Feebas",
       "sprite": "assets/pkm_sprites/pkm_icon_0349.webp",
-      "environment": "☀️ 明亮",
+      "abilities": [
+        "滋潤"
+      ],
+      "specialties": [
+        "滋潤"
+      ],
+      "environment": "💧 潮濕",
       "favorites": [
         "能感受水的",
         "閃亮亮的",
@@ -11221,6 +11228,7 @@ window.POKOPIA_DATA = {
         "大家一起用的",
         "甜甜的"
       ],
+      "relatedCategory": "cat4 / cat5",
       "habitat1": "雀躍沙灘 - 沙浴場 x 1 大泳圈 x 1",
       "habitat1_id": "hab_e006",
       "habitat1_img": "assets/habitats/hab_e006.webp",
@@ -11236,8 +11244,17 @@ window.POKOPIA_DATA = {
       "raw_number": 7,
       "order": 314,
       "name": "美納斯",
+      "name_en": "Milotic",
       "sprite": "assets/pkm_sprites/pkm_icon_0350.webp",
-      "environment": "☀️ 明亮",
+      "abilities": [
+        "滋潤",
+        "帶動氣氛"
+      ],
+      "specialties": [
+        "滋潤",
+        "帶動氣氛"
+      ],
+      "environment": "💧 潮濕",
       "favorites": [
         "能感受水的",
         "閃亮亮的",
@@ -11246,9 +11263,251 @@ window.POKOPIA_DATA = {
         "整潔的",
         "酸酸的"
       ],
+      "relatedCategory": "cat4 / cat5",
       "habitat1": "海洋風休閒處 - 泳圈 x 1 冷藏箱 x 1 沙灘排球套組 x 1",
       "habitat1_id": "hab_e007",
       "habitat1_img": "assets/habitats/hab_e007.webp",
+      "habitat2": "無特別需求",
+      "habitat2_id": "",
+      "habitat2_img": ""
+    },
+    {
+      "id": "pkm_s1_316",
+      "category": "event",
+      "categoryName": "活動",
+      "number": "No. 008",
+      "raw_number": 8,
+      "order": 367,
+      "name": "南瓜精",
+      "name_en": "Pumpkaboo",
+      "sprite": "assets/pkm_sprites/pkm_icon_0710.webp",
+      "abilities": [
+        "帶動氣氛"
+      ],
+      "specialties": [
+        "帶動氣氛"
+      ],
+      "environment": "☀️ 明亮",
+      "favorites": [
+        "詭異的",
+        "能感受大自然的",
+        "花朵綻放的",
+        "大家一起用的",
+        "容器",
+        "甜甜的"
+      ],
+      "relatedCategory": "cat4 / cat5",
+      "habitat1": "給我好吃的 - 桌子（任意） x 1 糖果桶 x 1 幽靈煙霧投影機 x 1",
+      "habitat1_id": "hab_e008",
+      "habitat1_img": "assets/habitats/hab_e008.webp",
+      "habitat2": "無特別需求",
+      "habitat2_id": "",
+      "habitat2_img": ""
+    },
+    {
+      "id": "pkm_s1_317",
+      "category": "event",
+      "categoryName": "活動",
+      "number": "No. 009",
+      "raw_number": 9,
+      "order": 368,
+      "name": "南瓜怪人",
+      "name_en": "Gourgeist",
+      "sprite": "assets/pkm_sprites/pkm_icon_0711.webp",
+      "abilities": [
+        "帶動氣氛",
+        "分類"
+      ],
+      "specialties": [
+        "帶動氣氛",
+        "分類"
+      ],
+      "environment": "☀️ 明亮",
+      "favorites": [
+        "詭異的",
+        "能感受大自然的",
+        "花朵綻放的",
+        "大家一起用的",
+        "會發出聲響的",
+        "澀澀的"
+      ],
+      "relatedCategory": "cat4 / cat5",
+      "habitat1": "詭異的南瓜 - 朽木妖路燈 x 1 南瓜燈籠 x 1 南瓜燈籠塔 x 1",
+      "habitat1_id": "hab_e009",
+      "habitat1_img": "assets/habitats/hab_e009.webp",
+      "habitat2": "無特別需求",
+      "habitat2_id": "",
+      "habitat2_img": ""
+    },
+    {
+      "id": "pkm_s1_318",
+      "category": "event",
+      "categoryName": "活動",
+      "number": "No. 010",
+      "raw_number": 10,
+      "order": 369,
+      "name": "啃果蟲",
+      "name_en": "Applin",
+      "sprite": "assets/pkm_sprites/pkm_icon_0840.webp",
+      "abilities": [
+        "栽培"
+      ],
+      "specialties": [
+        "栽培"
+      ],
+      "environment": "☀️ 明亮",
+      "favorites": [
+        "能感受大自然的",
+        "木製的",
+        "像食物的",
+        "花朵綻放的",
+        "容器",
+        "酸酸的"
+      ],
+      "relatedCategory": "cat4 / cat5",
+      "habitat1": "滿滿的蘋果 - 蜜蘋果樹 x 1 採收籃 x 1",
+      "habitat1_id": "hab_e010",
+      "habitat1_img": "assets/habitats/hab_e010.webp",
+      "habitat2": "香甜蘋果派 - 蘋果派 x 1 桌子（任意） x 1 椅子（任意） x 1",
+      "habitat2_id": "hab_e011",
+      "habitat2_img": "assets/habitats/hab_e011.webp"
+    },
+    {
+      "id": "pkm_s1_319",
+      "category": "event",
+      "categoryName": "活動",
+      "number": "No. 011",
+      "raw_number": 11,
+      "order": 370,
+      "name": "蘋裹龍",
+      "name_en": "Flapple",
+      "sprite": "assets/pkm_sprites/pkm_icon_0841.webp",
+      "abilities": [
+        "栽培",
+        "飛翔"
+      ],
+      "specialties": [
+        "栽培",
+        "飛翔"
+      ],
+      "environment": "☀️ 明亮",
+      "favorites": [
+        "能感受大自然的",
+        "木製的",
+        "像食物的",
+        "能治癒傷口的",
+        "訓練用的",
+        "酸酸的"
+      ],
+      "relatedCategory": "cat4 / cat5",
+      "habitat1": "蘋果廚房 - 蘋果果汁機 x 1 裹蜜蟲攪拌碗 x 1 廚房秤 x 1 廚房流理台 x 3",
+      "habitat1_id": "hab_e012",
+      "habitat1_img": "assets/habitats/hab_e012.webp",
+      "habitat2": "無特別需求",
+      "habitat2_id": "",
+      "habitat2_img": ""
+    },
+    {
+      "id": "pkm_s1_320",
+      "category": "event",
+      "categoryName": "活動",
+      "number": "No. 012",
+      "raw_number": 12,
+      "order": 371,
+      "name": "豐蜜龍",
+      "name_en": "Appletun",
+      "sprite": "assets/pkm_sprites/pkm_icon_0842.webp",
+      "abilities": [
+        "栽培",
+        "碾壓"
+      ],
+      "specialties": [
+        "栽培",
+        "碾壓"
+      ],
+      "environment": "☀️ 明亮",
+      "favorites": [
+        "能感受大自然的",
+        "木製的",
+        "像食物的",
+        "花朵綻放的",
+        "觀賞用的",
+        "甜甜的"
+      ],
+      "relatedCategory": "cat4 / cat5",
+      "habitat1": "香甜蘋果派 - 蘋果派 x 1 桌子（任意） x 1 椅子（任意） x 1",
+      "habitat1_id": "hab_e011",
+      "habitat1_img": "assets/habitats/hab_e011.webp",
+      "habitat2": "無特別需求",
+      "habitat2_id": "",
+      "habitat2_img": ""
+    },
+    {
+      "id": "pkm_s1_321",
+      "category": "event",
+      "categoryName": "活動",
+      "number": "No. 013",
+      "raw_number": 13,
+      "order": 372,
+      "name": "裹蜜蟲",
+      "name_en": "Dipplin",
+      "sprite": "assets/pkm_sprites/pkm_icon_1011.webp",
+      "abilities": [
+        "栽培",
+        "回收利用"
+      ],
+      "specialties": [
+        "栽培",
+        "回收利用"
+      ],
+      "environment": "☀️ 明亮",
+      "favorites": [
+        "能感受大自然的",
+        "木製的",
+        "像食物的",
+        "集聚在一起的",
+        "容器",
+        "甜甜的"
+      ],
+      "relatedCategory": "cat4 / cat5",
+      "habitat1": "滿滿的蘋果 - 蜜蘋果樹 x 1 採收籃 x 1",
+      "habitat1_id": "hab_e010",
+      "habitat1_img": "assets/habitats/hab_e010.webp",
+      "habitat2": "無特別需求",
+      "habitat2_id": "",
+      "habitat2_img": ""
+    },
+    {
+      "id": "pkm_s1_322",
+      "category": "event",
+      "categoryName": "活動",
+      "number": "No. 014",
+      "raw_number": 14,
+      "order": 373,
+      "name": "蜜集大蛇",
+      "name_en": "Hydrapple",
+      "sprite": "assets/pkm_sprites/pkm_icon_1019.webp",
+      "abilities": [
+        "交易",
+        "回收利用"
+      ],
+      "specialties": [
+        "交易",
+        "回收利用"
+      ],
+      "environment": "☀️ 明亮",
+      "favorites": [
+        "能感受大自然的",
+        "木製的",
+        "細長的",
+        "集聚在一起的",
+        "容器",
+        "甜甜的"
+      ],
+      "relatedCategory": "cat4 / cat5",
+      "habitat1": "滿滿的蘋果 - 蜜蘋果樹 x 1 採收籃 x 1",
+      "habitat1_id": "hab_e010",
+      "habitat1_img": "assets/habitats/hab_e010.webp",
       "habitat2": "無特別需求",
       "habitat2_id": "",
       "habitat2_img": ""
@@ -18749,7 +19008,7 @@ window.POKOPIA_DATA = {
       "official_id": "E007",
       "name": "海洋風休閒處",
       "zh_name": "海洋風休閒處",
-      "en_name": "",
+      "en_name": "Marine leisure activities",
       "desc": "可以玩沙灘排球，也可以浮在泳圈上放鬆。盡情享受大海吧。",
       "details": "泳圈 x 1 冷藏箱 x 1 沙灘排球套組 x 1",
       "image": "assets/habitats/hab_e007.webp",
@@ -18760,6 +19019,135 @@ window.POKOPIA_DATA = {
           "number": "No. 007",
           "name": "美納斯",
           "sprite": "assets/pkm_sprites/pkm_icon_0350.webp"
+        }
+      ],
+      "category": "event",
+      "categoryName": "活動棲息地"
+    },
+    {
+      "id": "hab_e008",
+      "official_id": "E008",
+      "name": "給我好吃的",
+      "zh_name": "給我好吃的",
+      "en_name": "Give me something good to eat",
+      "desc": "愛搗蛋的幽靈們正盯著這些美味的糖果點心呢。",
+      "details": "桌子（任意） x 1 糖果桶 x 1 幽靈煙霧投影機 x 1",
+      "image": "assets/habitats/hab_e008.webp",
+      "environment": "☀️ 明亮",
+      "pokemons": [
+        {
+          "id": "pkm_s1_316",
+          "number": "No. 008",
+          "name": "南瓜精",
+          "sprite": "assets/pkm_sprites/pkm_icon_0710.webp"
+        }
+      ],
+      "category": "event",
+      "categoryName": "活動棲息地"
+    },
+    {
+      "id": "hab_e009",
+      "official_id": "E009",
+      "name": "詭異的南瓜",
+      "zh_name": "詭異的南瓜",
+      "en_name": "Creepy pumpkins",
+      "desc": "寶可夢或許會被這股神秘的南瓜燈火吸引而來。",
+      "details": "朽木妖路燈 x 1 南瓜燈籠 x 1 南瓜燈籠塔 x 1",
+      "image": "assets/habitats/hab_e009.webp",
+      "environment": "☀️ 明亮",
+      "pokemons": [
+        {
+          "id": "pkm_s1_317",
+          "number": "No. 009",
+          "name": "南瓜怪人",
+          "sprite": "assets/pkm_sprites/pkm_icon_0711.webp"
+        }
+      ],
+      "category": "event",
+      "categoryName": "活動棲息地"
+    },
+    {
+      "id": "hab_e010",
+      "official_id": "E010",
+      "name": "滿滿的蘋果",
+      "zh_name": "滿滿的蘋果",
+      "en_name": "Abundant apples",
+      "desc": "這裡採收了許多蜜蘋果，空氣中瀰漫著濃郁香甜的果香。",
+      "details": "蜜蘋果樹 x 1 採收籃 x 1",
+      "image": "assets/habitats/hab_e010.webp",
+      "environment": "☀️ 明亮",
+      "pokemons": [
+        {
+          "id": "pkm_s1_318",
+          "number": "No. 010",
+          "name": "啃果蟲",
+          "sprite": "assets/pkm_sprites/pkm_icon_0840.webp"
+        },
+        {
+          "id": "pkm_s1_321",
+          "number": "No. 013",
+          "name": "裹蜜蟲",
+          "sprite": "assets/pkm_sprites/pkm_icon_1011.webp"
+        },
+        {
+          "id": "pkm_s1_322",
+          "number": "No. 014",
+          "name": "蜜集大蛇",
+          "sprite": "assets/pkm_sprites/pkm_icon_1019.webp"
+        }
+      ],
+      "category": "event",
+      "categoryName": "活動棲息地"
+    },
+    {
+      "id": "hab_e011",
+      "official_id": "E011",
+      "name": "香甜蘋果派",
+      "zh_name": "香甜蘋果派",
+      "en_name": "Sweet apple pie",
+      "desc": "烤得恰到好處的蘋果派，每咬下一口都會流出香甜的果汁。",
+      "details": "蘋果派 x 1 桌子（任意） x 1 椅子（任意） x 1",
+      "image": "assets/habitats/hab_e011.webp",
+      "environment": "☀️ 明亮",
+      "pokemons": [
+        {
+          "id": "pkm_s1_318",
+          "number": "No. 010",
+          "name": "啃果蟲",
+          "sprite": "assets/pkm_sprites/pkm_icon_0840.webp"
+        },
+        {
+          "id": "pkm_s1_320",
+          "number": "No. 012",
+          "name": "豐蜜龍",
+          "sprite": "assets/pkm_sprites/pkm_icon_0842.webp"
+        }
+      ],
+      "category": "event",
+      "categoryName": "活動棲息地"
+    },
+    {
+      "id": "hab_e012",
+      "official_id": "E012",
+      "name": "蘋果廚房",
+      "zh_name": "蘋果廚房",
+      "en_name": "Apple kitchen",
+      "desc": "擺滿蘋果造型廚具的可愛廚房，讓人忍不住想親手做出美味甜點。",
+      "details": "蘋果果汁機 x 1 裹蜜蟲攪拌碗 x 1 廚房秤 x 1 廚房流理台 x 3",
+      "image": "assets/habitats/hab_e012.webp",
+      "environment": "☀️ 明亮",
+      "pokemons": [
+        {
+          "id": "pkm_s1_318",
+          "number": "No. 010",
+          "name": "啃果蟲",
+          "sprite": "assets/pkm_sprites/pkm_icon_0840.webp"
+        },
+        {
+          "id": "pkm_s1_319",
+          "number": "No. 011",
+          "name": "蘋裹龍",
+          "sprite": "assets/pkm_sprites/pkm_icon_0841.webp"
         }
       ],
       "category": "event",

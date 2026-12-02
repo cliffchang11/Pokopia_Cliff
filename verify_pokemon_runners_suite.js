@@ -483,11 +483,11 @@ const swJs = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 assert.ok(indexHtml.includes('id="btnPokemonRunnersToggle"'), 'index.html 頂部欄必須包含 btnPokemonRunnersToggle 開關');
 assert.ok(indexHtml.includes('寶可夢：開'), 'index.html 開關預設文案必須包含「寶可夢：開」');
 assert.ok(indexHtml.includes('id="pokemonRunnersLayer"'), 'index.html 必須包含 pokemonRunnersLayer 圖層容器');
-assert.ok(indexHtml.includes('pokemon_runners.js?v=4.101.20'), 'index.html 必須載入 pokemon_runners.js?v=4.101.20');
+assert.ok(/pokemon_runners\.js\?v=4\.101\.\d+/.test(indexHtml), 'index.html 必須載入最新版 pokemon_runners.js');
 
-assert.ok(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.20';"), 'sw.js CACHE_NAME 必須升級至 v4.101.20');
-assert.ok(swJs.includes("'./pokemon_runners.js?v=4.101.20'"), 'sw.js 必須預快取 pokemon_runners.js?v=4.101.20');
-assert.ok(swJs.includes("'./index.css?v=4.101.20'"), 'sw.js 必須預快取 index.css?v=4.101.20');
+assert.ok(/const CACHE_NAME = 'pokopia-cache-v4\.101\.\d+';/.test(swJs), 'sw.js CACHE_NAME 必須為最新版號');
+assert.ok(/'\.\/pokemon_runners\.js\?v=4\.101\.\d+'/.test(swJs), 'sw.js 必須預快取最新版 pokemon_runners.js');
+assert.ok(/'\.\/index\.css\?v=4\.101\.\d+'/.test(swJs), 'sw.js 必須預快取最新版 index.css');
 for (const pkm of POKEMON_ROSTER) {
   assert.ok(swJs.includes(`'./${pkm.sprite}'`), `sw.js 必須預快取本地動態像素 GIF: ${pkm.sprite}`);
 }

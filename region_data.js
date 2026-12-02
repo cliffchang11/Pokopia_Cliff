@@ -1,8 +1,8 @@
 // region_data.js
-// Pokopia 5 大世界區域與地圖連通結構資料庫
+// Pokopia 6 大世界區域與地圖連通結構資料庫 (含擴充票第 1 彈：泡泡盆地)
 
 window.POKOPIA_REGION_DATA = {
-  // 5 大區域詳細資訊
+  // 6 大區域詳細資訊
   regions: [
     {
       id: "palette_town",
@@ -100,6 +100,37 @@ window.POKOPIA_REGION_DATA = {
         "天際雲海觀景台"
       ],
       defaultPokemonIds: ["pkm_s1_18", "pkm_s1_181", "pkm_s1_176", "pkm_s1_189", "pkm_s1_149"]
+    },
+    {
+      id: "bubbly_basin",
+      name: "泡泡盆地",
+      nameEn: "Bubbly Basin",
+      kantoOrigin: "對應關都過去沉沒於海中的「華藍市」（Cerulean City）與華藍洞窟",
+      themeColor: "#06b6d4",
+      badgeText: "DLC 海底世界",
+      mapImage: "assets/maps/map_bubbly_basin.jpg",
+      highlightTitle: "🫧 沉沒的華藍市海底秘境 ‧ 潛水探索與幻之寶可夢瑪納霏",
+      story: "《擴充票》第 1 彈開放的全新海底區域，由昔日關都名城「華藍市」沉沒於清澈海底後形成。玩家學會新招式「潛水」即可自由穿梭於水下，探索沉沒的黃金球橋、華藍道館、華藍洞窟與正輝的家，並在水下直接建造海底家園、邂逅幻之寶可夢「瑪納霏」與 52 隻水下夥伴。",
+      mission: "運用「潛水」與水下建造專長探索沉沒的華藍市遺跡、發掘隱藏海底密室，並打造珊瑚與海底棲息地吸引全 52 隻水下寶可夢。",
+      keyLandmarks: [
+        "沉沒華藍道館（後方藏有小霞的秘密房間）",
+        "海底黃金球橋與華藍洞窟遺跡",
+        "正輝的家水下遺跡",
+        "深海溝底水下實驗室與神殿珊瑚密室"
+      ],
+      defaultPokemonIds: [
+        "pkm_s2_1", "pkm_s2_2", "pkm_s2_3", "pkm_s2_4", "pkm_s2_5",
+        "pkm_s2_6", "pkm_s2_7", "pkm_s2_8", "pkm_s2_9", "pkm_s2_10",
+        "pkm_s2_11", "pkm_s2_12", "pkm_s2_13", "pkm_s2_14", "pkm_s2_15",
+        "pkm_s2_16", "pkm_s2_17", "pkm_s2_18", "pkm_s2_19", "pkm_s2_20",
+        "pkm_s2_21", "pkm_s2_22", "pkm_s2_23", "pkm_s2_24", "pkm_s2_25",
+        "pkm_s2_26", "pkm_s2_27", "pkm_s2_28", "pkm_s2_29", "pkm_s2_30",
+        "pkm_s2_31", "pkm_s2_32", "pkm_s2_33", "pkm_s2_34", "pkm_s2_35",
+        "pkm_s2_36", "pkm_s2_37", "pkm_s2_38", "pkm_s2_39", "pkm_s2_40",
+        "pkm_s2_41", "pkm_s2_42", "pkm_s2_43", "pkm_s2_44", "pkm_s2_45",
+        "pkm_s2_46", "pkm_s2_47", "pkm_s2_48", "pkm_s2_49", "pkm_s2_50",
+        "pkm_s2_51", "pkm_s2_52"
+      ]
     }
   ]
 };
