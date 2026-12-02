@@ -1,0 +1,476 @@
+/**
+ * verify_pokemon_runners_suite.js
+ * Pokopia 實質行為級自動化模擬測試套件：視窗底部與左右角落奔跑寶可夢系統 (v4.101.19)
+ *
+ * 驗收涵蓋範圍：
+ * 1. 11 隻指定 Pokopia 本地圖檔寶可夢清單完整性與實體 WebP 檔案存在性檢驗
+ * 2. 響應式數目與視窗縮放適配：桌機 (>=768px) 11 隻全數同台、手機 (<768px) 精簡 5 隻與尺寸縮放、跨斷點重建與邊界 clamp
+ * 3. 物理引擎狀態機實質模擬：
+ *    - 底部邊緣水平奔跑、左右邊界自動轉向
+ *    - 左右下角探頭攀角 (corner_climb) 上爬至安全高度再下滑回底並反轉方向
+ *    - 隨機停頓 (paused) 與結束恢復奔跑
+ * 4. 點擊互動與氣泡邊界保護：
+ *    - 觸發原地開心跳躍 (jumping) 與角色專屬語錄，連點不重複同句台詞
+ *    - 氣泡於 2.2s 自動淡出、跳躍於 0.72s 恢復先前狀態
+ *    - 靠近左/右邊界自動切換 align-left / align-right 防裁切樣式
+ * 5. 頂部開關按鈕與 LocalStorage 持久化記憶、分頁隱藏自動省電暫停 (visibilitychange)
+ * 6. HTML / CSS / Service Worker 整合與零遮擋圖層層級 (z-index: 80 < 100, pointer-events 穿透)
+ */
+
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+
+console.log('======================================================================');
+console.log('  Pokopia 視窗底部與左右角落奔跑寶可夢系統 — 實質行為級自動化驗收套件');
+console.log('======================================================================\n');
+
+const {
+  STORAGE_KEY,
+  POKEMON_ROSTER,
+  createPokemonRunnersEngine
+} = require('./pokemon_runners.js');
+
+// 建立可確定性重現的偽隨機數產生器 (LCG)
+function makeSeededRng(seed) {
+  let s = seed >>> 0;
+  return () => {
+    s = (1664525 * s + 1013904223) >>> 0;
+    return s / 0x100000000;
+  };
+}
+
+// 建立輕量級 DOM 與環境模擬器，用於端對端測試 DOM 操作與事件綁定
+function createMockClassList(initialClasses) {
+  const set = new Set((initialClasses || '').split(/\s+/).filter(Boolean));
+  return {
+    add(...cls) { cls.forEach(c => set.add(c)); },
+    remove(...cls) { cls.forEach(c => set.delete(c)); },
+    contains(c) { return set.has(c); },
+    toggle(c, force) {
+      if (force === undefined) {
+        if (set.has(c)) { set.delete(c); return false; }
+        set.add(c); return true;
+      }
+      if (force) { set.add(c); return true; }
+      set.delete(c); return false;
+    },
+    toArray() { return Array.from(set); }
+  };
+}
+
+function createMockElement(tagName, id) {
+  const listeners = {};
+  const attrs = {};
+  const styles = {};
+  const children = [];
+  const el = {
+    tagName: (tagName || 'DIV').toUpperCase(),
+    id: id || '',
+    _className: '',
+    get className() { return this.classList.toArray().join(' '); },
+    set className(val) { this.classList = createMockClassList(val); },
+    classList: createMockClassList(''),
+    textContent: '',
+    src: '',
+    alt: '',
+    draggable: true,
+    decoding: '',
+    offsetWidth: 48,
+    children,
+    style: {
+      setProperty(k, v) { styles[k] = v; },
+      getProperty(k) { return styles[k]; },
+      get transform() { return styles.transform || ''; },
+      set transform(v) { styles.transform = v; },
+      get width() { return styles.width || ''; },
+      set width(v) { styles.width = v; },
+      get height() { return styles.height || ''; },
+      set height(v) { styles.height = v; }
+    },
+    setAttribute(k, v) { attrs[k] = String(v); },
+    getAttribute(k) { return attrs[k] !== undefined ? attrs[k] : null; },
+    appendChild(child) { children.push(child); return child; },
+    set innerHTML(val) { if (val === '') children.length = 0; },
+    get innerHTML() { return ''; },
+    addEventListener(type, fn) {
+      if (!listeners[type]) listeners[type] = [];
+      listeners[type].push(fn);
+    },
+    dispatch(type, evt) {
+      (listeners[type] || []).forEach(fn => fn(evt || {}));
+    },
+    querySelector(sel) {
+      if (sel === '.pkm-runners-toggle-text') {
+        return children.find(c => c.classList && c.classList.contains('pkm-runners-toggle-text')) || null;
+      }
+      return null;
+    }
+  };
+  return el;
+}
+
+function createMockStorage(initial) {
+  const map = Object.assign({}, initial || {});
+  return {
+    _map: map,
+    getItem(k) { return Object.prototype.hasOwnProperty.call(map, k) ? map[k] : null; },
+    setItem(k, v) { map[k] = String(v); },
+    removeItem(k) { delete map[k]; }
+  };
+}
+
+// ─────────────────────────────────────────────────────────────
+// 測試組 1：11 隻指定寶可夢清單與本地 WebP 圖檔實體完整性
+// ─────────────────────────────────────────────────────────────
+console.log('【測試組 1：11 隻指定寶可夢清單與本地 WebP 圖檔驗證】');
+
+const EXPECTED_NAMES = [
+  '皮卡丘', '小火龍', '傑尼龜', '呆呆獸', '妙蛙種子',
+  '可達鴨', '胖丁', '妙蛙草', '妙蛙花', '卡蒂狗', '風速狗'
+];
+
+assert.strictEqual(POKEMON_ROSTER.length, 11, 'POKEMON_ROSTER 必須剛好包含 11 隻寶可夢');
+const actualNames = POKEMON_ROSTER.map(p => p.name);
+for (const expected of EXPECTED_NAMES) {
+  assert.ok(actualNames.includes(expected), `清單必須包含「${expected}」`);
+}
+
+const uniqueIds = new Set(POKEMON_ROSTER.map(p => p.id));
+assert.strictEqual(uniqueIds.size, 11, '11 隻寶可夢 ID 不可重複');
+
+for (const pkm of POKEMON_ROSTER) {
+  const spriteFullPath = path.join(__dirname, pkm.sprite);
+  assert.ok(fs.existsSync(spriteFullPath), `本地圖檔必須實體存在: ${pkm.sprite}`);
+  const stat = fs.statSync(spriteFullPath);
+  assert.ok(stat.size > 500, `圖檔 ${pkm.sprite} 檔案大小異常過小 (${stat.size} bytes)`);
+  assert.ok(Array.isArray(pkm.quotes) && pkm.quotes.length >= 3, `${pkm.name} 必須至少具備 3 句專屬對話氣泡`);
+  assert.ok(pkm.size >= 44 && pkm.size <= 60, `${pkm.name} 尺寸應介於 44~60px`);
+  assert.ok(pkm.speed >= 25 && pkm.speed <= 110, `${pkm.name} 速度應介於合理區間`);
+}
+console.log('  ✓ PASS: 1.1 11 隻指定寶可夢全數齊備，所有本地 assets/pkm_sprites/*.webp 皆驗證實體存在');
+
+// ─────────────────────────────────────────────────────────────
+// 測試組 2：響應式數目適配 (桌機 11 隻 / 手機 5 隻) 與視窗縮放保護
+// ─────────────────────────────────────────────────────────────
+console.log('\n【測試組 2：響應式數量適配 (桌機 11 隻 / 手機 5 隻) 與縮放保護】');
+
+let mockVpWidth = 1280;
+const engineResp = createPokemonRunnersEngine({
+  rng: makeSeededRng(42),
+  storage: createMockStorage(),
+  getViewportWidth: () => mockVpWidth
+});
+engineResp.rebuildRunners();
+assert.strictEqual(engineResp.state.isMobileMode, false, '1280px 應為桌機模式');
+assert.strictEqual(engineResp.state.runners.length, 11, '桌機模式應同時派出全部 11 隻寶可夢');
+const desktopSizes = engineResp.state.runners.map(r => r.size);
+assert.ok(Math.max(...desktopSizes) > Math.min(...desktopSizes), '桌機版 11 隻寶可夢應具備差異化體型大小');
+console.log('  ✓ PASS: 2.1 桌機模式 (1280px) 成功生成 11 隻差異化體型寶可夢');
+
+// 縮窄為手機寬度 390px
+mockVpWidth = 390;
+engineResp.handleResize();
+assert.strictEqual(engineResp.state.isMobileMode, true, '390px 應切換為手機精簡模式');
+assert.strictEqual(engineResp.state.runners.length, 5, '手機模式必須自動精簡為 5 隻');
+const mobileUniqueIds = new Set(engineResp.state.runners.map(r => r.id));
+assert.strictEqual(mobileUniqueIds.size, 5, '手機模式隨機挑出的 5 隻不可重複');
+for (const r of engineResp.state.runners) {
+  assert.strictEqual(r.size, Math.round(r.spec.size * 0.82), `手機版 ${r.name} 尺寸應縮放為 0.82x`);
+  assert.ok(r.x >= 8 && r.x <= 390 - r.size - 8, `手機版 ${r.name} 座標必須落在視窗安全邊界內`);
+}
+console.log('  ✓ PASS: 2.2 手機模式 (390px) 自動精簡為 5 隻不重複寶可夢並縮放為 0.82x');
+
+// 同模式內縮窄視窗 (390 -> 320)，驗證 X 座標邊界 clamp 不會跑出畫面
+engineResp.state.runners[0].x = 330;
+mockVpWidth = 320;
+engineResp.handleResize();
+assert.ok(
+  engineResp.state.runners[0].x <= 320 - engineResp.state.runners[0].size - 8,
+  '視窗縮窄後 X 座標必須自動收斂回安全邊界內'
+);
+// 放大回桌機 (1024px) 應重新恢復為 11 隻
+mockVpWidth = 1024;
+engineResp.handleResize();
+assert.strictEqual(engineResp.state.isMobileMode, false, '1024px 應切回桌機模式');
+assert.strictEqual(engineResp.state.runners.length, 11, '切回桌機模式應恢復全部 11 隻');
+console.log('  ✓ PASS: 2.3 跨斷點重建與同模式視窗縮窄邊界 Clamp 100% 正常');
+
+// ─────────────────────────────────────────────────────────────
+// 測試組 3：物理引擎實質模擬（奔跑、自動轉向、角落攀角、隨機停頓）
+// ─────────────────────────────────────────────────────────────
+console.log('\n【測試組 3：物理引擎實質模擬（奔跑、轉向、角落攀角、隨機停頓）】');
+
+// 3.1 水平奔跑位移檢驗
+const engineMove = createPokemonRunnersEngine({
+  rng: () => 0.9, // 不觸發隨機攀角 (<0.45) 也不觸發隨機停頓
+  storage: createMockStorage(),
+  getViewportWidth: () => 1000
+});
+engineMove.rebuildRunners();
+const pkm0 = engineMove.state.runners[0];
+pkm0.x = 300;
+pkm0.y = 4;
+pkm0.dir = 1;
+pkm0.mode = 'running';
+pkm0.modeTimer = 5.0;
+engineMove.stepRunner(pkm0, 0.05, 1000);
+assert.ok(pkm0.x > 300, '向右奔跑時 X 座標必須嚴格遞增');
+assert.strictEqual(pkm0.y, 4, '水平奔跑時 Y 座標維持底部基準高度 4px');
+
+// 3.2 撞擊右邊界自動轉向 (rng=0.9 -> 不攀角，直接轉向並短暫停頓)
+const maxX = 1000 - pkm0.size - 8;
+pkm0.x = maxX - 1;
+pkm0.dir = 1;
+pkm0.mode = 'running';
+engineMove.stepRunner(pkm0, 0.05, 1000);
+assert.strictEqual(pkm0.x, maxX, '撞擊右邊界必須鎖定於 maxX 不可越界');
+assert.strictEqual(pkm0.dir, -1, '撞擊右邊界後必須自動轉向向左 (dir = -1)');
+assert.strictEqual(pkm0.mode, 'paused', '轉向時進入短暫停頓準備回頭');
+// 推進時間讓停頓結束回到奔跑
+for (let i = 0; i < 40; i++) engineMove.stepRunner(pkm0, 0.05, 1000);
+assert.strictEqual(pkm0.mode, 'running', '停頓時間結束後必須自動恢復奔跑');
+assert.ok(pkm0.x < maxX, '自動轉向後應實際往左移動離開右邊界');
+console.log('  ✓ PASS: 3.1 底部水平奔跑與右邊界自動轉向恢復奔跑驗證通過');
+
+// 3.3 角落攀角模式完整閉環 (撞擊左邊界 -> 上爬 -> 到頂下滑 -> 觸底反轉向右)
+const engineClimb = createPokemonRunnersEngine({
+  rng: () => 0.2, // < 0.45 確保觸發 corner_climb
+  storage: createMockStorage(),
+  getViewportWidth: () => 1000
+});
+engineClimb.rebuildRunners();
+const climber = engineClimb.state.runners[0];
+climber.x = 9;
+climber.y = 4;
+climber.dir = -1;
+climber.mode = 'running';
+climber.modeTimer = 5.0;
+
+engineClimb.stepRunner(climber, 0.05, 1000);
+assert.strictEqual(climber.mode, 'corner_climb', '撞擊左邊界應可觸發左下角攀角模式');
+assert.strictEqual(climber.cornerSide, -1, '左下角 cornerSide 應為 -1');
+assert.strictEqual(climber.cornerPhase, 1, '剛進入攀角時 cornerPhase 應為 +1 (上爬)');
+
+let peakY = climber.y;
+let returnedToRunning = false;
+for (let step = 0; step < 200; step++) {
+  engineClimb.stepRunner(climber, 0.04, 1000);
+  if (climber.y > peakY) peakY = climber.y;
+  if (climber.mode === 'running') {
+    returnedToRunning = true;
+    break;
+  }
+}
+assert.ok(peakY >= 30 && peakY <= 70.5, `攀角最高點應落在安全高度區間 30~70px (實際: ${peakY.toFixed(1)}px)`);
+assert.strictEqual(returnedToRunning, true, '攀角到達頂點後必須順利下滑回底部並恢復奔跑');
+assert.strictEqual(climber.y, 4, '恢復奔跑後 Y 座標必須精確回到 BASE_BOTTOM_Y (4px)');
+assert.strictEqual(climber.dir, 1, '從左下角滑回底部後必須自動朝右奔跑 (dir = 1)');
+console.log(`  ✓ PASS: 3.2 左下角攀角完整閉環驗證通過 (最高爬升 ${peakY.toFixed(1)}px -> 滑回底 -> 自動朝右奔跑)`);
+
+// 3.4 隨機停頓觸發與恢復
+const enginePause = createPokemonRunnersEngine({
+  rng: () => 0.1, // < pauseChance 確保觸發停頓
+  storage: createMockStorage(),
+  getViewportWidth: () => 1000
+});
+enginePause.rebuildRunners();
+const pauser = enginePause.state.runners.find(r => r.id === 'slowpoke');
+assert.ok(pauser, '應能找到呆呆獸');
+pauser.x = 450;
+pauser.dir = 1;
+pauser.mode = 'running';
+pauser.modeTimer = 0.02;
+enginePause.stepRunner(pauser, 0.05, 1000);
+assert.strictEqual(pauser.mode, 'paused', 'modeTimer 歸零且命中機率時應進入隨機停頓狀態');
+const pausedX = pauser.x;
+enginePause.stepRunner(pauser, 0.05, 1000);
+assert.strictEqual(pauser.x, pausedX, '停頓期間 X 座標必須保持靜止');
+console.log('  ✓ PASS: 3.3 隨機停頓狀態轉換與靜止行為驗證通過');
+
+// ─────────────────────────────────────────────────────────────
+// 測試組 4：點擊原地開心跳躍、專屬語錄不連重複與氣泡防裁切對齊
+// ─────────────────────────────────────────────────────────────
+console.log('\n【測試組 4：點擊開心跳躍、專屬台詞氣泡與邊界防裁切驗證】');
+
+const mockLayer = createMockElement('div', 'pokemonRunnersLayer');
+const mockBtn = createMockElement('button', 'btnPokemonRunnersToggle');
+const mockBtnText = createMockElement('span');
+mockBtnText.classList.add('pkm-runners-toggle-text');
+mockBtnText.textContent = '寶可夢：開';
+mockBtn.appendChild(mockBtnText);
+
+// 注入 mock document/window 以驗證真實 DOM 建立與事件監聽
+const docListeners = {};
+const winListeners = {};
+let rafCounter = 0;
+let cancelledRaf = [];
+global.document = {
+  hidden: false,
+  readyState: 'complete',
+  createElement: (tag) => createMockElement(tag),
+  getElementById: (id) => {
+    if (id === 'pokemonRunnersLayer') return mockLayer;
+    if (id === 'btnPokemonRunnersToggle') return mockBtn;
+    return null;
+  },
+  addEventListener: (ev, fn) => {
+    if (!docListeners[ev]) docListeners[ev] = [];
+    docListeners[ev].push(fn);
+  }
+};
+global.window = {
+  innerWidth: 1280,
+  addEventListener: (ev, fn) => {
+    if (!winListeners[ev]) winListeners[ev] = [];
+    winListeners[ev].push(fn);
+  }
+};
+global.requestAnimationFrame = () => ++rafCounter;
+global.cancelAnimationFrame = (id) => { cancelledRaf.push(id); };
+
+const mockStorageDOM = createMockStorage();
+const engineDOM = createPokemonRunnersEngine({
+  rng: makeSeededRng(777),
+  storage: mockStorageDOM,
+  getViewportWidth: () => global.window.innerWidth
+});
+engineDOM.init({ layerEl: mockLayer, toggleBtnEl: mockBtn });
+
+assert.strictEqual(mockLayer.children.length, 11, '初始化後 DOM 圖層內應掛載 11 個 .pkm-runner 節點');
+const pikachu = engineDOM.state.runners.find(r => r.id === 'pikachu');
+assert.ok(pikachu && pikachu.el && pikachu.bubbleEl, '皮卡丘應已綁定 DOM 與氣泡元素');
+
+// 模擬點擊皮卡丘 (透過真實 click 事件分派)
+pikachu.x = 500;
+pikachu.mode = 'running';
+let stopPropCalled = false;
+pikachu.el.dispatch('click', { stopPropagation: () => { stopPropCalled = true; } });
+assert.strictEqual(stopPropCalled, true, '點擊寶可夢必須呼叫 stopPropagation 避免干擾底層點擊');
+assert.strictEqual(pikachu.mode, 'jumping', '點擊後應立刻進入 jumping 狀態');
+assert.ok(pikachu.el.classList.contains('is-jumping'), 'DOM 必須套用 is-jumping class 播放跳躍動畫');
+assert.ok(pikachu.bubbleEl.classList.contains('visible'), '氣泡必須立刻套用 visible class 顯示');
+assert.ok(pikachu.spec.quotes.includes(pikachu.bubbleText), `氣泡台詞必須來自皮卡丘專屬語錄 (實際: ${pikachu.bubbleText})`);
+const firstQuote = pikachu.bubbleText;
+
+// 連點第二次：驗證台詞不重複
+pikachu.el.dispatch('click', { stopPropagation: () => {} });
+assert.notStrictEqual(pikachu.bubbleText, firstQuote, '連續點擊必須自動避開上一句相同台詞');
+assert.ok(pikachu.spec.quotes.includes(pikachu.bubbleText), '第二次點擊台詞也必須屬於皮卡丘語錄');
+
+// 模擬推進 0.75 秒：跳躍結束恢復奔跑，但氣泡仍保持顯示 (2.2s > 0.75s)
+for (let i = 0; i < 15; i++) engineDOM.stepAll(0.05);
+assert.strictEqual(pikachu.mode, 'running', '0.75s 後跳躍動畫應結束並恢復原本奔跑模式');
+assert.strictEqual(pikachu.el.classList.contains('is-jumping'), false, '跳躍結束後應移除 is-jumping class');
+assert.strictEqual(pikachu.bubbleEl.classList.contains('visible'), true, '0.75s 時對話氣泡應仍在顯示中');
+
+// 再推進 1.6 秒 (總計 > 2.2s)：氣泡應自動淡出隱藏
+for (let i = 0; i < 32; i++) engineDOM.stepAll(0.05);
+assert.strictEqual(pikachu.bubbleTimer, 0, '2.2s 後 bubbleTimer 應歸零');
+assert.strictEqual(pikachu.bubbleEl.classList.contains('visible'), false, '2.2s 後氣泡必須移除 visible class 自動淡出');
+
+// 驗證左/右邊界防裁切對齊 class
+pikachu.x = 20;
+engineDOM.triggerJumpAndBubble(pikachu);
+assert.strictEqual(pikachu.bubbleEl.classList.contains('align-left'), true, '靠近左邊界時氣泡應套用 align-left 防裁切');
+assert.strictEqual(pikachu.bubbleEl.classList.contains('align-right'), false);
+
+pikachu.x = 1280 - pikachu.size - 20;
+engineDOM.triggerJumpAndBubble(pikachu);
+assert.strictEqual(pikachu.bubbleEl.classList.contains('align-right'), true, '靠近右邊界時氣泡應套用 align-right 防裁切');
+assert.strictEqual(pikachu.bubbleEl.classList.contains('align-left'), false);
+console.log(`  ✓ PASS: 4.1 點擊跳躍、專屬不重複台詞（「${firstQuote}」->「${pikachu.bubbleText}」）、2.2s 淡出與邊界防裁切 100% 通過`);
+
+// ─────────────────────────────────────────────────────────────
+// 測試組 5：頂部開關、LocalStorage 持久化與分頁背景省電暫停
+// ─────────────────────────────────────────────────────────────
+console.log('\n【測試組 5：頂部開關按鈕、LocalStorage 持久化與分頁背景省電暫停】');
+
+assert.strictEqual(engineDOM.state.enabled, true, '初次載入無紀錄時預設應為開啟 (true)');
+assert.strictEqual(mockBtnText.textContent, '寶可夢：開', '開啟時按鈕文字應為「寶可夢：開」');
+assert.strictEqual(mockBtn.classList.contains('active'), true, '開啟時按鈕應具備 active 樣式');
+assert.strictEqual(mockBtn.getAttribute('aria-pressed'), 'true');
+assert.strictEqual(mockLayer.classList.contains('pkm-runners-hidden'), false, '開啟時圖層不可隱藏');
+
+// 點擊頂部開關切換為「關」
+mockBtn.dispatch('click', { stopPropagation: () => {} });
+assert.strictEqual(engineDOM.state.enabled, false, '點擊後應切換為關閉 (false)');
+assert.strictEqual(mockStorageDOM.getItem(STORAGE_KEY), '0', '關閉狀態必須寫入 localStorage = "0"');
+assert.strictEqual(mockBtnText.textContent, '寶可夢：關', '關閉時按鈕文字必須變為「寶可夢：關」');
+assert.strictEqual(mockBtn.classList.contains('active'), false, '關閉時應移除 active 樣式');
+assert.strictEqual(mockBtn.getAttribute('aria-pressed'), 'false');
+assert.strictEqual(mockLayer.classList.contains('pkm-runners-hidden'), true, '關閉時圖層必須套用 pkm-runners-hidden 徹底隱藏');
+assert.strictEqual(engineDOM.state.rafId, null, '關閉時必須停止 requestAnimationFrame 迴圈不耗 CPU');
+
+// 模擬重新整理網頁：建立新引擎實例讀取同一個 localStorage
+const mockLayerReload = createMockElement('div', 'pokemonRunnersLayer');
+const mockBtnReload = createMockElement('button', 'btnPokemonRunnersToggle');
+const mockBtnReloadText = createMockElement('span');
+mockBtnReloadText.classList.add('pkm-runners-toggle-text');
+mockBtnReload.appendChild(mockBtnReloadText);
+
+const engineReload = createPokemonRunnersEngine({
+  rng: makeSeededRng(123),
+  storage: mockStorageDOM,
+  getViewportWidth: () => 1280
+});
+engineReload.init({ layerEl: mockLayerReload, toggleBtnEl: mockBtnReload });
+assert.strictEqual(engineReload.state.enabled, false, '重整網頁後必須記住使用者先前關閉的設定');
+assert.strictEqual(mockBtnReloadText.textContent, '寶可夢：關', '重整後頂部開關必須保持顯示「寶可夢：關」');
+assert.strictEqual(mockLayerReload.classList.contains('pkm-runners-hidden'), true, '重整後圖層必須維持隱藏');
+
+// 再點一次重新開啟
+mockBtnReload.dispatch('click', { stopPropagation: () => {} });
+assert.strictEqual(engineReload.state.enabled, true, '再點一次應重新開啟');
+assert.strictEqual(mockStorageDOM.getItem(STORAGE_KEY), '1', '開啟狀態必須寫入 localStorage = "1"');
+assert.strictEqual(mockBtnReloadText.textContent, '寶可夢：開');
+assert.strictEqual(mockLayerReload.classList.contains('pkm-runners-hidden'), false);
+assert.notStrictEqual(engineReload.state.rafId, null, '重新開啟後必須恢復動畫迴圈');
+
+// 測試分頁隱藏自動省電暫停 (visibilitychange)
+global.document.hidden = true;
+(docListeners.visibilitychange || []).forEach(fn => fn());
+assert.strictEqual(engineReload.state.rafId, null, '分頁切換到背景時必須自動暫停動畫迴圈節省電量');
+
+global.document.hidden = false;
+(docListeners.visibilitychange || []).forEach(fn => fn());
+assert.notStrictEqual(engineReload.state.rafId, null, '切回前景分頁時必須自動恢復動畫迴圈');
+console.log('  ✓ PASS: 5.1 頂部開關、localStorage 跨重整記憶與分頁背景自動省電暫停 100% 通過');
+
+// ─────────────────────────────────────────────────────────────
+// 測試組 6：HTML / CSS / SW 靜態整合與零遮擋圖層規範驗證
+// ─────────────────────────────────────────────────────────────
+console.log('\n【測試組 6：HTML / CSS / Service Worker 整合與零遮擋規範驗證】');
+
+const indexHtml = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
+const indexCss = fs.readFileSync(path.join(__dirname, 'index.css'), 'utf8');
+const swJs = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
+
+assert.ok(indexHtml.includes('id="btnPokemonRunnersToggle"'), 'index.html 頂部欄必須包含 btnPokemonRunnersToggle 開關');
+assert.ok(indexHtml.includes('寶可夢：開'), 'index.html 開關預設文案必須包含「寶可夢：開」');
+assert.ok(indexHtml.includes('id="pokemonRunnersLayer"'), 'index.html 必須包含 pokemonRunnersLayer 圖層容器');
+assert.ok(indexHtml.includes('pokemon_runners.js?v=4.101.19'), 'index.html 必須載入 pokemon_runners.js?v=4.101.19');
+
+assert.ok(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.19';"), 'sw.js CACHE_NAME 必須升級至 v4.101.19');
+assert.ok(swJs.includes("'./pokemon_runners.js?v=4.101.19'"), 'sw.js 必須預快取 pokemon_runners.js?v=4.101.19');
+assert.ok(swJs.includes("'./index.css?v=4.101.19'"), 'sw.js 必須預快取 index.css?v=4.101.19');
+
+// 驗證零遮擋 CSS 關鍵規則
+const layerBlockMatch = indexCss.match(/\.pkm-runners-layer\s*\{[\s\S]*?\}/);
+assert.ok(layerBlockMatch, 'index.css 必須定義 .pkm-runners-layer');
+assert.ok(/pointer-events:\s*none;/.test(layerBlockMatch[0]), '.pkm-runners-layer 必須設定 pointer-events: none 讓空白區域完全穿透');
+const zMatch = layerBlockMatch[0].match(/z-index:\s*(\d+);/);
+assert.ok(zMatch && Number(zMatch[1]) < 100, '.pkm-runners-layer 的 z-index 必須低於浮動按鈕 (100)，確保絕不遮擋任何操作按鈕');
+
+const runnerBlockMatch = indexCss.match(/\.pkm-runner\s*\{[\s\S]*?\}/);
+assert.ok(runnerBlockMatch && /pointer-events:\s*auto;/.test(runnerBlockMatch[0]), '.pkm-runner 單體必須設定 pointer-events: auto 以接收點擊互動');
+
+const bubbleBlockMatch = indexCss.match(/\.pkm-runner-bubble\s*\{[\s\S]*?\}/);
+assert.ok(bubbleBlockMatch && /pointer-events:\s*none;/.test(bubbleBlockMatch[0]), '.pkm-runner-bubble 氣泡必須設定 pointer-events: none 不阻擋後方點擊');
+
+assert.ok(indexCss.includes('prefers-reduced-motion'), 'index.css 應支援 prefers-reduced-motion 無障礙減動規則');
+console.log(`  ✓ PASS: 6.1 HTML/CSS/SW 完整整合，圖層 z-index=${zMatch[1]} (<100) 且背景與氣泡完全穿透零遮擋`);
+
+console.log('\n======================================================================');
+console.log('🎉 視窗底部與左右角落奔跑寶可夢系統 — 全部 6 大測試組 100% PASS！');
+console.log('======================================================================\n');

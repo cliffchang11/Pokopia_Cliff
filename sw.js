@@ -1,9 +1,9 @@
-const CACHE_NAME = 'pokopia-cache-v4.101.18';
+const CACHE_NAME = 'pokopia-cache-v4.101.19';
 
 const STATIC_ASSETS = [
   './',
   './index.html',
-  './index.css?v=4.101.18',
+  './index.css?v=4.101.19',
   './data.js?v=4.15.0',
   './preferences_db.js?v=4.15.0',
   './autofarm_data.js?v=4.15.0',
@@ -21,8 +21,9 @@ const STATIC_ASSETS = [
   './venusaur80_voxel_data.js?v=4.101.1',
   './venusaur80_v2_voxel_data.js?v=4.101.1',
   './venusaur_voxel_data.js?v=4.101.1',
-  './voxel_editor.js?v=4.101.18',
-  './app.js?v=4.101.18',
+  './voxel_editor.js?v=4.101.19',
+  './app.js?v=4.101.19',
+  './pokemon_runners.js?v=4.101.19',
   './manifest.json',
   './assets/logo.png?v=4.80.0',
   './assets/icons/icon-192.png',
