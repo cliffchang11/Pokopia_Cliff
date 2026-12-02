@@ -563,19 +563,20 @@
     function updateToggleButtonUI() {
       if (!state.toggleBtnEl) return;
       const on = state.enabled;
+      const statusLabel = on ? '底部寶可夢：開啟中（點擊隱藏）' : '底部寶可夢：已關閉（點擊開啟）';
       if (state.toggleBtnEl.classList) {
         state.toggleBtnEl.classList.toggle('active', on);
       }
       if (typeof state.toggleBtnEl.setAttribute === 'function') {
         state.toggleBtnEl.setAttribute('aria-pressed', on ? 'true' : 'false');
+        state.toggleBtnEl.setAttribute('title', statusLabel);
+        state.toggleBtnEl.setAttribute('aria-label', statusLabel);
       }
       const textEl = state.toggleBtnEl.querySelector
         ? state.toggleBtnEl.querySelector('.pkm-runners-toggle-text')
         : null;
       if (textEl) {
         textEl.textContent = on ? '寶可夢：開' : '寶可夢：關';
-      } else {
-        state.toggleBtnEl.textContent = on ? '⚡ 寶可夢：開' : '⚡ 寶可夢：關';
       }
     }
 

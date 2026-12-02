@@ -329,10 +329,10 @@ console.log('\n【測試組 4：點擊開心跳躍、專屬台詞氣泡與邊界
 
 const mockLayer = createMockElement('div', 'pokemonRunnersLayer');
 const mockBtn = createMockElement('button', 'btnPokemonRunnersToggle');
-const mockBtnText = createMockElement('span');
-mockBtnText.classList.add('pkm-runners-toggle-text');
-mockBtnText.textContent = '寶可夢：開';
-mockBtn.appendChild(mockBtnText);
+const mockBtnImg = createMockElement('img');
+mockBtnImg.classList.add('pkm-runners-toggle-img');
+mockBtnImg.src = 'assets/pkm_sprites/pkm_icon_0003.webp';
+mockBtn.appendChild(mockBtnImg);
 
 // 注入 mock document/window 以驗證真實 DOM 建立與事件監聽
 const docListeners = {};
@@ -421,27 +421,32 @@ console.log(`  ✓ PASS: 4.1 點擊跳躍、專屬不重複台詞（「${firstQu
 console.log('\n【測試組 5：頂部開關按鈕、LocalStorage 持久化與分頁背景省電暫停】');
 
 assert.strictEqual(engineDOM.state.enabled, true, '初次載入無紀錄時預設應為開啟 (true)');
-assert.strictEqual(mockBtnText.textContent, '寶可夢：開', '開啟時按鈕文字應為「寶可夢：開」');
+assert.strictEqual(mockBtn.textContent, '', '純圖示圓鈕不可被寫入任何覆蓋文字');
+assert.strictEqual(mockBtn.children.length, 1, '純圖示圓鈕內的妙蛙花 <img> 節點必須完好保留');
 assert.strictEqual(mockBtn.classList.contains('active'), true, '開啟時按鈕應具備 active 樣式');
 assert.strictEqual(mockBtn.getAttribute('aria-pressed'), 'true');
+assert.ok((mockBtn.getAttribute('title') || '').includes('開啟中'), '開啟時 title 提示應反映開啟中');
 assert.strictEqual(mockLayer.classList.contains('pkm-runners-hidden'), false, '開啟時圖層不可隱藏');
 
 // 點擊頂部開關切換為「關」
 mockBtn.dispatch('click', { stopPropagation: () => {} });
 assert.strictEqual(engineDOM.state.enabled, false, '點擊後應切換為關閉 (false)');
 assert.strictEqual(mockStorageDOM.getItem(STORAGE_KEY), '0', '關閉狀態必須寫入 localStorage = "0"');
-assert.strictEqual(mockBtnText.textContent, '寶可夢：關', '關閉時按鈕文字必須變為「寶可夢：關」');
+assert.strictEqual(mockBtn.textContent, '', '切換為關閉時也不可寫入文字破壞妙蛙花圖示');
+assert.strictEqual(mockBtn.children.length, 1, '切換為關閉後妙蛙花 <img> 節點仍完整保留');
 assert.strictEqual(mockBtn.classList.contains('active'), false, '關閉時應移除 active 樣式');
 assert.strictEqual(mockBtn.getAttribute('aria-pressed'), 'false');
+assert.ok((mockBtn.getAttribute('title') || '').includes('已關閉'), '關閉時 title 提示應反映已關閉');
 assert.strictEqual(mockLayer.classList.contains('pkm-runners-hidden'), true, '關閉時圖層必須套用 pkm-runners-hidden 徹底隱藏');
 assert.strictEqual(engineDOM.state.rafId, null, '關閉時必須停止 requestAnimationFrame 迴圈不耗 CPU');
 
 // 模擬重新整理網頁：建立新引擎實例讀取同一個 localStorage
 const mockLayerReload = createMockElement('div', 'pokemonRunnersLayer');
 const mockBtnReload = createMockElement('button', 'btnPokemonRunnersToggle');
-const mockBtnReloadText = createMockElement('span');
-mockBtnReloadText.classList.add('pkm-runners-toggle-text');
-mockBtnReload.appendChild(mockBtnReloadText);
+const mockBtnReloadImg = createMockElement('img');
+mockBtnReloadImg.classList.add('pkm-runners-toggle-img');
+mockBtnReloadImg.src = 'assets/pkm_sprites/pkm_icon_0003.webp';
+mockBtnReload.appendChild(mockBtnReloadImg);
 
 const engineReload = createPokemonRunnersEngine({
   rng: makeSeededRng(123),
@@ -450,14 +455,16 @@ const engineReload = createPokemonRunnersEngine({
 });
 engineReload.init({ layerEl: mockLayerReload, toggleBtnEl: mockBtnReload });
 assert.strictEqual(engineReload.state.enabled, false, '重整網頁後必須記住使用者先前關閉的設定');
-assert.strictEqual(mockBtnReloadText.textContent, '寶可夢：關', '重整後頂部開關必須保持顯示「寶可夢：關」');
+assert.strictEqual(mockBtnReload.classList.contains('active'), false, '重整後妙蛙花按鈕必須維持淡灰關閉狀態');
+assert.strictEqual(mockBtnReload.getAttribute('aria-pressed'), 'false');
 assert.strictEqual(mockLayerReload.classList.contains('pkm-runners-hidden'), true, '重整後圖層必須維持隱藏');
 
 // 再點一次重新開啟
 mockBtnReload.dispatch('click', { stopPropagation: () => {} });
 assert.strictEqual(engineReload.state.enabled, true, '再點一次應重新開啟');
 assert.strictEqual(mockStorageDOM.getItem(STORAGE_KEY), '1', '開啟狀態必須寫入 localStorage = "1"');
-assert.strictEqual(mockBtnReloadText.textContent, '寶可夢：開');
+assert.strictEqual(mockBtnReload.classList.contains('active'), true, '再點一次開啟後妙蛙花按鈕恢復 active 全彩光暈');
+assert.strictEqual(mockBtnReload.getAttribute('aria-pressed'), 'true');
 assert.strictEqual(mockLayerReload.classList.contains('pkm-runners-hidden'), false);
 assert.notStrictEqual(engineReload.state.rafId, null, '重新開啟後必須恢復動畫迴圈');
 
@@ -481,13 +488,25 @@ const indexCss = fs.readFileSync(path.join(__dirname, 'index.css'), 'utf8');
 const swJs = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 
 assert.ok(indexHtml.includes('id="btnPokemonRunnersToggle"'), 'index.html 頂部欄必須包含 btnPokemonRunnersToggle 開關');
-assert.ok(indexHtml.includes('寶可夢：開'), 'index.html 開關預設文案必須包含「寶可夢：開」');
+const toggleBtnMatch = indexHtml.match(/<button id="btnPokemonRunnersToggle"[\s\S]*?<\/button>/);
+assert.ok(toggleBtnMatch, 'index.html 必須能解析出完整 btnPokemonRunnersToggle 按鈕');
+assert.ok(toggleBtnMatch[0].includes('assets/pkm_sprites/pkm_icon_0003.webp'), '頂部開關按鈕必須顯示可愛妙蛙花圖片 (pkm_icon_0003.webp)');
+const btnVisibleText = toggleBtnMatch[0].replace(/<[^>]+>/g, '').trim();
+assert.strictEqual(btnVisibleText, '', `簡化後按鈕內不可有任何可見文字 (實際: "${btnVisibleText}")`);
+assert.strictEqual(toggleBtnMatch[0].includes('⚡'), false, '簡化後按鈕內不可殘留閃電圖示');
+assert.ok(fs.existsSync(path.join(__dirname, 'assets/pkm_sprites/pkm_icon_0003.webp')), '妙蛙花按鈕圖檔必須存在於本地');
 assert.ok(indexHtml.includes('id="pokemonRunnersLayer"'), 'index.html 必須包含 pokemonRunnersLayer 圖層容器');
 assert.ok(/pokemon_runners\.js\?v=4\.101\.\d+/.test(indexHtml), 'index.html 必須載入最新版 pokemon_runners.js');
 
 assert.ok(/const CACHE_NAME = 'pokopia-cache-v4\.101\.\d+';/.test(swJs), 'sw.js CACHE_NAME 必須為最新版號');
 assert.ok(/'\.\/pokemon_runners\.js\?v=4\.101\.\d+'/.test(swJs), 'sw.js 必須預快取最新版 pokemon_runners.js');
 assert.ok(/'\.\/index\.css\?v=4\.101\.\d+'/.test(swJs), 'sw.js 必須預快取最新版 index.css');
+assert.ok(swJs.includes("'./assets/pkm_sprites/pkm_icon_0003.webp'"), 'sw.js 必須預快取妙蛙花按鈕圖示');
+
+const toggleCssMatch = indexCss.match(/(?:^|\n)\.pkm-runners-toggle-btn\s*\{[\s\S]*?\}/);
+assert.ok(toggleCssMatch && /border-radius:\s*50%;/.test(toggleCssMatch[0]), '.pkm-runners-toggle-btn 必須為圓形純圖示按鈕 (border-radius: 50%)');
+const toggleImgCssMatch = indexCss.match(/(?:^|\n)\.pkm-runners-toggle-img\s*\{[\s\S]*?\}/);
+assert.ok(toggleImgCssMatch && /grayscale/.test(toggleImgCssMatch[0]) && /opacity:\s*0\./.test(toggleImgCssMatch[0]), '關閉狀態下妙蛙花圖示應呈現淡灰半透明休息效果');
 for (const pkm of POKEMON_ROSTER) {
   assert.ok(swJs.includes(`'./${pkm.sprite}'`), `sw.js 必須預快取本地動態像素 GIF: ${pkm.sprite}`);
 }

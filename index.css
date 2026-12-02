@@ -14014,65 +14014,75 @@ body.has-floating-back .scroll-top-btn {
    - 背景完全 pointer-events: none，絕不遮擋任何操作按鈕
    ========================================================================== */
 
-/* 頂部「⚡ 寶可夢：開/關」切換按鈕 */
+/* 頂部妙蛙花純圖示圓形開關按鈕 (尺寸對齊旁邊 .theme-toggle-btn) */
 .pkm-runners-toggle-btn {
+  width: clamp(2.0000rem, 3.5vw, 2.3750rem);
+  height: clamp(2.0000rem, 3.5vw, 2.3750rem);
+  padding: 0;
+  border-radius: 50%;
   display: inline-flex;
   align-items: center;
-  gap: 0.32rem;
-  height: 2.25rem;
-  padding: 0 0.72rem;
-  border-radius: 9999px;
-  border: 1px solid rgba(148, 163, 184, 0.35);
+  justify-content: center;
+  border: 1.5px solid rgba(148, 163, 184, 0.42);
   background: rgba(248, 250, 252, 0.85);
-  color: #475569;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.01em;
   cursor: pointer;
-  white-space: nowrap;
   flex-shrink: 0;
-  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+  box-sizing: border-box;
+  overflow: hidden;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
 }
 
 .pkm-runners-toggle-btn:hover {
-  transform: translateY(-1px);
-  border-color: rgba(245, 158, 11, 0.6);
-  color: #b45309;
-  background: rgba(254, 243, 199, 0.9);
+  transform: translateY(-1px) scale(1.06);
+  border-color: rgba(16, 185, 129, 0.65);
+  box-shadow: 0 3px 10px rgba(16, 185, 129, 0.24);
 }
 
+.pkm-runners-toggle-btn:active {
+  transform: scale(0.95);
+}
+
+/* 開啟狀態：柔和亮綠光暈外框＋全彩可愛妙蛙花 */
 .pkm-runners-toggle-btn.active {
-  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
-  border-color: rgba(245, 158, 11, 0.65);
-  color: #92400e;
-  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.25);
+  background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+  border-color: rgba(16, 185, 129, 0.72);
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.16), 0 2px 10px rgba(16, 185, 129, 0.28);
 }
 
 [data-theme="dark"] .pkm-runners-toggle-btn {
-  background: rgba(30, 41, 59, 0.8);
-  border-color: rgba(148, 163, 184, 0.28);
-  color: #cbd5e1;
+  background: rgba(30, 41, 59, 0.82);
+  border-color: rgba(148, 163, 184, 0.3);
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35);
 }
 
 [data-theme="dark"] .pkm-runners-toggle-btn.active {
-  background: linear-gradient(135deg, rgba(245, 158, 11, 0.24) 0%, rgba(234, 179, 8, 0.32) 100%);
-  border-color: rgba(251, 191, 36, 0.65);
-  color: #fde68a;
-  box-shadow: 0 2px 10px rgba(245, 158, 11, 0.22);
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.24) 0%, rgba(5, 150, 105, 0.34) 100%);
+  border-color: rgba(52, 211, 153, 0.78);
+  box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.18), 0 2px 12px rgba(16, 185, 129, 0.3);
 }
 
-.pkm-runners-toggle-icon {
-  font-size: 0.95rem;
-  line-height: 1;
+/* 妙蛙花圖示：關閉時淡灰半透明休息感，開啟時全彩清晰 */
+.pkm-runners-toggle-img {
+  width: 84%;
+  height: 84%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  filter: grayscale(88%);
+  opacity: 0.46;
+  transition: filter 0.22s ease, opacity 0.22s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-@media (max-width: 640px) {
-  .pkm-runners-toggle-btn {
-    padding: 0 0.55rem;
-    font-size: 0.74rem;
-    gap: 0.2rem;
-  }
+.pkm-runners-toggle-btn.active .pkm-runners-toggle-img {
+  filter: none;
+  opacity: 1;
+}
+
+.pkm-runners-toggle-btn:hover .pkm-runners-toggle-img {
+  transform: scale(1.06);
 }
 
 /* 全視窗底部與角落奔跑圖層 (嚴格零遮擋穿透) */

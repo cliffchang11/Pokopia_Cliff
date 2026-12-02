@@ -229,14 +229,13 @@ assert.ok(indexHtml.includes('<option value="bubbly_basin">泡泡盆地</option>
 assert.ok(indexHtml.includes('data.js?v=4.101.21'), 'index.html 必須載入 data.js?v=4.101.21');
 assert.ok(indexHtml.includes('preferences_db.js?v=4.101.21'), 'index.html 必須載入 preferences_db.js?v=4.101.21');
 assert.ok(indexHtml.includes('region_data.js?v=4.101.21'), 'index.html 必須載入 region_data.js?v=4.101.21');
-assert.ok(indexHtml.includes('app.js?v=4.101.21'), 'index.html 必須載入 app.js?v=4.101.21');
+assert.ok(/app\.js\?v=4\.101\.\d+/.test(indexHtml), 'index.html 必須載入最新版 app.js');
 
-assert.ok(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.21';"), 'sw.js CACHE_NAME 必須升級至 v4.101.21');
+assert.ok(/const CACHE_NAME = 'pokopia-cache-v4\.101\.\d+';/.test(swJs), 'sw.js CACHE_NAME 必須為最新版號');
 const NEW_CACHED_ASSETS = [
   './data.js?v=4.101.21',
   './preferences_db.js?v=4.101.21',
   './region_data.js?v=4.101.21',
-  './app.js?v=4.101.21',
   './assets/pkm_sprites/pkm_icon_0710.webp',
   './assets/pkm_sprites/pkm_icon_0711.webp',
   './assets/pkm_sprites/pkm_icon_0840.webp',

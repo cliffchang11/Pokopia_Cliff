@@ -142,15 +142,15 @@ assert(indexHtml.includes('buzz_balloon_voxel_data.js'), 'index.html 必須載�
 assert(distHtml.includes('buzz_balloon_voxel_data.js'), 'dist_offline/index.html 必須載入 buzz_balloon_voxel_data.js');
 
 // 檢查 sw.js 快取與版號
-assert(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.21'"), 'sw.js 必須升級快取版號至 v4.101.21');
+assert(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.22'"), 'sw.js 必須升級快取版號至 v4.101.22');
 assert(swJs.includes('buzz_balloon_voxel_data.js?v=4.101.18'), 'sw.js 必須快取 buzz_balloon_voxel_data.js?v=4.101.18');
-assert(swJs.includes('app.js?v=4.101.21'), 'sw.js 必須快取 app.js?v=4.101.21');
-assert(swJs.includes('voxel_editor.js?v=4.101.21'), 'sw.js 必須快取 voxel_editor.js?v=4.101.21');
+assert(swJs.includes('app.js?v=4.101.22'), 'sw.js 必須快取 app.js?v=4.101.22');
+assert(swJs.includes('voxel_editor.js?v=4.101.22'), 'sw.js 必須快取 voxel_editor.js?v=4.101.22');
 
 // 檢查 index.html 腳本標籤版號
 assert(indexHtml.includes('buzz_balloon_voxel_data.js?v=4.101.18'), 'index.html 必須載入 buzz_balloon_voxel_data.js?v=4.101.18');
-assert(indexHtml.includes('app.js?v=4.101.21'), 'index.html 必須載入 app.js?v=4.101.21');
-assert(indexHtml.includes('voxel_editor.js?v=4.101.21'), 'index.html 必須載入 voxel_editor.js?v=4.101.21');
+assert(indexHtml.includes('app.js?v=4.101.22'), 'index.html 必須載入 app.js?v=4.101.22');
+assert(indexHtml.includes('voxel_editor.js?v=4.101.22'), 'index.html 必須載入 voxel_editor.js?v=4.101.22');
 
 // 檢查 GEMINI.md 規範表
 assert(geminiMd.includes('`buzz_balloon`'), 'GEMINI.md 角色清單必須記載 buzz_balloon');
