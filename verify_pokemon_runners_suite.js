@@ -121,14 +121,29 @@ function createMockStorage(initial) {
 }
 
 // ─────────────────────────────────────────────────────────────
-// 測試組 1：11 隻指定寶可夢清單與本地 WebP 圖檔實體完整性
+// 測試組 1：11 隻指定經典《黑／白》動態像素寶可夢與 66 句專屬台詞驗證
 // ─────────────────────────────────────────────────────────────
-console.log('【測試組 1：11 隻指定寶可夢清單與本地 WebP 圖檔驗證】');
+console.log('【測試組 1：11 隻經典《黑／白》動態像素 GIF 資產與 66 句台詞驗證】');
 
 const EXPECTED_NAMES = [
   '皮卡丘', '小火龍', '傑尼龜', '呆呆獸', '妙蛙種子',
   '可達鴨', '胖丁', '妙蛙草', '妙蛙花', '卡蒂狗', '風速狗'
 ];
+
+// 驗證原先使用者喜歡的 11 隻基礎台詞 100% 完整保留
+const REQUIRED_ORIGINAL_QUOTES = {
+  pikachu: ['皮卡皮卡！⚡', '十萬伏特準備好囉！⚡'],
+  charmander: ['嘎嗚～尾巴火好旺！🔥', '暖呼呼的好舒服～🔥'],
+  squirtle: ['傑尼傑尼！💧', '傑尼龜隊出動！🕶️'],
+  slowpoke: ['呀～咚……💤', '……剛剛有人點我嗎？🤔'],
+  bulbasaur: ['種子種子！🍃', '要來蓋 3D 藍圖嗎？🌱'],
+  psyduck: ['呱…頭好痛喔🌀', '念力好像快覺醒了！✨'],
+  jigglypuff: ['噗哩～要聽我唱歌嗎？🎵', '不准睡著喔！🎤'],
+  ivysaur: ['草草！花苞快開囉🌷', '76 層雕像好帥氣！✨'],
+  venusaur: ['花——！！🌺', '陽光烈焰充能完畢！☀️'],
+  growlithe: ['汪汪！好開心！🐾', '卡蒂狗巡邏中！🔥'],
+  arcanine: ['汪嗚！乘風破浪！🔥', 'Pokopia 招牌隊長報到！👑']
+};
 
 assert.strictEqual(POKEMON_ROSTER.length, 11, 'POKEMON_ROSTER 必須剛好包含 11 隻寶可夢');
 const actualNames = POKEMON_ROSTER.map(p => p.name);
@@ -139,16 +154,35 @@ for (const expected of EXPECTED_NAMES) {
 const uniqueIds = new Set(POKEMON_ROSTER.map(p => p.id));
 assert.strictEqual(uniqueIds.size, 11, '11 隻寶可夢 ID 不可重複');
 
+let totalQuotesCount = 0;
 for (const pkm of POKEMON_ROSTER) {
+  assert.ok(
+    /^assets\/pkm_pixel_sprites\/pkm_pixel_\d{4}\.gif$/.test(pkm.sprite),
+    `${pkm.name} 必須使用本地動態像素 GIF (實際: ${pkm.sprite})`
+  );
   const spriteFullPath = path.join(__dirname, pkm.sprite);
-  assert.ok(fs.existsSync(spriteFullPath), `本地圖檔必須實體存在: ${pkm.sprite}`);
-  const stat = fs.statSync(spriteFullPath);
-  assert.ok(stat.size > 500, `圖檔 ${pkm.sprite} 檔案大小異常過小 (${stat.size} bytes)`);
-  assert.ok(Array.isArray(pkm.quotes) && pkm.quotes.length >= 3, `${pkm.name} 必須至少具備 3 句專屬對話氣泡`);
-  assert.ok(pkm.size >= 44 && pkm.size <= 60, `${pkm.name} 尺寸應介於 44~60px`);
+  assert.ok(fs.existsSync(spriteFullPath), `本地動態像素 GIF 必須實體存在: ${pkm.sprite}`);
+  const buf = fs.readFileSync(spriteFullPath);
+  assert.strictEqual(buf.slice(0, 6).toString('ascii'), 'GIF89a', `${pkm.sprite} 必須為有效 GIF89a 動畫格式`);
+  // 檢查動態幀數 (Graphic Control Extension 標記 \x21\xf9\x04)
+  let frameCount = 0;
+  for (let i = 0; i < buf.length - 3; i++) {
+    if (buf[i] === 0x21 && buf[i + 1] === 0xf9 && buf[i + 2] === 0x04) frameCount++;
+  }
+  assert.ok(frameCount >= 20, `${pkm.name} 動態像素 GIF 幀數不足 (${frameCount} 幀)`);
+
+  assert.strictEqual(pkm.quotes.length, 6, `${pkm.name} 必須具備 6 句專屬台詞 (實際: ${pkm.quotes.length})`);
+  assert.strictEqual(new Set(pkm.quotes).size, 6, `${pkm.name} 內部台詞不可重複`);
+  for (const orig of REQUIRED_ORIGINAL_QUOTES[pkm.id]) {
+    assert.ok(pkm.quotes.includes(orig), `${pkm.name} 必須完整保留原本台詞：「${orig}」`);
+  }
+  totalQuotesCount += pkm.quotes.length;
+
+  assert.ok(pkm.size >= 44 && pkm.size <= 70, `${pkm.name} 像素尺寸應介於 44~70px`);
   assert.ok(pkm.speed >= 25 && pkm.speed <= 110, `${pkm.name} 速度應介於合理區間`);
 }
-console.log('  ✓ PASS: 1.1 11 隻指定寶可夢全數齊備，所有本地 assets/pkm_sprites/*.webp 皆驗證實體存在');
+assert.strictEqual(totalQuotesCount, 66, '11 隻寶可夢總專屬台詞數必須為 66 句');
+console.log('  ✓ PASS: 1.1 11 隻經典《黑／白》本地 GIF89a 動態像素圖與 66 句專屬台詞（含完整保留原台詞）全數驗證通過');
 
 // ─────────────────────────────────────────────────────────────
 // 測試組 2：響應式數目適配 (桌機 11 隻 / 手機 5 隻) 與視窗縮放保護
@@ -449,13 +483,16 @@ const swJs = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 assert.ok(indexHtml.includes('id="btnPokemonRunnersToggle"'), 'index.html 頂部欄必須包含 btnPokemonRunnersToggle 開關');
 assert.ok(indexHtml.includes('寶可夢：開'), 'index.html 開關預設文案必須包含「寶可夢：開」');
 assert.ok(indexHtml.includes('id="pokemonRunnersLayer"'), 'index.html 必須包含 pokemonRunnersLayer 圖層容器');
-assert.ok(indexHtml.includes('pokemon_runners.js?v=4.101.19'), 'index.html 必須載入 pokemon_runners.js?v=4.101.19');
+assert.ok(indexHtml.includes('pokemon_runners.js?v=4.101.20'), 'index.html 必須載入 pokemon_runners.js?v=4.101.20');
 
-assert.ok(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.19';"), 'sw.js CACHE_NAME 必須升級至 v4.101.19');
-assert.ok(swJs.includes("'./pokemon_runners.js?v=4.101.19'"), 'sw.js 必須預快取 pokemon_runners.js?v=4.101.19');
-assert.ok(swJs.includes("'./index.css?v=4.101.19'"), 'sw.js 必須預快取 index.css?v=4.101.19');
+assert.ok(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.20';"), 'sw.js CACHE_NAME 必須升級至 v4.101.20');
+assert.ok(swJs.includes("'./pokemon_runners.js?v=4.101.20'"), 'sw.js 必須預快取 pokemon_runners.js?v=4.101.20');
+assert.ok(swJs.includes("'./index.css?v=4.101.20'"), 'sw.js 必須預快取 index.css?v=4.101.20');
+for (const pkm of POKEMON_ROSTER) {
+  assert.ok(swJs.includes(`'./${pkm.sprite}'`), `sw.js 必須預快取本地動態像素 GIF: ${pkm.sprite}`);
+}
 
-// 驗證零遮擋 CSS 關鍵規則
+// 驗證零遮擋、像素銳利渲染與 RPG 像素對話框 CSS 規則
 const layerBlockMatch = indexCss.match(/\.pkm-runners-layer\s*\{[\s\S]*?\}/);
 assert.ok(layerBlockMatch, 'index.css 必須定義 .pkm-runners-layer');
 assert.ok(/pointer-events:\s*none;/.test(layerBlockMatch[0]), '.pkm-runners-layer 必須設定 pointer-events: none 讓空白區域完全穿透');
@@ -465,12 +502,19 @@ assert.ok(zMatch && Number(zMatch[1]) < 100, '.pkm-runners-layer 的 z-index 必
 const runnerBlockMatch = indexCss.match(/\.pkm-runner\s*\{[\s\S]*?\}/);
 assert.ok(runnerBlockMatch && /pointer-events:\s*auto;/.test(runnerBlockMatch[0]), '.pkm-runner 單體必須設定 pointer-events: auto 以接收點擊互動');
 
-const bubbleBlockMatch = indexCss.match(/\.pkm-runner-bubble\s*\{[\s\S]*?\}/);
+const spriteBlockMatch = indexCss.match(/(?:^|\n)\.pkm-runner-sprite\s*\{[\s\S]*?\}/);
+assert.ok(spriteBlockMatch && /image-rendering:\s*pixelated;/.test(spriteBlockMatch[0]), '.pkm-runner-sprite 必須設定 image-rendering: pixelated 保持像素銳利');
+assert.ok(/object-position:\s*center bottom;/.test(spriteBlockMatch[0]), '.pkm-runner-sprite 必須貼齊底部對齊陰影不懸空');
+
+const bubbleBlockMatch = indexCss.match(/(?:^|\n)\.pkm-runner-bubble\s*\{[\s\S]*?\}/);
 assert.ok(bubbleBlockMatch && /pointer-events:\s*none;/.test(bubbleBlockMatch[0]), '.pkm-runner-bubble 氣泡必須設定 pointer-events: none 不阻擋後方點擊');
+assert.ok(/border-radius:\s*2px;/.test(bubbleBlockMatch[0]) && /border:\s*2px solid/.test(bubbleBlockMatch[0]), '.pkm-runner-bubble 必須採用經典 RPG 像素方框樣式');
+assert.ok(indexCss.includes('.pkm-runner-bubble::before') && indexCss.includes('.pkm-runner-bubble::after'), 'RPG 像素對話框必須具備雙層邊框指針');
 
 assert.ok(indexCss.includes('prefers-reduced-motion'), 'index.css 應支援 prefers-reduced-motion 無障礙減動規則');
-console.log(`  ✓ PASS: 6.1 HTML/CSS/SW 完整整合，圖層 z-index=${zMatch[1]} (<100) 且背景與氣泡完全穿透零遮擋`);
+console.log(`  ✓ PASS: 6.1 HTML/CSS/SW 完整整合（11 張像素 GIF 離線快取、pixelated 銳利渲染、RPG 像素對話框與 z-index=${zMatch[1]} 零遮擋）`);
 
 console.log('\n======================================================================');
 console.log('🎉 視窗底部與左右角落奔跑寶可夢系統 — 全部 6 大測試組 100% PASS！');
 console.log('======================================================================\n');
+

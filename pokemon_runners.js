@@ -1,9 +1,9 @@
 /**
- * Pokopia 視窗底部與左右角落奔跑寶可夢互動引擎 (pokemon_runners.js)
- * - 11 隻指定 Pokopia 本地圖檔寶可夢 (皮卡丘、小火龍、傑尼龜、呆呆獸、妙蛙種子、可達鴨、胖丁、妙蛙草、妙蛙花、卡蒂狗、風速狗)
+ * Pokopia 視窗底部與左右角落奔跑寶可夢互動引擎 (pokemon_runners.js - 經典動態像素版)
+ * - 11 隻指定經典《黑／白》本地離線動態像素寶可夢 (皮卡丘、小火龍、傑尼龜、呆呆獸、妙蛙種子、可達鴨、胖丁、妙蛙草、妙蛙花、卡蒂狗、風速狗)
  * - 桌機 (>= 768px) 11 隻全數同台，手機 (< 768px) 自動精簡為隨機 5 隻
  * - 支援底部邊緣與左右角落來回奔跑、自動轉向、角落探頭攀角、隨機停頓休息
- * - 點擊原地開心高跳並冒出角色專屬對話氣泡
+ * - 點擊原地開心高跳並冒出經典 RPG 像素對話框與角色專屬台詞 (11 隻 × 6 句 = 66 句)
  * - 頂部「⚡ 寶可夢：開/關」即時切換並持久化記憶至 localStorage，分頁背景自動省電暫停
  */
 (function (global) {
@@ -16,128 +16,205 @@
   const BASE_BOTTOM_Y = 4;
   const MAX_CORNER_CLIMB = 66;
 
-  // 11 隻指定 Pokopia 寶可夢資料與個性化參數
+  // 11 隻指定經典《黑／白》動態像素寶可夢資料與個性化參數 (每隻 6 句專屬台詞，共 66 句)
   const POKEMON_ROSTER = [
     {
       id: 'pikachu',
       dex: 25,
       name: '皮卡丘',
-      sprite: 'assets/pkm_sprites/pkm_icon_0025.webp',
-      size: 46,
+      sprite: 'assets/pkm_pixel_sprites/pkm_pixel_0025.gif',
+      size: 50,
       speed: 78,
-      strideDur: 0.34,
+      strideDur: 0.36,
       pauseChance: 0.25,
-      quotes: ['皮卡皮卡！⚡', '皮～卡丘！✨', '十萬伏特準備好囉！⚡', '今天也要開心整理！💛']
+      quotes: [
+        '皮卡皮卡！⚡',
+        '皮～卡丘！✨',
+        '十萬伏特準備好囉！⚡',
+        '今天也要開心整理！💛',
+        '有番茄醬可以吃嗎？🍅',
+        '耳朵抖一抖～充飽電囉！🔋'
+      ]
     },
     {
       id: 'charmander',
       dex: 4,
       name: '小火龍',
-      sprite: 'assets/pkm_sprites/pkm_icon_0004.webp',
+      sprite: 'assets/pkm_pixel_sprites/pkm_pixel_0004.gif',
       size: 46,
       speed: 68,
-      strideDur: 0.38,
+      strideDur: 0.40,
       pauseChance: 0.28,
-      quotes: ['嘎嗚～尾巴火好旺！🔥', '小火龍加油！✨', '暖呼呼的好舒服～🔥', '一起冒險吧！🧡']
+      quotes: [
+        '嘎嗚～尾巴火好旺！🔥',
+        '小火龍加油！✨',
+        '暖呼呼的好舒服～🔥',
+        '一起冒險吧！🧡',
+        '看我的火花絕招！💥',
+        '下雨的話要記得撐傘喔！☂️'
+      ]
     },
     {
       id: 'squirtle',
       dex: 7,
       name: '傑尼龜',
-      sprite: 'assets/pkm_sprites/pkm_icon_0007.webp',
+      sprite: 'assets/pkm_pixel_sprites/pkm_pixel_0007.gif',
       size: 46,
       speed: 64,
-      strideDur: 0.40,
+      strideDur: 0.42,
       pauseChance: 0.28,
-      quotes: ['傑尼傑尼！💧', '水槍發射預備！🌊', '散步真涼快～💙', '傑尼龜隊出動！🕶️']
+      quotes: [
+        '傑尼傑尼！💧',
+        '水槍發射預備！🌊',
+        '散步真涼快～💙',
+        '傑尼龜隊出動！🕶️',
+        '縮進龜殼滾一圈！🌀',
+        '記得多喝水補充水分喔！🥤'
+      ]
     },
     {
       id: 'slowpoke',
       dex: 79,
       name: '呆呆獸',
-      sprite: 'assets/pkm_sprites/pkm_icon_0079.webp',
-      size: 48,
+      sprite: 'assets/pkm_pixel_sprites/pkm_pixel_0079.gif',
+      size: 58,
       speed: 32,
-      strideDur: 0.68,
+      strideDur: 0.72,
       pauseChance: 0.55,
-      quotes: ['呀～咚……💤', '……剛剛有人點我嗎？🤔', '慢一點也很棒呀～🩷', '發呆時間到囉……☁️']
+      quotes: [
+        '呀～咚……💤',
+        '……剛剛有人點我嗎？🤔',
+        '慢一點也很棒呀～🩷',
+        '發呆時間到囉……☁️',
+        '尾巴好像被咬到了……咦？🎣',
+        '過了五秒才覺得好癢呀～🌸'
+      ]
     },
     {
       id: 'bulbasaur',
       dex: 1,
       name: '妙蛙種子',
-      sprite: 'assets/pkm_sprites/pkm_icon_0001.webp',
-      size: 46,
+      sprite: 'assets/pkm_pixel_sprites/pkm_pixel_0001.gif',
+      size: 44,
       speed: 58,
-      strideDur: 0.44,
+      strideDur: 0.46,
       pauseChance: 0.30,
-      quotes: ['種子種子！🍃', '曬太陽好舒服～☀️', '要來蓋 3D 藍圖嗎？🌱', '草系夥伴集合！💚']
+      quotes: [
+        '種子種子！🍃',
+        '曬太陽好舒服～☀️',
+        '要來蓋 3D 藍圖嗎？🌱',
+        '草系夥伴集合！💚',
+        '背上的種子好像又長大囉！🌿',
+        '光合作用充電中～✨'
+      ]
     },
     {
       id: 'psyduck',
       dex: 54,
       name: '可達鴨',
-      sprite: 'assets/pkm_sprites/pkm_icon_0054.webp',
-      size: 46,
+      sprite: 'assets/pkm_pixel_sprites/pkm_pixel_0054.gif',
+      size: 48,
       speed: 46,
-      strideDur: 0.52,
+      strideDur: 0.54,
       pauseChance: 0.42,
-      quotes: ['呱…頭好痛喔🌀', '可達可達？🦆', '念力好像快覺醒了！✨', '咦？我剛走到哪了？💭']
+      quotes: [
+        '呱…頭好痛喔🌀',
+        '可達可達？🦆',
+        '念力好像快覺醒了！✨',
+        '咦？我剛走到哪了？💭',
+        '雙手抱頭思考人生中…💫',
+        '奇怪，我怎麼一直在轉圈？❓'
+      ]
     },
     {
       id: 'jigglypuff',
       dex: 39,
       name: '胖丁',
-      sprite: 'assets/pkm_sprites/pkm_icon_0039.webp',
-      size: 44,
+      sprite: 'assets/pkm_pixel_sprites/pkm_pixel_0039.gif',
+      size: 48,
       speed: 52,
-      strideDur: 0.42,
+      strideDur: 0.44,
       pauseChance: 0.35,
-      quotes: ['噗哩～要聽我唱歌嗎？🎵', '不准睡著喔！🎤', '胖丁最可愛了～💖', '拉拉拉～🎶']
+      quotes: [
+        '噗哩～要聽我唱歌嗎？🎵',
+        '不准睡著喔！🎤',
+        '胖丁最可愛了～💖',
+        '拉拉拉～🎶',
+        '再睡著我就拿出奇異筆囉！🖍️',
+        '圓滾滾彈跳最開心～🎈'
+      ]
     },
     {
       id: 'ivysaur',
       dex: 2,
       name: '妙蛙草',
-      sprite: 'assets/pkm_sprites/pkm_icon_0002.webp',
-      size: 50,
+      sprite: 'assets/pkm_pixel_sprites/pkm_pixel_0002.gif',
+      size: 56,
       speed: 54,
-      strideDur: 0.46,
+      strideDur: 0.48,
       pauseChance: 0.30,
-      quotes: ['草草！花苞快開囉🌷', '藤鞭待命中！🌿', '守護 Pokopia 基地！💚', '76 層雕像好帥氣！✨']
+      quotes: [
+        '草草！花苞快開囉🌷',
+        '藤鞭待命中！🌿',
+        '守護 Pokopia 基地！💚',
+        '76 層雕像好帥氣！✨',
+        '背上的花苞飄出甜甜香氣～🌸',
+        '飛葉快刀準備就緒！🍃'
+      ]
     },
     {
       id: 'venusaur',
       dex: 3,
       name: '妙蛙花',
-      sprite: 'assets/pkm_sprites/pkm_icon_0003.webp',
-      size: 56,
+      sprite: 'assets/pkm_pixel_sprites/pkm_pixel_0003.gif',
+      size: 68,
       speed: 42,
-      strideDur: 0.56,
+      strideDur: 0.58,
       pauseChance: 0.38,
-      quotes: ['花——！！🌺', '陽光烈焰充能完畢！☀️', '好大的花園真棒～🌿', '穩重散步中！💚']
+      quotes: [
+        '花——！！🌺',
+        '陽光烈焰充能完畢！☀️',
+        '好大的花園真棒～🌿',
+        '穩重散步中！💚',
+        '雨後的大花朵香氣最迷人！🌧️',
+        '安心交給草系老大哥吧！👑'
+      ]
     },
     {
       id: 'growlithe',
       dex: 58,
       name: '卡蒂狗',
-      sprite: 'assets/pkm_sprites/pkm_icon_0058.webp',
-      size: 48,
+      sprite: 'assets/pkm_pixel_sprites/pkm_pixel_0058.gif',
+      size: 54,
       speed: 82,
-      strideDur: 0.34,
+      strideDur: 0.36,
       pauseChance: 0.24,
-      quotes: ['汪汪！好開心！🐾', '卡蒂狗巡邏中！🔥', '主人摸摸我～🧡', '衝呀衝呀！⚡']
+      quotes: [
+        '汪汪！好開心！🐾',
+        '卡蒂狗巡邏中！🔥',
+        '主人摸摸我～🧡',
+        '衝呀衝呀！⚡',
+        '聞到好東西的味道囉！👃',
+        '乖乖守門絕不偷懶！🛡️'
+      ]
     },
     {
       id: 'arcanine',
       dex: 59,
       name: '風速狗',
-      sprite: 'assets/pkm_sprites/pkm_icon_0059.webp',
-      size: 58,
+      sprite: 'assets/pkm_pixel_sprites/pkm_pixel_0059.gif',
+      size: 66,
       speed: 96,
-      strideDur: 0.30,
+      strideDur: 0.32,
       pauseChance: 0.22,
-      quotes: ['汪嗚！乘風破浪！🔥', '神速出擊！💨', 'Pokopia 招牌隊長報到！👑', '全速奔跑吧！🌟']
+      quotes: [
+        '汪嗚！乘風破浪！🔥',
+        '神速出擊！💨',
+        'Pokopia 招牌隊長報到！👑',
+        '全速奔跑吧！🌟',
+        '一晝夜奔馳一萬公里不在話下！⚡',
+        '站上我背上一起兜風吧！🔥'
+      ]
     }
   ];
 
@@ -648,3 +725,4 @@
     };
   }
 })(typeof window !== 'undefined' ? window : globalThis);
+
