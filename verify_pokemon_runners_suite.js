@@ -490,18 +490,24 @@ const swJs = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 assert.ok(indexHtml.includes('id="btnPokemonRunnersToggle"'), 'index.html 頂部欄必須包含 btnPokemonRunnersToggle 開關');
 const toggleBtnMatch = indexHtml.match(/<button id="btnPokemonRunnersToggle"[\s\S]*?<\/button>/);
 assert.ok(toggleBtnMatch, 'index.html 必須能解析出完整 btnPokemonRunnersToggle 按鈕');
-assert.ok(toggleBtnMatch[0].includes('assets/pkm_sprites/pkm_icon_0003.webp'), '頂部開關按鈕必須顯示可愛妙蛙花圖片 (pkm_icon_0003.webp)');
+assert.ok(toggleBtnMatch[0].includes('assets/icons/venusaur_toggle_icon.webp'), '頂部開關按鈕必須顯示 V2 專屬帥氣妙蛙花透明插圖 (venusaur_toggle_icon.webp)');
 const btnVisibleText = toggleBtnMatch[0].replace(/<[^>]+>/g, '').trim();
 assert.strictEqual(btnVisibleText, '', `簡化後按鈕內不可有任何可見文字 (實際: "${btnVisibleText}")`);
 assert.strictEqual(toggleBtnMatch[0].includes('⚡'), false, '簡化後按鈕內不可殘留閃電圖示');
-assert.ok(fs.existsSync(path.join(__dirname, 'assets/pkm_sprites/pkm_icon_0003.webp')), '妙蛙花按鈕圖檔必須存在於本地');
+const venusaurIconPath = path.join(__dirname, 'assets/icons/venusaur_toggle_icon.webp');
+assert.ok(fs.existsSync(venusaurIconPath), 'V2 妙蛙花透明按鈕圖檔必須存在於本地');
+const venusaurIconBuf = fs.readFileSync(venusaurIconPath);
+assert.strictEqual(venusaurIconBuf.slice(0, 4).toString('ascii'), 'RIFF', 'venusaur_toggle_icon.webp 必須為有效 WebP 格式');
+assert.strictEqual(venusaurIconBuf.slice(8, 12).toString('ascii'), 'WEBP', 'venusaur_toggle_icon.webp 必須為有效 WebP 格式');
+assert.ok(venusaurIconBuf.length > 5000, 'venusaur_toggle_icon.webp 檔案大小應正常');
+assert.ok(fs.existsSync(path.join(__dirname, 'assets/pkm_sprites/pkm_icon_0003.webp')), '原圖鑑妙蛙花圖檔 pkm_icon_0003.webp 必須保持完整未動');
 assert.ok(indexHtml.includes('id="pokemonRunnersLayer"'), 'index.html 必須包含 pokemonRunnersLayer 圖層容器');
 assert.ok(/pokemon_runners\.js\?v=4\.101\.\d+/.test(indexHtml), 'index.html 必須載入最新版 pokemon_runners.js');
 
 assert.ok(/const CACHE_NAME = 'pokopia-cache-v4\.101\.\d+';/.test(swJs), 'sw.js CACHE_NAME 必須為最新版號');
 assert.ok(/'\.\/pokemon_runners\.js\?v=4\.101\.\d+'/.test(swJs), 'sw.js 必須預快取最新版 pokemon_runners.js');
 assert.ok(/'\.\/index\.css\?v=4\.101\.\d+'/.test(swJs), 'sw.js 必須預快取最新版 index.css');
-assert.ok(swJs.includes("'./assets/pkm_sprites/pkm_icon_0003.webp'"), 'sw.js 必須預快取妙蛙花按鈕圖示');
+assert.ok(swJs.includes("'./assets/icons/venusaur_toggle_icon.webp'"), 'sw.js 必須預快取 V2 妙蛙花透明按鈕圖示');
 
 const toggleCssMatch = indexCss.match(/(?:^|\n)\.pkm-runners-toggle-btn\s*\{[\s\S]*?\}/);
 assert.ok(toggleCssMatch && /border-radius:\s*50%;/.test(toggleCssMatch[0]), '.pkm-runners-toggle-btn 必須為圓形純圖示按鈕 (border-radius: 50%)');
