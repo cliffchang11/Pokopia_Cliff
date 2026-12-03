@@ -236,6 +236,7 @@ const NEW_CACHED_ASSETS = [
   './data.js?v=4.101.21',
   './preferences_db.js?v=4.101.21',
   './region_data.js?v=4.101.21',
+  './assets/pkm_sprites/pkm_icon_0237.webp',
   './assets/pkm_sprites/pkm_icon_0710.webp',
   './assets/pkm_sprites/pkm_icon_0711.webp',
   './assets/pkm_sprites/pkm_icon_0840.webp',
