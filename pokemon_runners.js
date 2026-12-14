@@ -1,15 +1,17 @@
 /**
  * Pokopia 視窗底部與左右角落奔跑寶可夢互動引擎 (pokemon_runners.js - 經典動態像素版)
  * - 11 隻指定經典《黑／白》本地離線動態像素寶可夢 (皮卡丘、小火龍、傑尼龜、呆呆獸、妙蛙種子、可達鴨、胖丁、妙蛙草、妙蛙花、卡蒂狗、風速狗)
- * - 桌機 (>= 768px) 11 隻全數同台，手機 (< 768px) 自動精簡為隨機 5 隻
- * - 支援底部邊緣與左右角落來回奔跑、自動轉向、角落探頭攀角、隨機停頓休息
+ * - 預設關閉（零 DOM、零 GIF 載入、零 rAF 負擔），點擊頂部妙蛙花按鈕即動態開啟並記憶至 localStorage
+ * - 開啟後桌機 (>= 768px) 11 隻全數同台，手機 (< 768px) 自動精簡為隨機 5 隻
+ * - 支援底部邊緣與左右角落來回奔跑、自動轉向、角落探頭攀角、隨機停頓休息與自由拖曳拋擲
  * - 點擊原地開心高跳並冒出經典 RPG 像素對話框與角色專屬台詞 (11 隻 × 6 句 = 66 句)
- * - 頂部「⚡ 寶可夢：開/關」即時切換並持久化記憶至 localStorage，分頁背景自動省電暫停
+ * - 分頁背景自動省電暫停，關閉開關即徹底卸載 DOM 釋放資源
  */
 (function (global) {
   'use strict';
 
-  const STORAGE_KEY = 'pokopia_pokemon_runners_enabled';
+  const LEGACY_STORAGE_KEY = 'pokopia_pokemon_runners_enabled';
+  const STORAGE_KEY = 'pokopia_pokemon_runners_enabled_v2';
   const DESKTOP_BREAKPOINT = 768;
   const MOBILE_COUNT = 5;
   const EDGE_MARGIN = 8;
@@ -263,7 +265,7 @@
       : () => (typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now());
 
     const state = {
-      enabled: true,
+      enabled: false,
       isMobileMode: false,
       runners: [],
       rafId: null,
@@ -275,13 +277,13 @@
     };
 
     function loadEnabledPreference() {
-      if (!storage) return true;
+      if (!storage) return false;
       try {
         const val = storage.getItem(STORAGE_KEY);
-        if (val === '0' || val === 'false') return false;
         if (val === '1' || val === 'true') return true;
+        if (val === '0' || val === 'false') return false;
       } catch (_) {}
-      return true; // 預設開啟
+      return false; // 預設關閉，降低啟動與日常瀏覽負擔
     }
 
     function saveEnabledPreference(isEnabled) {
@@ -325,7 +327,8 @@
         bounces: 0,
         suppressClickUntil: 0,
         el: null,
-        bubbleEl: null
+        bubbleEl: null,
+        _domCache: null
       };
     }
 
@@ -336,29 +339,68 @@
 
     function syncRunnerDOM(r, vpWidth) {
       if (!r.el) return;
-      // 更新 GPU 加速位移 (bottom-left 原點，y 往上為負 translateY)
-      r.el.style.transform = `translate3d(${r.x.toFixed(1)}px, ${(-r.y).toFixed(1)}px, 0)`;
+      if (!r._domCache) {
+        r._domCache = {
+          transform: null,
+          dir: null,
+          mode: null,
+          alignLeft: null,
+          alignRight: null,
+          bubbleVisible: null,
+          bubbleText: null
+        };
+      }
+      const cache = r._domCache;
 
-      // 朝向與狀態 class
-      if (r.el.classList) {
-        r.el.classList.toggle('facing-right', r.dir > 0);
-        r.el.classList.toggle('facing-left', r.dir < 0);
-        r.el.classList.toggle('is-running', r.mode === 'running' || r.mode === 'corner_climb');
-        r.el.classList.toggle('is-paused', r.mode === 'paused');
-        r.el.classList.toggle('is-jumping', r.mode === 'jumping');
-        r.el.classList.toggle('is-dragging', r.mode === 'dragging');
-        r.el.classList.toggle('is-falling', r.mode === 'falling');
+      // 僅於座標實際變動時更新 GPU 加速位移 (避免停頓狀態每幀重複寫入 style)
+      const nextTransform = `translate3d(${r.x.toFixed(1)}px, ${(-r.y).toFixed(1)}px, 0)`;
+      if (cache.transform !== nextTransform) {
+        r.el.style.transform = nextTransform;
+        cache.transform = nextTransform;
       }
 
-      // 氣泡邊界防裁切對齊
+      // 僅於朝向或狀態實際變更時才寫入 classList，避免每幀無意義 DOM 屬性操作
+      if (r.el.classList) {
+        const dirSign = r.dir > 0 ? 1 : -1;
+        if (cache.dir !== dirSign) {
+          r.el.classList.toggle('facing-right', dirSign > 0);
+          r.el.classList.toggle('facing-left', dirSign < 0);
+          cache.dir = dirSign;
+        }
+        if (cache.mode !== r.mode) {
+          r.el.classList.toggle('is-running', r.mode === 'running' || r.mode === 'corner_climb');
+          r.el.classList.toggle('is-paused', r.mode === 'paused');
+          r.el.classList.toggle('is-jumping', r.mode === 'jumping');
+          r.el.classList.toggle('is-dragging', r.mode === 'dragging');
+          r.el.classList.toggle('is-falling', r.mode === 'falling');
+          cache.mode = r.mode;
+        }
+      }
+
+      // 氣泡邊界防裁切對齊與可見狀態（同樣僅於變更時才寫入 DOM）
       if (r.bubbleEl && r.bubbleEl.classList) {
-        const nearLeft = r.x < 95;
-        const nearRight = r.x > (vpWidth - r.size - 95);
-        r.bubbleEl.classList.toggle('align-left', nearLeft && !nearRight);
-        r.bubbleEl.classList.toggle('align-right', nearRight && !nearLeft);
-        r.bubbleEl.classList.toggle('visible', r.bubbleTimer > 0);
-        if (r.bubbleText && r.bubbleEl.textContent !== r.bubbleText) {
+        const bubbleVisible = r.bubbleTimer > 0;
+        if (cache.bubbleVisible !== bubbleVisible) {
+          r.bubbleEl.classList.toggle('visible', bubbleVisible);
+          cache.bubbleVisible = bubbleVisible;
+        }
+        if (bubbleVisible || cache.alignLeft === null) {
+          const nearLeft = r.x < 95;
+          const nearRight = r.x > (vpWidth - r.size - 95);
+          const nextAlignLeft = nearLeft && !nearRight;
+          const nextAlignRight = nearRight && !nearLeft;
+          if (cache.alignLeft !== nextAlignLeft) {
+            r.bubbleEl.classList.toggle('align-left', nextAlignLeft);
+            cache.alignLeft = nextAlignLeft;
+          }
+          if (cache.alignRight !== nextAlignRight) {
+            r.bubbleEl.classList.toggle('align-right', nextAlignRight);
+            cache.alignRight = nextAlignRight;
+          }
+        }
+        if (r.bubbleText && cache.bubbleText !== r.bubbleText) {
           r.bubbleEl.textContent = r.bubbleText;
+          cache.bubbleText = r.bubbleText;
         }
       }
     }
@@ -813,6 +855,14 @@
       state.rafId = requestAnimationFrame(tick);
     }
 
+    function clearRunnersDOM() {
+      state.activeDrag = null;
+      state.runners = [];
+      if (state.layerEl) {
+        state.layerEl.innerHTML = '';
+      }
+    }
+
     function setEnabled(nextEnabled, skipSave) {
       state.enabled = !!nextEnabled;
       if (!skipSave) saveEnabledPreference(state.enabled);
@@ -828,6 +878,7 @@
       } else {
         cancelDrag();
         stopLoop();
+        clearRunnersDOM();
       }
       return state.enabled;
     }
@@ -839,6 +890,10 @@
     function handleResize() {
       const vpWidth = getViewportWidth();
       const shouldBeMobile = vpWidth < DESKTOP_BREAKPOINT;
+      if (!state.enabled && state.runners.length === 0) {
+        state.isMobileMode = shouldBeMobile;
+        return;
+      }
       if (shouldBeMobile !== state.isMobileMode) {
         rebuildRunners();
       } else {
@@ -860,7 +915,7 @@
       state.toggleBtnEl = d.toggleBtnEl || (typeof document !== 'undefined' ? document.getElementById('btnPokemonRunnersToggle') : null);
 
       state.enabled = loadEnabledPreference();
-      rebuildRunners();
+      state.isMobileMode = getViewportWidth() < DESKTOP_BREAKPOINT;
 
       if (state.toggleBtnEl && typeof state.toggleBtnEl.addEventListener === 'function') {
         state.toggleBtnEl.addEventListener('click', (e) => {
@@ -911,6 +966,7 @@
 
     const api = {
       STORAGE_KEY,
+      LEGACY_STORAGE_KEY,
       POKEMON_ROSTER,
       DRAG_THRESHOLD_PX,
       GRAVITY,
@@ -928,6 +984,7 @@
       endDrag,
       cancelDrag,
       rebuildRunners,
+      clearRunnersDOM,
       handleResize,
       startLoop,
       stopLoop
@@ -953,6 +1010,7 @@
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
       STORAGE_KEY,
+      LEGACY_STORAGE_KEY,
       POKEMON_ROSTER,
       createPokemonRunnersEngine,
       defaultInstance

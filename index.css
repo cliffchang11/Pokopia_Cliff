@@ -91,8 +91,8 @@
   --bg-body-radial-3: rgba(236, 72, 153, 0.05);
 
   --bg-header: rgba(21, 24, 34, 0.92);
-  --bg-card: rgba(28, 33, 44, 0.78);
-  --bg-card-hover: rgba(36, 43, 58, 0.88);
+  --bg-card: rgba(28, 33, 44, 0.94);
+  --bg-card-hover: rgba(36, 43, 58, 0.98);
   --glass-border: rgba(255, 255, 255, 0.10);
   --glass-border-focus: rgba(99, 102, 241, 0.6);
   --card-edge-glow: inset 0 1px 0 rgba(255, 255, 255, 0.10), inset 0 -1px 0 rgba(0, 0, 0, 0.35);
@@ -1144,8 +1144,6 @@ body {
 
 .item-card {
   background: var(--bg-card);
-  backdrop-filter: blur(0.7500rem);
-  -webkit-backdrop-filter: blur(0.7500rem);
   border: 0.0625rem solid var(--glass-border);
   border-radius: 0.875rem;
   padding: 1.15rem; /* 精緻微排版充裕留白 */
@@ -2467,8 +2465,6 @@ body {
 /* Table View Styling */
 .table-container {
   background: var(--bg-card);
-  backdrop-filter: blur(0.7500rem);
-  -webkit-backdrop-filter: blur(0.7500rem);
   border: 1px solid var(--glass-border);
   border-radius: 0.875rem;
   overflow-x: auto;
@@ -3320,6 +3316,8 @@ body {
   flex-direction: column;
   box-shadow: var(--shadow-main), var(--card-edge-glow);
   transition: transform 0.25s var(--ease-spring), border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.2s ease;
+  content-visibility: auto;
+  contain-intrinsic-size: 0 18rem;
 }
 
 .habitat-catalog-card:hover {
@@ -14151,11 +14149,11 @@ body.has-floating-back .scroll-top-btn {
   z-index: 5;
 }
 
-.pkm-runner:hover .pkm-runner-sprite {
-  filter: drop-shadow(0 4px 8px rgba(245, 158, 11, 0.45));
+.pkm-runner:hover .pkm-runner-body {
+  transform: scale(1.06);
 }
 
-/* 角色軀幹動畫容器 (負責奔跑彈跳 / 停頓呼吸 / 點擊高跳) */
+/* 角色軀幹動畫容器 (負責奔跑彈跳 / 點擊高跳 / 拖曳晃動) */
 .pkm-runner-body {
   position: relative;
   display: flex;
@@ -14173,8 +14171,7 @@ body.has-floating-back .scroll-top-btn {
   pointer-events: none;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
-  filter: drop-shadow(0 2px 2px rgba(15, 23, 42, 0.28));
-  transition: transform 0.12s steps(2, end), filter 0.16s ease;
+  transition: transform 0.12s steps(2, end);
 }
 
 /* 原始經典《黑／白》動態像素精靈統一面朝左，向右移動時水平翻轉 */
@@ -14201,19 +14198,12 @@ body.has-floating-back .scroll-top-btn {
   background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.58) 0%, rgba(0, 0, 0, 0) 76%);
 }
 
-/* 狀態 1：配合動態像素 GIF 的輕快小碎步奔跑彈跳 */
+/* 狀態 1：配合動態像素 GIF 的輕快小碎步奔跑彈跳 (腳底採輕量靜態陰影，避免每隻額外疊加陰影動畫層) */
 .pkm-runner.is-running .pkm-runner-body {
   animation: pkmRunnerStride var(--stride-dur, 0.42s) ease-in-out infinite;
 }
 
-.pkm-runner.is-running .pkm-runner-shadow {
-  animation: pkmRunnerShadowStride var(--stride-dur, 0.42s) ease-in-out infinite;
-}
-
-/* 狀態 2：停頓休息 (保留 GIF 原生呼吸與擺尾動態，不額外壓扁變形) */
-.pkm-runner.is-paused .pkm-runner-body {
-  animation: pkmRunnerIdle 2.2s ease-in-out infinite;
-}
+/* 狀態 2：停頓休息 (直接由動態像素 GIF 原生呼吸與擺尾呈現，不額外疊加 CSS 動畫) */
 
 /* 狀態 3：點擊原地開心高跳 */
 .pkm-runner.is-jumping .pkm-runner-body {
@@ -14420,8 +14410,7 @@ body.has-floating-back .scroll-top-btn {
 
 /* 尊重系統減少動態效果設定 */
 @media (prefers-reduced-motion: reduce) {
-  .pkm-runner.is-running .pkm-runner-body,
-  .pkm-runner.is-paused .pkm-runner-body {
+  .pkm-runner.is-running .pkm-runner-body {
     animation: none;
   }
 }

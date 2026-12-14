@@ -27,6 +27,7 @@ console.log('===================================================================
 
 const {
   STORAGE_KEY,
+  LEGACY_STORAGE_KEY,
   POKEMON_ROSTER,
   createPokemonRunnersEngine
 } = require('./pokemon_runners.js');
@@ -371,7 +372,16 @@ const engineDOM = createPokemonRunnersEngine({
 });
 engineDOM.init({ layerEl: mockLayer, toggleBtnEl: mockBtn });
 
-assert.strictEqual(mockLayer.children.length, 11, '初始化後 DOM 圖層內應掛載 11 個 .pkm-runner 節點');
+// 預設關閉：初始化時零 DOM 節點、零 GIF 載入、零動畫迴圈
+assert.strictEqual(engineDOM.state.enabled, false, '初次載入無紀錄時預設應為關閉 (false)');
+assert.strictEqual(mockLayer.children.length, 0, '預設關閉時 DOM 圖層內必須為 0 個節點（零 GIF 載入）');
+assert.strictEqual(engineDOM.state.runners.length, 0, '預設關閉時不可預先建立任何 runner 狀態');
+assert.strictEqual(engineDOM.state.rafId, null, '預設關閉時不可啟動 requestAnimationFrame 迴圈');
+
+// 手動點擊頂部妙蛙花按鈕開啟後，才動態建立 11 個 .pkm-runner 節點
+mockBtn.dispatch('click', { stopPropagation: () => {} });
+assert.strictEqual(engineDOM.state.enabled, true, '點擊開啟後應切換為開啟 (true)');
+assert.strictEqual(mockLayer.children.length, 11, '開啟後 DOM 圖層內應掛載 11 個 .pkm-runner 節點');
 const pikachu = engineDOM.state.runners.find(r => r.id === 'pikachu');
 assert.ok(pikachu && pikachu.el && pikachu.bubbleEl, '皮卡丘應已綁定 DOM 與氣泡元素');
 
@@ -420,7 +430,8 @@ console.log(`  ✓ PASS: 4.1 點擊跳躍、專屬不重複台詞（「${firstQu
 // ─────────────────────────────────────────────────────────────
 console.log('\n【測試組 5：頂部開關按鈕、LocalStorage 持久化與分頁背景省電暫停】');
 
-assert.strictEqual(engineDOM.state.enabled, true, '初次載入無紀錄時預設應為開啟 (true)');
+assert.strictEqual(engineDOM.state.enabled, true, '手動開啟後應為開啟 (true)');
+assert.strictEqual(mockStorageDOM.getItem(STORAGE_KEY), '1', '開啟狀態必須寫入新版 localStorage = "1"');
 assert.strictEqual(mockBtn.textContent, '', '純圖示圓鈕不可被寫入任何覆蓋文字');
 assert.strictEqual(mockBtn.children.length, 1, '純圖示圓鈕內的妙蛙花 <img> 節點必須完好保留');
 assert.strictEqual(mockBtn.classList.contains('active'), true, '開啟時按鈕應具備 active 樣式');
@@ -438,9 +449,24 @@ assert.strictEqual(mockBtn.classList.contains('active'), false, '關閉時應移
 assert.strictEqual(mockBtn.getAttribute('aria-pressed'), 'false');
 assert.ok((mockBtn.getAttribute('title') || '').includes('已關閉'), '關閉時 title 提示應反映已關閉');
 assert.strictEqual(mockLayer.classList.contains('pkm-runners-hidden'), true, '關閉時圖層必須套用 pkm-runners-hidden 徹底隱藏');
+assert.strictEqual(mockLayer.children.length, 0, '關閉時必須徹底清空圖層 DOM 釋放 GIF 解碼與 GPU 資源');
+assert.strictEqual(engineDOM.state.runners.length, 0, '關閉時必須清空 runners 陣列');
 assert.strictEqual(engineDOM.state.rafId, null, '關閉時必須停止 requestAnimationFrame 迴圈不耗 CPU');
 
-// 模擬重新整理網頁：建立新引擎實例讀取同一個 localStorage
+// 模擬舊裝置升級（僅存有舊鍵 pokopia_pokemon_runners_enabled = "1"）：應一律先預設關閉
+const legacyStorage = createMockStorage({ [LEGACY_STORAGE_KEY]: '1' });
+const mockLayerLegacy = createMockElement('div', 'pokemonRunnersLayer');
+const mockBtnLegacy = createMockElement('button', 'btnPokemonRunnersToggle');
+const engineLegacy = createPokemonRunnersEngine({
+  rng: makeSeededRng(99),
+  storage: legacyStorage,
+  getViewportWidth: () => 1280
+});
+engineLegacy.init({ layerEl: mockLayerLegacy, toggleBtnEl: mockBtnLegacy });
+assert.strictEqual(engineLegacy.state.enabled, false, '舊裝置即使存有舊版開啟紀錄，更新後首次也必須預設關閉');
+assert.strictEqual(mockLayerLegacy.children.length, 0, '舊裝置預設關閉時不可建立任何 DOM 節點');
+
+// 模擬重新整理網頁：建立新引擎實例讀取同一個 localStorage (目前為 "0")
 const mockLayerReload = createMockElement('div', 'pokemonRunnersLayer');
 const mockBtnReload = createMockElement('button', 'btnPokemonRunnersToggle');
 const mockBtnReloadImg = createMockElement('img');
@@ -458,15 +484,29 @@ assert.strictEqual(engineReload.state.enabled, false, '重整網頁後必須記�
 assert.strictEqual(mockBtnReload.classList.contains('active'), false, '重整後妙蛙花按鈕必須維持淡灰關閉狀態');
 assert.strictEqual(mockBtnReload.getAttribute('aria-pressed'), 'false');
 assert.strictEqual(mockLayerReload.classList.contains('pkm-runners-hidden'), true, '重整後圖層必須維持隱藏');
+assert.strictEqual(mockLayerReload.children.length, 0, '重整後維持關閉時圖層內應為 0 個節點');
 
-// 再點一次重新開啟
+// 再點一次重新開啟，並驗證跨重整記憶「開啟」偏好
 mockBtnReload.dispatch('click', { stopPropagation: () => {} });
 assert.strictEqual(engineReload.state.enabled, true, '再點一次應重新開啟');
 assert.strictEqual(mockStorageDOM.getItem(STORAGE_KEY), '1', '開啟狀態必須寫入 localStorage = "1"');
 assert.strictEqual(mockBtnReload.classList.contains('active'), true, '再點一次開啟後妙蛙花按鈕恢復 active 全彩光暈');
 assert.strictEqual(mockBtnReload.getAttribute('aria-pressed'), 'true');
 assert.strictEqual(mockLayerReload.classList.contains('pkm-runners-hidden'), false);
+assert.strictEqual(mockLayerReload.children.length, 11, '重新開啟後應重新掛載 11 個寶可夢節點');
 assert.notStrictEqual(engineReload.state.rafId, null, '重新開啟後必須恢復動畫迴圈');
+
+// 驗證手動開啟後重整網頁能記住開啟狀態
+const mockLayerReloadOn = createMockElement('div', 'pokemonRunnersLayer');
+const mockBtnReloadOn = createMockElement('button', 'btnPokemonRunnersToggle');
+const engineReloadOn = createPokemonRunnersEngine({
+  rng: makeSeededRng(456),
+  storage: mockStorageDOM,
+  getViewportWidth: () => 1280
+});
+engineReloadOn.init({ layerEl: mockLayerReloadOn, toggleBtnEl: mockBtnReloadOn });
+assert.strictEqual(engineReloadOn.state.enabled, true, '手動開啟後重整網頁必須記住開啟偏好');
+assert.strictEqual(mockLayerReloadOn.children.length, 11, '記憶開啟重整後應掛載 11 隻寶可夢');
 
 // 測試分頁隱藏自動省電暫停 (visibilitychange)
 global.document.hidden = true;
@@ -501,21 +541,21 @@ assert.strictEqual(venusaurIconBuf.slice(0, 4).toString('ascii'), 'RIFF', 'venus
 assert.strictEqual(venusaurIconBuf.slice(8, 12).toString('ascii'), 'WEBP', 'venusaur_toggle_icon.webp 必須為有效 WebP 格式');
 assert.ok(venusaurIconBuf.length > 5000, 'venusaur_toggle_icon.webp 檔案大小應正常');
 assert.ok(fs.existsSync(path.join(__dirname, 'assets/pkm_sprites/pkm_icon_0003.webp')), '原圖鑑妙蛙花圖檔 pkm_icon_0003.webp 必須保持完整未動');
-assert.ok(indexHtml.includes('id="pokemonRunnersLayer"'), 'index.html 必須包含 pokemonRunnersLayer 圖層容器');
+assert.ok(toggleBtnMatch[0].includes('aria-pressed="false"'), 'index.html 頂部妙蛙花按鈕預設必須為 aria-pressed="false"（關閉狀態）');
+assert.strictEqual(toggleBtnMatch[0].includes('pkm-runners-toggle-btn active'), false, 'index.html 頂部妙蛙花按鈕預設不可掛載 active 樣式');
+assert.ok(indexHtml.includes('id="pokemonRunnersLayer" class="pkm-runners-layer pkm-runners-hidden"'), 'index.html 圖層容器預設必須套用 pkm-runners-hidden 隱藏');
 assert.ok(/pokemon_runners\.js\?v=4\.101\.\d+/.test(indexHtml), 'index.html 必須載入最新版 pokemon_runners.js');
 
 assert.ok(/const CACHE_NAME = 'pokopia-cache-v4\.101\.\d+';/.test(swJs), 'sw.js CACHE_NAME 必須為最新版號');
 assert.ok(/'\.\/pokemon_runners\.js\?v=4\.101\.\d+'/.test(swJs), 'sw.js 必須預快取最新版 pokemon_runners.js');
 assert.ok(/'\.\/index\.css\?v=4\.101\.\d+'/.test(swJs), 'sw.js 必須預快取最新版 index.css');
 assert.ok(swJs.includes("'./assets/icons/venusaur_toggle_icon.webp'"), 'sw.js 必須預快取 V2 妙蛙花透明按鈕圖示');
+assert.ok(swJs.includes('ASSET_CACHE_NAME') && swJs.includes('STATIC_IMAGE_EXT_RE'), 'sw.js 必須具備動態 GIF 與圖片 Cache-First 按需快取策略');
 
 const toggleCssMatch = indexCss.match(/(?:^|\n)\.pkm-runners-toggle-btn\s*\{[\s\S]*?\}/);
 assert.ok(toggleCssMatch && /border-radius:\s*50%;/.test(toggleCssMatch[0]), '.pkm-runners-toggle-btn 必須為圓形純圖示按鈕 (border-radius: 50%)');
 const toggleImgCssMatch = indexCss.match(/(?:^|\n)\.pkm-runners-toggle-img\s*\{[\s\S]*?\}/);
 assert.ok(toggleImgCssMatch && /grayscale/.test(toggleImgCssMatch[0]) && /opacity:\s*0\./.test(toggleImgCssMatch[0]), '關閉狀態下妙蛙花圖示應呈現淡灰半透明休息效果');
-for (const pkm of POKEMON_ROSTER) {
-  assert.ok(swJs.includes(`'./${pkm.sprite}'`), `sw.js 必須預快取本地動態像素 GIF: ${pkm.sprite}`);
-}
 
 // 驗證零遮擋、像素銳利渲染與 RPG 像素對話框 CSS 規則
 const layerBlockMatch = indexCss.match(/\.pkm-runners-layer\s*\{[\s\S]*?\}/);
@@ -569,6 +609,7 @@ const engineDrag = createPokemonRunnersEngine({
   now: () => fakeNow
 });
 engineDrag.init({ layerEl: mockLayerDrag, toggleBtnEl: mockBtnDrag });
+engineDrag.setEnabled(true);
 
 const arcanine = engineDrag.state.runners.find(r => r.id === 'arcanine');
 assert.ok(arcanine && arcanine.el, '應能取得風速狗實例');

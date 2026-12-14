@@ -3272,9 +3272,15 @@
     updateFilterResultBadge(pokemons.length, categoryTotalCount, isFiltered);
 
     let hasResults = pokemons.length > 0;
+    const isCardView = state.currentView === 'card';
 
-    // Render Cards
-    DOM.habitatCardGrid.innerHTML = pokemons.map((pkm, index) => {
+    // 單視圖渲染優化：僅建立目前顯示中的視圖（卡片或表格），避免 395 隻雙倍 DOM 與圖片節點常駐記憶體
+    if (isCardView) {
+      if (DOM.habitatTableBody && DOM.habitatTableBody.innerHTML) {
+        DOM.habitatTableBody.innerHTML = '';
+      }
+      // Render Cards
+      DOM.habitatCardGrid.innerHTML = pokemons.map((pkm, index) => {
       const isChecked = !!state.pkmChecked[pkm.id];
       const specs = pkm.specialties || pkm.abilities || [];
       const specialtiesHTML = specs.map(s => {
@@ -3374,9 +3380,12 @@
         </div>
       `;
     }).join('');
-
-    // Render Table Rows
-    DOM.habitatTableBody.innerHTML = pokemons.map(pkm => {
+    } else {
+      if (DOM.habitatCardGrid && DOM.habitatCardGrid.innerHTML) {
+        DOM.habitatCardGrid.innerHTML = '';
+      }
+      // Render Table Rows
+      DOM.habitatTableBody.innerHTML = pokemons.map(pkm => {
       const isChecked = !!state.pkmChecked[pkm.id];
       const specs = pkm.specialties || pkm.abilities || [];
       const currentReg = getPokemonCurrentRegion(pkm.id);
@@ -3521,6 +3530,7 @@
         </tr>
       `;
     }).join('');
+    }
 
     // Event listeners for Pokemon checkboxes (支援勾選暫留機制，不因重新過濾導致卡片瞬間消失)
     document.querySelectorAll('.pkm-checkbox').forEach(box => {
@@ -3730,6 +3740,7 @@
     });
 
     let hasResults = habitats.length > 0;
+    const isCardView = state.currentView === 'card';
 
     const parseHabitatDetailItems = (details) => {
       if (!details || details === '—') return [];
@@ -3742,8 +3753,13 @@
       return items.length > 0 ? items : [details];
     };
 
-    // Render Cards
-    DOM.habitatCatalogCardGrid.innerHTML = habitats.map(hab => {
+    // 單視圖渲染優化：僅建立目前顯示中的棲息地視圖（卡片或表格），避免 275 筆雙倍 DOM 常駐
+    if (isCardView) {
+      if (DOM.habitatCatalogTableBody && DOM.habitatCatalogTableBody.innerHTML) {
+        DOM.habitatCatalogTableBody.innerHTML = '';
+      }
+      // Render Cards
+      DOM.habitatCatalogCardGrid.innerHTML = habitats.map(hab => {
       const pkmCount = hab.pokemons.length;
       const isAllPkmUnlocked = pkmCount > 0 && hab.pokemons.every(p => !!(state.pkmChecked && state.pkmChecked[p.id]));
       const isChecked = isAllPkmUnlocked;
@@ -3819,9 +3835,12 @@
         </div>
       `;
     }).join('');
-
-    // Render Table Rows (4 欄：棲息地、外觀、擺設條件、可吸引寶可夢)
-    DOM.habitatCatalogTableBody.innerHTML = habitats.map(hab => {
+    } else {
+      if (DOM.habitatCatalogCardGrid && DOM.habitatCatalogCardGrid.innerHTML) {
+        DOM.habitatCatalogCardGrid.innerHTML = '';
+      }
+      // Render Table Rows (4 欄：棲息地、外觀、擺設條件、可吸引寶可夢)
+      DOM.habitatCatalogTableBody.innerHTML = habitats.map(hab => {
       const pkmCount = hab.pokemons.length;
       const isAllPkmUnlocked = pkmCount > 0 && hab.pokemons.every(p => !!(state.pkmChecked && state.pkmChecked[p.id]));
       const isChecked = isAllPkmUnlocked;
@@ -3883,6 +3902,7 @@
         </tr>
       `;
     }).join('');
+    }
 
     // Event listeners for Lightbox in Catalog
     document.querySelectorAll('.hab-catalog-thumb-box[data-img], .table-hab-thumb-wrap[data-img]').forEach(el => {

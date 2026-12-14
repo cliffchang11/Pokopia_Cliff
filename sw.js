@@ -1,9 +1,11 @@
-const CACHE_NAME = 'pokopia-cache-v4.101.26';
+const CACHE_NAME = 'pokopia-cache-v4.101.27';
+const ASSET_CACHE_NAME = 'pokopia-assets-v4.101.27';
 
+// 精簡安裝期預快取：僅保留核心頁面、樣式、資料腳本與 App 圖示（圖片與動態像素 GIF 改採 Cache-First 按需快取）
 const STATIC_ASSETS = [
   './',
   './index.html',
-  './index.css?v=4.101.26',
+  './index.css?v=4.101.27',
   './data.js?v=4.101.26',
   './preferences_db.js?v=4.101.26',
   './autofarm_data.js?v=4.15.0',
@@ -21,80 +23,18 @@ const STATIC_ASSETS = [
   './venusaur80_voxel_data.js?v=4.101.1',
   './venusaur80_v2_voxel_data.js?v=4.101.1',
   './venusaur_voxel_data.js?v=4.101.1',
-  './voxel_editor.js?v=4.101.26',
-  './app.js?v=4.101.26',
-  './pokemon_runners.js?v=4.101.26',
+  './voxel_editor.js?v=4.101.27',
+  './app.js?v=4.101.27',
+  './pokemon_runners.js?v=4.101.27',
   './assets/icons/venusaur_toggle_icon.webp',
-  './assets/pkm_sprites/pkm_icon_0237.webp',
-  './assets/pkm_sprites/pkm_icon_0010.webp',
-  './assets/pkm_sprites/pkm_icon_0011.webp',
-  './assets/pkm_sprites/pkm_icon_0012.webp',
-  './assets/pkm_sprites/pkm_icon_0084.webp',
-  './assets/pkm_sprites/pkm_icon_0085.webp',
-  './assets/pkm_sprites/pkm_icon_0209.webp',
-  './assets/pkm_sprites/pkm_icon_0210.webp',
-  './assets/pkm_sprites/pkm_icon_0225.webp',
-  './assets/pkm_sprites/pkm_icon_0300.webp',
-  './assets/pkm_sprites/pkm_icon_0301.webp',
-  './assets/pkm_sprites/pkm_icon_0387.webp',
-  './assets/pkm_sprites/pkm_icon_0388.webp',
-  './assets/pkm_sprites/pkm_icon_0389.webp',
-  './assets/pkm_sprites/pkm_icon_0488.webp',
-  './assets/pkm_sprites/pkm_icon_0548.webp',
-  './assets/pkm_sprites/pkm_icon_0549.webp',
-  './assets/pkm_sprites/pkm_icon_0653.webp',
-  './assets/pkm_sprites/pkm_icon_0654.webp',
-  './assets/pkm_sprites/pkm_icon_0655.webp',
-  './assets/pkm_sprites/pkm_icon_0868.webp',
-  './assets/pkm_sprites/pkm_icon_0869.webp',
-  './assets/habitats/hab_d001.webp',
-  './assets/habitats/hab_d002.webp',
-  './assets/habitats/hab_d003.webp',
-  './assets/habitats/hab_d004.webp',
-  './assets/habitats/hab_d005.webp',
-  './assets/habitats/hab_d006.webp',
-  './assets/habitats/hab_d007.webp',
-  './assets/habitats/hab_d008.webp',
-  './assets/habitats/hab_d009.webp',
-  './assets/habitats/hab_d010.webp',
-  './assets/habitats/hab_d011.webp',
-  './assets/habitats/hab_d012.webp',
-  './assets/habitats/hab_d013.webp',
-  './assets/habitats/hab_d014.webp',
-  './assets/habitats/hab_d015.webp',
-  './assets/habitats/hab_d016.webp',
-  './assets/habitats/hab_d017.webp',
-  './assets/habitats/hab_e013.webp',
-  './assets/pkm_sprites/pkm_icon_0710.webp',
-  './assets/pkm_sprites/pkm_icon_0711.webp',
-  './assets/pkm_sprites/pkm_icon_0840.webp',
-  './assets/pkm_sprites/pkm_icon_0841.webp',
-  './assets/pkm_sprites/pkm_icon_0842.webp',
-  './assets/pkm_sprites/pkm_icon_1011.webp',
-  './assets/pkm_sprites/pkm_icon_1019.webp',
-  './assets/habitats/hab_e008.webp',
-  './assets/habitats/hab_e009.webp',
-  './assets/habitats/hab_e010.webp',
-  './assets/habitats/hab_e011.webp',
-  './assets/habitats/hab_e012.webp',
-  './assets/maps/map_bubbly_basin.jpg',
-  './assets/pkm_pixel_sprites/pkm_pixel_0001.gif',
-  './assets/pkm_pixel_sprites/pkm_pixel_0002.gif',
-  './assets/pkm_pixel_sprites/pkm_pixel_0003.gif',
-  './assets/pkm_pixel_sprites/pkm_pixel_0004.gif',
-  './assets/pkm_pixel_sprites/pkm_pixel_0007.gif',
-  './assets/pkm_pixel_sprites/pkm_pixel_0025.gif',
-  './assets/pkm_pixel_sprites/pkm_pixel_0039.gif',
-  './assets/pkm_pixel_sprites/pkm_pixel_0054.gif',
-  './assets/pkm_pixel_sprites/pkm_pixel_0058.gif',
-  './assets/pkm_pixel_sprites/pkm_pixel_0059.gif',
-  './assets/pkm_pixel_sprites/pkm_pixel_0079.gif',
   './manifest.json',
   './assets/logo.png?v=4.80.0',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',
   './assets/icons/icon-maskable-512.png'
 ];
+
+const STATIC_IMAGE_EXT_RE = /\.(?:webp|png|jpe?g|gif|svg|ico)$/i;
 
 // 支援即時接管
 self.addEventListener('message', (event) => {
@@ -103,7 +43,7 @@ self.addEventListener('message', (event) => {
   }
 });
 
-// 安裝 Service Worker：預先快取核心資源
+// 安裝 Service Worker：僅預先快取精簡核心資源，避免升級時並發搶佔頻寬
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
@@ -114,13 +54,14 @@ self.addEventListener('install', (event) => {
   );
 });
 
-// 啟動 Service Worker：清理過期舊版本快取
+// 啟動 Service Worker：清理過期舊版本快取（保留當前核心與圖片快取）
 self.addEventListener('activate', (event) => {
+  const keepCaches = new Set([CACHE_NAME, ASSET_CACHE_NAME]);
   event.waitUntil(
     caches.keys().then((keys) => {
       return Promise.all(
         keys.map((key) => {
-          if (key !== CACHE_NAME) {
+          if (!keepCaches.has(key)) {
             return caches.delete(key);
           }
         })
@@ -131,7 +72,7 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// 攔截請求：網路優先 (Network-First)，離線時無縫回退至本地快取
+// 攔截請求：靜態圖片採 Cache-First 按需快取；核心網頁與腳本採 Network-First 離線回退
 self.addEventListener('fetch', (event) => {
   const req = event.request;
 
@@ -150,6 +91,31 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // 同源靜態圖片（圖鑑 WebP、棲息地縮圖、地圖、動態像素 GIF）：Cache-First 按需快取
+  if (url.origin === self.location.origin && STATIC_IMAGE_EXT_RE.test(url.pathname)) {
+    event.respondWith(
+      caches.match(req).then((cachedRes) => {
+        if (cachedRes) return cachedRes;
+        return fetch(req).then((networkRes) => {
+          if (networkRes && networkRes.status === 200 && networkRes.type === 'basic') {
+            const resClone = networkRes.clone();
+            caches.open(ASSET_CACHE_NAME).then((cache) => {
+              cache.put(req, resClone);
+            });
+          }
+          return networkRes;
+        }).catch(() => {
+          return new Response('Offline image unavailable', {
+            status: 503,
+            statusText: 'Service Unavailable (Offline)'
+          });
+        });
+      })
+    );
+    return;
+  }
+
+  // 核心 HTML / CSS / JS：網路優先 (Network-First)，離線時無縫回退至本地快取
   event.respondWith(
     fetch(req)
       .then((networkRes) => {

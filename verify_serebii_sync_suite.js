@@ -230,20 +230,21 @@ assert.ok(indexHtml.includes('preferences_db.js?v=4.101.26'), 'index.html 必須
 assert.ok(indexCss.includes('.tag-cat-dazzling') && indexCss.includes('[data-theme="dark"] .tag-cat-dazzling'), 'index.css 必須定義亮／暗主題 .tag-cat-dazzling');
 assert.ok(indexCss.includes('.tag-specialty[data-spec="時尚"]'), 'index.css 必須定義新專長「時尚」膠囊樣式');
 
-assert.ok(/const CACHE_NAME = 'pokopia-cache-v4\.101\.26';/.test(swJs), 'sw.js CACHE_NAME 必須升級至 v4.101.26');
+assert.ok(/const CACHE_NAME = 'pokopia-cache-v4\.101\.\d+';/.test(swJs), 'sw.js CACHE_NAME 必須為最新 v4.101.x 版號');
 assert.ok(swJs.includes("'./data.js?v=4.101.26'"));
 assert.ok(swJs.includes("'./preferences_db.js?v=4.101.26'"));
+assert.ok(swJs.includes('ASSET_CACHE_NAME') && swJs.includes('STATIC_IMAGE_EXT_RE'), 'sw.js 必須具備靜態圖片 Cache-First 按需快取策略');
 
-// 驗證全部 21 張新角色圖 + 18 張新棲息地縮圖 + 戰舞郎皆在 sw.js 快取中
+// 驗證全部 21 張新角色圖 + 18 張新棲息地縮圖 + 戰舞郎皆存在本地檔案系統
 for (const p of [delibird, ...dazPkms]) {
-  assert.ok(swJs.includes(`'./${p.sprite}'`), `sw.js 必須預快取: ${p.sprite}`);
+  assert.ok(fs.existsSync(path.join(__dirname, p.sprite)), `本地必須存在: ${p.sprite}`);
 }
 for (const hid of newHabIds) {
   const h = habById.get(hid);
-  assert.ok(swJs.includes(`'./${h.image}'`), `sw.js 必須預快取: ${h.image}`);
+  assert.ok(fs.existsSync(path.join(__dirname, h.image)), `本地必須存在: ${h.image}`);
 }
-assert.ok(swJs.includes("'./assets/pkm_sprites/pkm_icon_0237.webp'"), 'sw.js 必須快取正向戰舞郎');
-console.log('  ✓ PASS: 5.1 HTML / CSS / SW (v4.101.26) 完整對齊，全部 39 張新圖檔全數預快取');
+assert.ok(fs.existsSync(path.join(__dirname, 'assets/pkm_sprites/pkm_icon_0237.webp')), '本地必須存在正向戰舞郎');
+console.log('  ✓ PASS: 5.1 HTML / CSS / SW 完整對齊，全部 39 張新圖檔實體就緒並由 SW 按需快取');
 
 console.log('\n======================================================================');
 console.log('🎉 Pokopia Serebii 12/14 最新進度同步 (v4.101.26) — 全部 5 大測試組 100% PASS！');
