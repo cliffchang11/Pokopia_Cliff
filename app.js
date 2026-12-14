@@ -132,6 +132,7 @@
     '瞬間移動': '🌀',
     '回收利用': '♻️',
     '擦亮': '✨',
+    '時尚': '🎀',
     '收納': '🗃️',
     '爆炸': '💥',
     '收藏家': '💎',
@@ -176,8 +177,8 @@
     selectedSpecialtyFilter: 'all',
     selectedUnlockFilter: 'all',
     selectedRegionFilter: 'all',
-    selectedPkmCategory: 'all',   // 'all' | 'main' | 'event' | 'underwater'
-    selectedHabCategory: 'all',   // 'all' | 'main' | 'event' | 'underwater'
+    selectedPkmCategory: 'all',   // 'all' | 'main' | 'event' | 'underwater' | 'dazzling'
+    selectedHabCategory: 'all',   // 'all' | 'main' | 'event' | 'underwater' | 'dazzling'
     catChecked: loadProgress(STORAGE_KEY_CAT),
     pkmChecked: loadProgress(STORAGE_KEY_PKM),
     habChecked: loadProgress(STORAGE_KEY_HAB),
@@ -2609,23 +2610,31 @@
     }
   }
 
-  // Update Category Select Options dynamically based on active tab
+  // Update Category Select Options dynamically based on active tab & live data counts
   function updateCategoryFilterOptions() {
     if (!DOM.categoryFilter) return;
     if (state.currentTab === 'habitat') {
+      const pkms = (window.POKOPIA_DATA && window.POKOPIA_DATA.pokemons) || [];
+      const counts = { all: pkms.length, main: 0, event: 0, underwater: 0, dazzling: 0 };
+      pkms.forEach(p => { if (counts[p.category] !== undefined) counts[p.category]++; });
       DOM.categoryFilter.innerHTML = `
-        <option value="all">全部 (367)</option>
-        <option value="main">主圖鑑 (308)</option>
-        <option value="event">活動 (7)</option>
-        <option value="underwater">海底 (52)</option>
+        <option value="all">全部 (${counts.all})</option>
+        <option value="main">主圖鑑 (${counts.main})</option>
+        <option value="event">活動 (${counts.event})</option>
+        <option value="underwater">海底 (${counts.underwater})</option>
+        <option value="dazzling">閃耀 (${counts.dazzling})</option>
       `;
       DOM.categoryFilter.value = state.selectedPkmCategory || 'all';
     } else if (state.currentTab === 'habitatCatalog') {
+      const habs = (window.POKOPIA_DATA && window.POKOPIA_DATA.habitats) || [];
+      const counts = { all: habs.length, main: 0, event: 0, underwater: 0, dazzling: 0 };
+      habs.forEach(h => { if (counts[h.category] !== undefined) counts[h.category]++; });
       DOM.categoryFilter.innerHTML = `
-        <option value="all">全部 (252)</option>
-        <option value="main">主棲息地 (209)</option>
-        <option value="event">活動棲息地 (7)</option>
-        <option value="underwater">海底棲息地 (36)</option>
+        <option value="all">全部 (${counts.all})</option>
+        <option value="main">主棲息地 (${counts.main})</option>
+        <option value="event">活動棲息地 (${counts.event})</option>
+        <option value="underwater">海底棲息地 (${counts.underwater})</option>
+        <option value="dazzling">閃耀棲息地 (${counts.dazzling})</option>
       `;
       DOM.categoryFilter.value = state.selectedHabCategory || 'all';
     }

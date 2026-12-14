@@ -1077,6 +1077,17 @@ body {
   display: inline-block;
 }
 
+.tag-cat-dazzling {
+  background: linear-gradient(135deg, rgba(244, 114, 182, 0.16) 0%, rgba(251, 191, 36, 0.16) 100%);
+  color: #be185d;
+  border: 0.0625rem solid rgba(236, 72, 153, 0.32);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.1250rem 0.4375rem;
+  border-radius: 0.3750rem;
+  display: inline-block;
+}
+
 [data-theme="dark"] .tag-cat-main {
   background: rgba(16, 185, 129, 0.2);
   color: #34d399;
@@ -1093,6 +1104,12 @@ body {
   background: rgba(14, 165, 233, 0.2);
   color: #38bdf8;
   border-color: rgba(56, 189, 248, 0.3);
+}
+
+[data-theme="dark"] .tag-cat-dazzling {
+  background: linear-gradient(135deg, rgba(244, 114, 182, 0.22) 0%, rgba(251, 191, 36, 0.2) 100%);
+  color: #f9a8d4;
+  border-color: rgba(244, 114, 182, 0.42);
 }
 
 .card-number-group {
@@ -2037,6 +2054,11 @@ body {
   color: #fef3c7;
   border-color: rgba(252, 211, 77, 0.45);
 }
+.tag-specialty[data-spec="時尚"] {
+  background: rgba(236, 72, 153, 0.24);
+  color: #fce7f3;
+  border-color: rgba(244, 114, 182, 0.48);
+}
 
 /* ==========================================================================
    Light Theme High-Contrast Tags (選項 A: 柔和淡彩底 + 高對比深色文字)
@@ -2180,6 +2202,12 @@ body {
   background: #fef3c7;
   color: #92400e;
   border-color: #fde68a;
+}
+:root:not([data-theme="dark"]) .tag-specialty[data-spec="時尚"],
+:root[data-theme="light"] .tag-specialty[data-spec="時尚"] {
+  background: #fce7f3;
+  color: #9d174d;
+  border-color: #f9a8d4;
 }
 :root:not([data-theme="dark"]) .tag-specialty[data-spec="DJ"],
 :root[data-theme="light"] .tag-specialty[data-spec="DJ"] {

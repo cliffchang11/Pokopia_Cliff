@@ -11513,6 +11513,39 @@ window.POKOPIA_DATA = {
       "habitat2_img": ""
     },
     {
+      "id": "pkm_s1_323",
+      "category": "event",
+      "categoryName": "活動",
+      "number": "No. 015",
+      "raw_number": 15,
+      "order": 394,
+      "name": "信使鳥",
+      "name_en": "Delibird",
+      "sprite": "assets/pkm_sprites/pkm_icon_0225.webp",
+      "abilities": [
+        "收納"
+      ],
+      "specialties": [
+        "收納"
+      ],
+      "environment": "❄️ 涼爽",
+      "favorites": [
+        "能感受水的",
+        "能感受風的",
+        "閃亮亮的",
+        "像食物的",
+        "大家一起用的",
+        "酸酸的"
+      ],
+      "relatedCategory": "cat4 / cat5",
+      "habitat1": "聖誕送禮雪橇 - 雪橇 x 1 驚角鹿擺飾 x 2",
+      "habitat1_id": "hab_e013",
+      "habitat1_img": "assets/habitats/hab_e013.webp",
+      "habitat2": "無特別需求",
+      "habitat2_id": "",
+      "habitat2_img": ""
+    },
+    {
       "id": "pkm_s2_1",
       "number": "No. 001",
       "name": "大舌貝",
@@ -13297,6 +13330,684 @@ window.POKOPIA_DATA = {
       "categoryName": "海底",
       "raw_number": 50,
       "order": 366
+    },
+    {
+      "id": "pkm_s3_1",
+      "category": "dazzling",
+      "categoryName": "閃耀",
+      "number": "No. 001",
+      "raw_number": 1,
+      "order": 374,
+      "name": "綠毛蟲",
+      "name_en": "Caterpie",
+      "sprite": "assets/pkm_sprites/pkm_icon_0010.webp",
+      "abilities": [
+        "亂撒"
+      ],
+      "specialties": [
+        "亂撒"
+      ],
+      "environment": "☀️ 明亮",
+      "favorites": [
+        "能感受大自然的",
+        "木製的",
+        "觀賞用的",
+        "能感受土的",
+        "像食物的",
+        "澀澀的"
+      ],
+      "relatedCategory": "cat4 / cat5",
+      "habitat1": "時尚花圃 - 可愛的花 x 4",
+      "habitat1_id": "hab_d001",
+      "habitat1_img": "assets/habitats/hab_d001.webp",
+      "habitat2": "無特別需求",
+      "habitat2_id": "",
+      "habitat2_img": ""
+    },
+    {
+      "id": "pkm_s3_2",
+      "category": "dazzling",
+      "categoryName": "閃耀",
+      "number": "No. 002",
+      "raw_number": 2,
+      "order": 375,
+      "name": "鐵甲蛹",
+      "name_en": "Metapod",
+      "sprite": "assets/pkm_sprites/pkm_icon_0011.webp",
+      "abilities": [
+        "亂撒"
+      ],
+      "specialties": [
+        "亂撒"
+      ],
+      "environment": "☀️ 明亮",
+      "favorites": [
+        "能感受大自然的",
+        "木製的",
+        "觀賞用的",
+        "會搖晃的",
+        "方方的",
+        "苦苦的"
+      ],
+      "relatedCategory": "cat4 / cat5",
+      "habitat1": "樹蔭下的時尚花圃 - 樹 x 1 可愛的花 x 4",
+      "habitat1_id": "hab_d002",
+      "habitat1_img": "assets/habitats/hab_d002.webp",
+      "habitat2": "無特別需求",
+      "habitat2_id": "",
+      "habitat2_img": ""
+    },
+    {
+      "id": "pkm_s3_3",
+      "category": "dazzling",
+      "categoryName": "閃耀",
+      "number": "No. 003",
+      "raw_number": 3,
+      "order": 376,
+      "name": "巴大蝶",
+      "name_en": "Butterfree",
+      "sprite": "assets/pkm_sprites/pkm_icon_0012.webp",
+      "abilities": [
+        "亂撒"
+      ],
+      "specialties": [
+        "亂撒"
+      ],
+      "environment": "☀️ 明亮",
+      "favorites": [
+        "能感受大自然的",
+        "木製的",
+        "花朵綻放的",
+        "可愛的",
+        "色彩繽紛的",
+        "酸酸的"
+      ],
+      "relatedCategory": "cat4 / cat5",
+      "habitat1": "花間音樂會 - 可愛的花 x 4 直立式麥克風 x 1 三角鋼琴 x 1 椅子（寬） x 1",
+      "habitat1_id": "hab_d004",
+      "habitat1_img": "assets/habitats/hab_d004.webp",
+      "habitat2": "無特別需求",
+      "habitat2_id": "",
+      "habitat2_img": ""
+    },
+    {
+      "id": "pkm_s3_4",
+      "category": "dazzling",
+      "categoryName": "閃耀",
+      "number": "No. 004",
+      "raw_number": 4,
+      "order": 377,
+      "name": "嘟嘟",
+      "name_en": "Doduo",
+      "sprite": "assets/pkm_sprites/pkm_icon_0084.webp",
+      "abilities": [
+        "找東西"
+      ],
+      "specialties": [
+        "找東西"
+      ],
+      "environment": "🔥 溫暖",
+      "favorites": [
+        "柔軟的",
+        "能感受風的",
+        "大家一起用的",
+        "圓滾滾的",
+        "交通工具",
+        "酸酸的"
+      ],
+      "relatedCategory": "cat4 / cat5",
+      "habitat1": "氣球藝術展區 - 氣球 x 2 桌子（任意） x 1 氣球藝術 x 1",
+      "habitat1_id": "hab_d013",
+      "habitat1_img": "assets/habitats/hab_d013.webp",
+      "habitat2": "無特別需求",
+      "habitat2_id": "",
+      "habitat2_img": ""
+    },
+    {
+      "id": "pkm_s3_5",
+      "category": "dazzling",
+      "categoryName": "閃耀",
+      "number": "No. 005",
+      "raw_number": 5,
+      "order": 378,
+      "name": "嘟嘟利",
+      "name_en": "Dodrio",
+      "sprite": "assets/pkm_sprites/pkm_icon_0085.webp",
+      "abilities": [
+        "找東西",
+        "飛翔"
+      ],
+      "specialties": [
+        "找東西",
+        "飛翔"
+      ],
+      "environment": "🔥 溫暖",
+      "favorites": [
+        "柔軟的",
+        "能感受風的",
+        "大家一起用的",
+        "圓滾滾的",
+        "集聚在一起的",
+        "辣辣的"
+      ],
+      "relatedCategory": "cat4 / cat5",
+      "habitat1": "飾品展覽會 - 展示台 x 3 飾品展示架 x 3",
+      "habitat1_id": "hab_d014",
+      "habitat1_img": "assets/habitats/hab_d014.webp",
+      "habitat2": "無特別需求",
+      "habitat2_id": "",
+      "habitat2_img": ""
+    },
+    {
+      "id": "pkm_s3_6",
+      "category": "dazzling",
+      "categoryName": "閃耀",
+      "number": "No. 006",
+      "raw_number": 6,
+      "order": 379,
+      "name": "布魯",
+      "name_en": "Snubbull",
+      "sprite": "assets/pkm_sprites/pkm_icon_0209.webp",
+      "abilities": [
+        "找東西"
+      ],
+      "specialties": [
+        "找東西"
+      ],
+      "environment": "☀️ 明亮",
+      "favorites": [
+        "可愛的",
+        "色彩繽紛的",
+        "布製的",
+        "容器",
+        "遊戲區",
+        "辣辣的"
+      ],
+      "relatedCategory": "cat4 / cat5",
+      "habitat1": "安心入睡準備區 - 日式被褥 x 1 摺好的襯衫 x 1 鬧鐘 x 1",
+      "habitat1_id": "hab_d005",
+      "habitat1_img": "assets/habitats/hab_d005.webp",
+      "habitat2": "無特別需求",
+      "habitat2_id": "",
+      "habitat2_img": ""
+    },
+    {
+      "id": "pkm_s3_7",
+      "category": "dazzling",
+      "categoryName": "閃耀",
+      "number": "No. 007",
+      "raw_number": 7,
+      "order": 380,
+      "name": "布魯皇",
+      "name_en": "Granbull",
+      "sprite": "assets/pkm_sprites/pkm_icon_0210.webp",
+      "abilities": [
+        "找東西",
+        "碾壓"
+      ],
+      "specialties": [
+        "找東西",
+        "碾壓"
+      ],
+      "environment": "☀️ 明亮",
+      "favorites": [
+        "可愛的",
+        "色彩繽紛的",
+        "布製的",
+        "容器",
+        "像食物的",
+        "辣辣的"
+      ],
+      "relatedCategory": "cat4 / cat5",
+      "habitat1": "微風放鬆空間 - 日式被褥 x 1 復古電視 x 1 電風扇 x 1",
+      "habitat1_id": "hab_d006",
+      "habitat1_img": "assets/habitats/hab_d006.webp",
+      "habitat2": "無特別需求",
+      "habitat2_id": "",
+      "habitat2_img": ""
+    },
+    {
+      "id": "pkm_s3_8",
+      "category": "dazzling",
+      "categoryName": "閃耀",
+      "number": "No. 008",
+      "raw_number": 8,
+      "order": 381,
+      "name": "向尾喵",
+      "name_en": "Skitty",
+      "sprite": "assets/pkm_sprites/pkm_icon_0300.webp",
+      "abilities": [
+        "帶動氣氛"
+      ],
+      "specialties": [
+        "帶動氣氛"
+      ],
+      "environment": "☀️ 明亮",
+      "favorites": [
+        "柔軟的",
+        "可愛的",
+        "會搖晃的",
+        "會旋轉的",
+        "會發出聲響的",
+        "酸酸的"
+      ],
+      "relatedCategory": "cat4 / cat5",
+      "habitat1": "愛心拍照景點 - 發光愛心 x 1 椅子（寬） x 1 海濱花朵 x 2",
+      "habitat1_id": "hab_d010",
+      "habitat1_img": "assets/habitats/hab_d010.webp",
+      "habitat2": "無特別需求",
+      "habitat2_id": "",
+      "habitat2_img": ""
+    },
+    {
+      "id": "pkm_s3_9",
+      "category": "dazzling",
+      "categoryName": "閃耀",
+      "number": "No. 009",
+      "raw_number": 9,
+      "order": 382,
+      "name": "優雅貓",
+      "name_en": "Delcatty",
+      "sprite": "assets/pkm_sprites/pkm_icon_0301.webp",
+      "abilities": [
+        "帶動氣氛",
+        "找東西"
+      ],
+      "specialties": [
+        "帶動氣氛",
+        "找東西"
+      ],
+      "environment": "☀️ 明亮",
+      "favorites": [
+        "柔軟的",
+        "可愛的",
+        "整潔的",
+        "像食物的",
+        "觀賞用的",
+        "澀澀的"
+      ],
+      "relatedCategory": "cat4 / cat5",
+      "habitat1": "軟綿綿遊戲區 - 靠墊床 x 1 軟綿綿骰子 x 1 玩偶（任意） x 1 寶可夢玩具 x 1",
+      "habitat1_id": "hab_d012",
+      "habitat1_img": "assets/habitats/hab_d012.webp",
+      "habitat2": "無特別需求",
+      "habitat2_id": "",
+      "habitat2_img": ""
+    },
+    {
+      "id": "pkm_s3_10",
+      "category": "dazzling",
+      "categoryName": "閃耀",
+      "number": "No. 010",
+      "raw_number": 10,
+      "order": 383,
+      "name": "草苗龜",
+      "name_en": "Turtwig",
+      "sprite": "assets/pkm_sprites/pkm_icon_0387.webp",
+      "abilities": [
+        "栽培"
+      ],
+      "specialties": [
+        "栽培"
+      ],
+      "environment": "💧 潮濕",
+      "favorites": [
+        "能感受大自然的",
+        "木製的",
+        "能感受土的",
+        "能感受水的",
+        "石製的",
+        "澀澀的"
+      ],
+      "relatedCategory": "cat4 / cat5",
+      "habitat1": "時尚花圃 - 可愛的花 x 4",
+      "habitat1_id": "hab_d001",
+      "habitat1_img": "assets/habitats/hab_d001.webp",
+      "habitat2": "無特別需求",
+      "habitat2_id": "",
+      "habitat2_img": ""
+    },
+    {
+      "id": "pkm_s3_11",
+      "category": "dazzling",
+      "categoryName": "閃耀",
+      "number": "No. 011",
+      "raw_number": 11,
+      "order": 384,
+      "name": "樹林龜",
+      "name_en": "Grotle",
+      "sprite": "assets/pkm_sprites/pkm_icon_0388.webp",
+      "abilities": [
+        "栽培",
+        "碾壓"
+      ],
+      "specialties": [
+        "栽培",
+        "碾壓"
+      ],
+      "environment": "💧 潮濕",
+      "favorites": [
+        "能感受大自然的",
+        "木製的",
+        "能感受土的",
+        "能感受水的",
+        "石製的",
+        "苦苦的"
+      ],
+      "relatedCategory": "cat4 / cat5",
+      "habitat1": "水邊時尚花圃 - 可愛的花 x 4 水 x 1",
+      "habitat1_id": "hab_d003",
+      "habitat1_img": "assets/habitats/hab_d003.webp",
+      "habitat2": "無特別需求",
+      "habitat2_id": "",
+      "habitat2_img": ""
+    },
+    {
+      "id": "pkm_s3_12",
+      "category": "dazzling",
+      "categoryName": "閃耀",
+      "number": "No. 012",
+      "raw_number": 12,
+      "order": 385,
+      "name": "土台龜",
+      "name_en": "Torterra",
+      "sprite": "assets/pkm_sprites/pkm_icon_0389.webp",
+      "abilities": [
+        "栽培",
+        "重踏"
+      ],
+      "specialties": [
+        "栽培",
+        "重踏"
+      ],
+      "environment": "💧 潮濕",
+      "favorites": [
+        "能感受大自然的",
+        "木製的",
+        "能感受土的",
+        "能感受水的",
+        "建設",
+        "澀澀的"
+      ],
+      "relatedCategory": "cat4 / cat5",
+      "habitat1": "侘寂和風空間 - 展示台 x 1 土台龜盆栽 x 1 簡約坐墊 x 1 掛軸 x 1",
+      "habitat1_id": "hab_d016",
+      "habitat1_img": "assets/habitats/hab_d016.webp",
+      "habitat2": "無特別需求",
+      "habitat2_id": "",
+      "habitat2_img": ""
+    },
+    {
+      "id": "pkm_s3_13",
+      "category": "dazzling",
+      "categoryName": "閃耀",
+      "number": "No. 013",
+      "raw_number": 13,
+      "order": 386,
+      "name": "百合根娃娃",
+      "name_en": "Petilil",
+      "sprite": "assets/pkm_sprites/pkm_icon_0548.webp",
+      "abilities": [
+        "栽培"
+      ],
+      "specialties": [
+        "栽培"
+      ],
+      "environment": "💧 潮濕",
+      "favorites": [
+        "能感受大自然的",
+        "花朵綻放的",
+        "能感受土的",
+        "能感受水的",
+        "圓滾滾的",
+        "甜甜的"
+      ],
+      "relatedCategory": "cat4 / cat5",
+      "habitat1": "叭噗小火車軌道 - 玩具火車組 x 1 按壓式喇叭 x 1 積木 x 1",
+      "habitat1_id": "hab_d011",
+      "habitat1_img": "assets/habitats/hab_d011.webp",
+      "habitat2": "無特別需求",
+      "habitat2_id": "",
+      "habitat2_img": ""
+    },
+    {
+      "id": "pkm_s3_14",
+      "category": "dazzling",
+      "categoryName": "閃耀",
+      "number": "No. 014",
+      "raw_number": 14,
+      "order": 387,
+      "name": "裙兒小姐",
+      "name_en": "Lilligant",
+      "sprite": "assets/pkm_sprites/pkm_icon_0549.webp",
+      "abilities": [
+        "栽培",
+        "交易"
+      ],
+      "specialties": [
+        "栽培",
+        "交易"
+      ],
+      "environment": "💧 潮濕",
+      "favorites": [
+        "能感受大自然的",
+        "花朵綻放的",
+        "能感受土的",
+        "豪華的",
+        "整潔的",
+        "酸酸的"
+      ],
+      "relatedCategory": "cat4 / cat5",
+      "habitat1": "更衣室與服飾架 - 更衣室 x 1 掛衣架 x 1",
+      "habitat1_id": "hab_d009",
+      "habitat1_img": "assets/habitats/hab_d009.webp",
+      "habitat2": "無特別需求",
+      "habitat2_id": "",
+      "habitat2_img": ""
+    },
+    {
+      "id": "pkm_s3_15",
+      "category": "dazzling",
+      "categoryName": "閃耀",
+      "number": "No. 015",
+      "raw_number": 15,
+      "order": 388,
+      "name": "火狐狸",
+      "name_en": "Fennekin",
+      "sprite": "assets/pkm_sprites/pkm_icon_0653.webp",
+      "abilities": [
+        "點火"
+      ],
+      "specialties": [
+        "點火"
+      ],
+      "environment": "🔥 溫暖",
+      "favorites": [
+        "能感受火的",
+        "可愛的",
+        "細長的",
+        "木製的",
+        "遊戲區",
+        "甜甜的"
+      ],
+      "relatedCategory": "cat4 / cat5",
+      "habitat1": "成熟風梳妝台 - 書包 x 1 梳妝台（任意） x 1 椅子（任意） x 1",
+      "habitat1_id": "hab_d008",
+      "habitat1_img": "assets/habitats/hab_d008.webp",
+      "habitat2": "無特別需求",
+      "habitat2_id": "",
+      "habitat2_img": ""
+    },
+    {
+      "id": "pkm_s3_16",
+      "category": "dazzling",
+      "categoryName": "閃耀",
+      "number": "No. 016",
+      "raw_number": 16,
+      "order": 389,
+      "name": "長尾火狐",
+      "name_en": "Braixen",
+      "sprite": "assets/pkm_sprites/pkm_icon_0654.webp",
+      "abilities": [
+        "點火",
+        "交易"
+      ],
+      "specialties": [
+        "點火",
+        "交易"
+      ],
+      "environment": "🔥 溫暖",
+      "favorites": [
+        "能感受火的",
+        "奇妙的",
+        "細長的",
+        "木製的",
+        "容器",
+        "辣辣的"
+      ],
+      "relatedCategory": "cat4 / cat5",
+      "habitat1": "更衣室與服飾架 - 更衣室 x 1 掛衣架 x 1",
+      "habitat1_id": "hab_d009",
+      "habitat1_img": "assets/habitats/hab_d009.webp",
+      "habitat2": "無特別需求",
+      "habitat2_id": "",
+      "habitat2_img": ""
+    },
+    {
+      "id": "pkm_s3_17",
+      "category": "dazzling",
+      "categoryName": "閃耀",
+      "number": "No. 017",
+      "raw_number": 17,
+      "order": 390,
+      "name": "妖火紅狐",
+      "name_en": "Delphox",
+      "sprite": "assets/pkm_sprites/pkm_icon_0655.webp",
+      "abilities": [
+        "點火",
+        "分類"
+      ],
+      "specialties": [
+        "點火",
+        "分類"
+      ],
+      "environment": "🔥 溫暖",
+      "favorites": [
+        "能感受火的",
+        "奇妙的",
+        "細長的",
+        "木製的",
+        "艱深難懂的",
+        "苦苦的"
+      ],
+      "relatedCategory": "cat4 / cat5",
+      "habitat1": "神秘魔術秀 - 魔術箱 x 1 造霧機 x 2",
+      "habitat1_id": "hab_d015",
+      "habitat1_img": "assets/habitats/hab_d015.webp",
+      "habitat2": "無特別需求",
+      "habitat2_id": "",
+      "habitat2_img": ""
+    },
+    {
+      "id": "pkm_s3_18",
+      "category": "dazzling",
+      "categoryName": "閃耀",
+      "number": "No. 018",
+      "raw_number": 18,
+      "order": 391,
+      "name": "小仙奶",
+      "name_en": "Milcery",
+      "sprite": "assets/pkm_sprites/pkm_icon_0868.webp",
+      "abilities": [
+        "亂撒"
+      ],
+      "specialties": [
+        "亂撒"
+      ],
+      "environment": "☀️ 明亮",
+      "favorites": [
+        "可愛的",
+        "柔軟的",
+        "閃亮亮的",
+        "像食物的",
+        "有玻璃的",
+        "甜甜的"
+      ],
+      "relatedCategory": "cat4 / cat5",
+      "habitat1": "滿滿甜點樂園 - 甜點床鋪 x 1 甜點桌子 x 1 甜點椅子 x 1",
+      "habitat1_id": "hab_d017",
+      "habitat1_img": "assets/habitats/hab_d017.webp",
+      "habitat2": "無特別需求",
+      "habitat2_id": "",
+      "habitat2_img": ""
+    },
+    {
+      "id": "pkm_s3_19",
+      "category": "dazzling",
+      "categoryName": "閃耀",
+      "number": "No. 019",
+      "raw_number": 19,
+      "order": 392,
+      "name": "霜奶仙",
+      "name_en": "Alcremie",
+      "sprite": "assets/pkm_sprites/pkm_icon_0869.webp",
+      "abilities": [
+        "時尚"
+      ],
+      "specialties": [
+        "時尚"
+      ],
+      "environment": "☀️ 明亮",
+      "favorites": [
+        "可愛的",
+        "豪華的",
+        "大家一起用的",
+        "閃亮亮的",
+        "象徵",
+        "甜甜的"
+      ],
+      "relatedCategory": "cat4 / cat5",
+      "habitat1": "飾品專賣店 - 書包 x 1 桌子（任意） x 4",
+      "habitat1_id": "hab_d007",
+      "habitat1_img": "assets/habitats/hab_d007.webp",
+      "habitat2": "無特別需求",
+      "habitat2_id": "",
+      "habitat2_img": ""
+    },
+    {
+      "id": "pkm_s3_20",
+      "category": "dazzling",
+      "categoryName": "閃耀",
+      "number": "No. 020",
+      "raw_number": 20,
+      "order": 393,
+      "name": "克雷色利亞",
+      "name_en": "Cresselia",
+      "sprite": "assets/pkm_sprites/pkm_icon_0488.webp",
+      "abilities": [
+        "分類",
+        "帶動氣氛"
+      ],
+      "specialties": [
+        "分類",
+        "帶動氣氛"
+      ],
+      "environment": "🌙 黑暗",
+      "favorites": [
+        "奇妙的",
+        "閃亮亮的",
+        "有玻璃的",
+        "有文字的",
+        "象徵",
+        "澀澀的"
+      ],
+      "relatedCategory": "cat4 / cat5",
+      "habitat1": "無特別需求",
+      "habitat1_id": "",
+      "habitat1_img": "",
+      "habitat2": "無特別需求",
+      "habitat2_id": "",
+      "habitat2_img": ""
     }
   ],
   "habitats": [
@@ -19154,6 +19865,27 @@ window.POKOPIA_DATA = {
       "categoryName": "活動棲息地"
     },
     {
+      "id": "hab_e013",
+      "official_id": "E013",
+      "name": "聖誕送禮雪橇",
+      "zh_name": "聖誕送禮雪橇",
+      "en_name": "Present delivery",
+      "desc": "備好雪橇與驚角鹿擺飾，準備將滿滿的禮物送給大家！",
+      "details": "雪橇 x 1 驚角鹿擺飾 x 2",
+      "image": "assets/habitats/hab_e013.webp",
+      "environment": "❄️ 涼爽",
+      "pokemons": [
+        {
+          "id": "pkm_s1_323",
+          "number": "No. 015",
+          "name": "信使鳥",
+          "sprite": "assets/pkm_sprites/pkm_icon_0225.webp"
+        }
+      ],
+      "category": "event",
+      "categoryName": "活動棲息地"
+    },
+    {
       "id": "hab_b001",
       "official_id": "B001",
       "name": "海底的草叢",
@@ -20111,6 +20843,375 @@ window.POKOPIA_DATA = {
       ],
       "category": "underwater",
       "categoryName": "海底棲息地"
+    },
+    {
+      "id": "hab_d001",
+      "official_id": "D001",
+      "name": "時尚花圃",
+      "zh_name": "時尚花圃",
+      "en_name": "Stylish flower bed",
+      "desc": "盛開著許多可愛花朵的繽紛花田，洋溢著時髦氣息。",
+      "details": "可愛的花 x 4",
+      "image": "assets/habitats/hab_d001.webp",
+      "environment": "☀️ 明亮",
+      "pokemons": [
+        {
+          "id": "pkm_s3_10",
+          "number": "No. 010",
+          "name": "草苗龜",
+          "sprite": "assets/pkm_sprites/pkm_icon_0387.webp"
+        },
+        {
+          "id": "pkm_s3_1",
+          "number": "No. 001",
+          "name": "綠毛蟲",
+          "sprite": "assets/pkm_sprites/pkm_icon_0010.webp"
+        }
+      ],
+      "category": "dazzling",
+      "categoryName": "閃耀棲息地"
+    },
+    {
+      "id": "hab_d002",
+      "official_id": "D002",
+      "name": "樹蔭下的時尚花圃",
+      "zh_name": "樹蔭下的時尚花圃",
+      "en_name": "Tree-shaded stylish flower bed",
+      "desc": "可愛的花朵在涼爽樹蔭下時髦地綻放著。",
+      "details": "樹 x 1 可愛的花 x 4",
+      "image": "assets/habitats/hab_d002.webp",
+      "environment": "☀️ 明亮",
+      "pokemons": [
+        {
+          "id": "pkm_s3_2",
+          "number": "No. 002",
+          "name": "鐵甲蛹",
+          "sprite": "assets/pkm_sprites/pkm_icon_0011.webp"
+        }
+      ],
+      "category": "dazzling",
+      "categoryName": "閃耀棲息地"
+    },
+    {
+      "id": "hab_d003",
+      "official_id": "D003",
+      "name": "水邊時尚花圃",
+      "zh_name": "水邊時尚花圃",
+      "en_name": "Hydrated stylish flowers",
+      "desc": "盛開在水畔的可愛花田，隨手一拍都像畫一樣迷人。",
+      "details": "可愛的花 x 4 水 x 1",
+      "image": "assets/habitats/hab_d003.webp",
+      "environment": "💧 潮濕",
+      "pokemons": [
+        {
+          "id": "pkm_s3_11",
+          "number": "No. 011",
+          "name": "樹林龜",
+          "sprite": "assets/pkm_sprites/pkm_icon_0388.webp"
+        }
+      ],
+      "category": "dazzling",
+      "categoryName": "閃耀棲息地"
+    },
+    {
+      "id": "hab_d004",
+      "official_id": "D004",
+      "name": "花間音樂會",
+      "zh_name": "花間音樂會",
+      "en_name": "Flowery concert",
+      "desc": "在滿是可愛花朵的舞台上，讓動聽的歌聲迴盪四周。",
+      "details": "可愛的花 x 4 直立式麥克風 x 1 三角鋼琴 x 1 椅子（寬） x 1",
+      "image": "assets/habitats/hab_d004.webp",
+      "environment": "☀️ 明亮",
+      "pokemons": [
+        {
+          "id": "pkm_s3_3",
+          "number": "No. 003",
+          "name": "巴大蝶",
+          "sprite": "assets/pkm_sprites/pkm_icon_0012.webp"
+        }
+      ],
+      "category": "dazzling",
+      "categoryName": "閃耀棲息地"
+    },
+    {
+      "id": "hab_d005",
+      "official_id": "D005",
+      "name": "安心入睡準備區",
+      "zh_name": "安心入睡準備區",
+      "en_name": "Ready for night-night",
+      "desc": "鬧鐘調好了、明天要穿的衣服也準備妥當，今晚可以安心睡個好覺！",
+      "details": "日式被褥 x 1 摺好的襯衫 x 1 鬧鐘 x 1",
+      "image": "assets/habitats/hab_d005.webp",
+      "environment": "☀️ 明亮",
+      "pokemons": [
+        {
+          "id": "pkm_s3_6",
+          "number": "No. 006",
+          "name": "布魯",
+          "sprite": "assets/pkm_sprites/pkm_icon_0209.webp"
+        }
+      ],
+      "category": "dazzling",
+      "categoryName": "閃耀棲息地"
+    },
+    {
+      "id": "hab_d006",
+      "official_id": "D006",
+      "name": "微風放鬆空間",
+      "zh_name": "微風放鬆空間",
+      "en_name": "Breezy relaxation zone",
+      "desc": "吹著電風扇悠閒放鬆，寶可夢們還會被電視節目吸引住目光。",
+      "details": "日式被褥 x 1 復古電視 x 1 電風扇 x 1",
+      "image": "assets/habitats/hab_d006.webp",
+      "environment": "☀️ 明亮",
+      "pokemons": [
+        {
+          "id": "pkm_s3_7",
+          "number": "No. 007",
+          "name": "布魯皇",
+          "sprite": "assets/pkm_sprites/pkm_icon_0210.webp"
+        }
+      ],
+      "category": "dazzling",
+      "categoryName": "閃耀棲息地"
+    },
+    {
+      "id": "hab_d007",
+      "official_id": "D007",
+      "name": "飾品專賣店",
+      "zh_name": "飾品專賣店",
+      "en_name": "Accessory shop",
+      "desc": "熱愛時尚的寶可夢會在這裡展示各種精巧可愛的飾品！",
+      "details": "書包 x 1 桌子（任意） x 4",
+      "image": "assets/habitats/hab_d007.webp",
+      "environment": "☀️ 明亮",
+      "pokemons": [
+        {
+          "id": "pkm_s3_19",
+          "number": "No. 019",
+          "name": "霜奶仙",
+          "sprite": "assets/pkm_sprites/pkm_icon_0869.webp"
+        }
+      ],
+      "category": "dazzling",
+      "categoryName": "閃耀棲息地"
+    },
+    {
+      "id": "hab_d008",
+      "official_id": "D008",
+      "name": "成熟風梳妝台",
+      "zh_name": "成熟風梳妝台",
+      "en_name": "All-grown-up makeup stand",
+      "desc": "出門前對著鏡子好好打扮，挑選今天的完美造型吧！",
+      "details": "書包 x 1 梳妝台（任意） x 1 椅子（任意） x 1",
+      "image": "assets/habitats/hab_d008.webp",
+      "environment": "🔥 溫暖",
+      "pokemons": [
+        {
+          "id": "pkm_s3_15",
+          "number": "No. 015",
+          "name": "火狐狸",
+          "sprite": "assets/pkm_sprites/pkm_icon_0653.webp"
+        }
+      ],
+      "category": "dazzling",
+      "categoryName": "閃耀棲息地"
+    },
+    {
+      "id": "hab_d009",
+      "official_id": "D009",
+      "name": "更衣室與服飾架",
+      "zh_name": "更衣室與服飾架",
+      "en_name": "Fitting room and clothes",
+      "desc": "挑完所有喜歡的衣服之後，就到更衣室裡盡情試穿吧！",
+      "details": "更衣室 x 1 掛衣架 x 1",
+      "image": "assets/habitats/hab_d009.webp",
+      "environment": "🔥 溫暖",
+      "pokemons": [
+        {
+          "id": "pkm_s3_16",
+          "number": "No. 016",
+          "name": "長尾火狐",
+          "sprite": "assets/pkm_sprites/pkm_icon_0654.webp"
+        },
+        {
+          "id": "pkm_s3_14",
+          "number": "No. 014",
+          "name": "裙兒小姐",
+          "sprite": "assets/pkm_sprites/pkm_icon_0549.webp"
+        }
+      ],
+      "category": "dazzling",
+      "categoryName": "閃耀棲息地"
+    },
+    {
+      "id": "hab_d010",
+      "official_id": "D010",
+      "name": "愛心拍照景點",
+      "zh_name": "愛心拍照景點",
+      "en_name": "Heart photo spot",
+      "desc": "坐在長椅上，以閃亮愛心為背景拍下最可愛的紀念照！",
+      "details": "發光愛心 x 1 椅子（寬） x 1 海濱花朵 x 2",
+      "image": "assets/habitats/hab_d010.webp",
+      "environment": "☀️ 明亮",
+      "pokemons": [
+        {
+          "id": "pkm_s3_8",
+          "number": "No. 008",
+          "name": "向尾喵",
+          "sprite": "assets/pkm_sprites/pkm_icon_0300.webp"
+        }
+      ],
+      "category": "dazzling",
+      "categoryName": "閃耀棲息地"
+    },
+    {
+      "id": "hab_d011",
+      "official_id": "D011",
+      "name": "叭噗小火車軌道",
+      "zh_name": "叭噗小火車軌道",
+      "en_name": "Squeezy-horn train tracks",
+      "desc": "鳴響可愛喇叭的小火車遊戲區，充滿童趣與活力。",
+      "details": "玩具火車組 x 1 按壓式喇叭 x 1 積木 x 1",
+      "image": "assets/habitats/hab_d011.webp",
+      "environment": "💧 潮濕",
+      "pokemons": [
+        {
+          "id": "pkm_s3_13",
+          "number": "No. 013",
+          "name": "百合根娃娃",
+          "sprite": "assets/pkm_sprites/pkm_icon_0548.webp"
+        }
+      ],
+      "category": "dazzling",
+      "categoryName": "閃耀棲息地"
+    },
+    {
+      "id": "hab_d012",
+      "official_id": "D012",
+      "name": "軟綿綿遊戲區",
+      "zh_name": "軟綿綿遊戲區",
+      "en_name": "Fluffy playtime",
+      "desc": "擺滿柔軟靠墊床、軟骰子與玩偶的蓬鬆遊樂空間。",
+      "details": "靠墊床 x 1 軟綿綿骰子 x 1 玩偶（任意） x 1 寶可夢玩具 x 1",
+      "image": "assets/habitats/hab_d012.webp",
+      "environment": "☀️ 明亮",
+      "pokemons": [
+        {
+          "id": "pkm_s3_9",
+          "number": "No. 009",
+          "name": "優雅貓",
+          "sprite": "assets/pkm_sprites/pkm_icon_0301.webp"
+        }
+      ],
+      "category": "dazzling",
+      "categoryName": "閃耀棲息地"
+    },
+    {
+      "id": "hab_d013",
+      "official_id": "D013",
+      "name": "氣球藝術展區",
+      "zh_name": "氣球藝術展區",
+      "en_name": "Balloon art display",
+      "desc": "五彩繽紛的氣球與氣球造型藝術點綴出熱鬧派對氛圍。",
+      "details": "氣球 x 2 桌子（任意） x 1 氣球藝術 x 1",
+      "image": "assets/habitats/hab_d013.webp",
+      "environment": "🔥 溫暖",
+      "pokemons": [
+        {
+          "id": "pkm_s3_4",
+          "number": "No. 004",
+          "name": "嘟嘟",
+          "sprite": "assets/pkm_sprites/pkm_icon_0084.webp"
+        }
+      ],
+      "category": "dazzling",
+      "categoryName": "閃耀棲息地"
+    },
+    {
+      "id": "hab_d014",
+      "official_id": "D014",
+      "name": "飾品展覽會",
+      "zh_name": "飾品展覽會",
+      "en_name": "Accessory exhibition",
+      "desc": "整齊陳列在展示台上的華麗飾品展覽空間。",
+      "details": "展示台 x 3 飾品展示架 x 3",
+      "image": "assets/habitats/hab_d014.webp",
+      "environment": "🔥 溫暖",
+      "pokemons": [
+        {
+          "id": "pkm_s3_5",
+          "number": "No. 005",
+          "name": "嘟嘟利",
+          "sprite": "assets/pkm_sprites/pkm_icon_0085.webp"
+        }
+      ],
+      "category": "dazzling",
+      "categoryName": "閃耀棲息地"
+    },
+    {
+      "id": "hab_d015",
+      "official_id": "D015",
+      "name": "神秘魔術秀",
+      "zh_name": "神秘魔術秀",
+      "en_name": "Mysterious magic show",
+      "desc": "伴隨迷霧與魔術箱展開的奇幻魔法表演舞台！",
+      "details": "魔術箱 x 1 造霧機 x 2",
+      "image": "assets/habitats/hab_d015.webp",
+      "environment": "🔥 溫暖",
+      "pokemons": [
+        {
+          "id": "pkm_s3_17",
+          "number": "No. 017",
+          "name": "妖火紅狐",
+          "sprite": "assets/pkm_sprites/pkm_icon_0655.webp"
+        }
+      ],
+      "category": "dazzling",
+      "categoryName": "閃耀棲息地"
+    },
+    {
+      "id": "hab_d016",
+      "official_id": "D016",
+      "name": "侘寂和風空間",
+      "zh_name": "侘寂和風空間",
+      "en_name": "Wabi-sabi zone",
+      "desc": "擺設土台龜盆栽、掛軸與簡約坐墊的寧靜禪意角落。",
+      "details": "展示台 x 1 土台龜盆栽 x 1 簡約坐墊 x 1 掛軸 x 1",
+      "image": "assets/habitats/hab_d016.webp",
+      "environment": "💧 潮濕",
+      "pokemons": [
+        {
+          "id": "pkm_s3_12",
+          "number": "No. 012",
+          "name": "土台龜",
+          "sprite": "assets/pkm_sprites/pkm_icon_0389.webp"
+        }
+      ],
+      "category": "dazzling",
+      "categoryName": "閃耀棲息地"
+    },
+    {
+      "id": "hab_d017",
+      "official_id": "D017",
+      "name": "滿滿甜點樂園",
+      "zh_name": "滿滿甜點樂園",
+      "en_name": "Sweets overload",
+      "desc": "被甜點床、甜點桌椅包圍的夢幻甜蜜世界！",
+      "details": "甜點床鋪 x 1 甜點桌子 x 1 甜點椅子 x 1",
+      "image": "assets/habitats/hab_d017.webp",
+      "environment": "☀️ 明亮",
+      "pokemons": [
+        {
+          "id": "pkm_s3_18",
+          "number": "No. 018",
+          "name": "小仙奶",
+          "sprite": "assets/pkm_sprites/pkm_icon_0868.webp"
+        }
+      ],
+      "category": "dazzling",
+      "categoryName": "閃耀棲息地"
     }
   ]
 };

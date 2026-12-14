@@ -1,12 +1,12 @@
 // Pokopia Preferences Database
 // 喜好百科完整資料庫 (口味 6 種, 環境條件 6 種, 特徵風格 43 種, 物品圖鑑對照)
-// 對齊 GamerTW 官方繁中正名規範與 Serebii 最新活動寶可夢進度
+// 對齊 GamerTW 官方繁中正名規範與 Serebii 最新 DLC 閃耀裝飾＋活動寶可夢進度
 
 var POKOPIA_PREFERENCES_DB = {
   "tastes": [
     {
       "name": "甜甜的",
-      "pokemonCount": 78,
+      "pokemonCount": 82,
       "pokemon": [
         "妙蛙種子",
         "傑尼龜",
@@ -85,7 +85,11 @@ var POKOPIA_PREFERENCES_DB = {
         "南瓜精",
         "豐蜜龍",
         "裹蜜蟲",
-        "蜜集大蛇"
+        "蜜集大蛇",
+        "百合根娃娃",
+        "火狐狸",
+        "小仙奶",
+        "霜奶仙"
       ],
       "foods": [
         "桃桃果",
@@ -111,7 +115,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "酸酸的",
-      "pokemonCount": 76,
+      "pokemonCount": 81,
       "pokemon": [
         "妙蛙草",
         "妙蛙花",
@@ -188,7 +192,12 @@ var POKOPIA_PREFERENCES_DB = {
         "霏歐納",
         "美納斯",
         "啃果蟲",
-        "蘋裹龍"
+        "蘋裹龍",
+        "信使鳥",
+        "巴大蝶",
+        "嘟嘟",
+        "向尾喵",
+        "裙兒小姐"
       ],
       "foods": [
         "利木果",
@@ -216,7 +225,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "辣辣的",
-      "pokemonCount": 71,
+      "pokemonCount": 75,
       "pokemon": [
         "小火龍",
         "火恐龍",
@@ -288,7 +297,11 @@ var POKOPIA_PREFERENCES_DB = {
         "巨牙鯊",
         "鐵螯龍蝦",
         "浮潛鼬",
-        "胖嘟嘟（雌性）"
+        "胖嘟嘟（雌性）",
+        "嘟嘟利",
+        "布魯",
+        "布魯皇",
+        "長尾火狐"
       ],
       "foods": [
         "成熟的紅蘿蔔",
@@ -316,7 +329,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "苦苦的",
-      "pokemonCount": 72,
+      "pokemonCount": 75,
       "pokemon": [
         "走路草",
         "霸王花",
@@ -389,7 +402,10 @@ var POKOPIA_PREFERENCES_DB = {
         "膽小蟲",
         "破破舵輪",
         "啪嚓海膽",
-        "瑪納霏"
+        "瑪納霏",
+        "鐵甲蛹",
+        "樹林龜",
+        "妖火紅狐"
       ],
       "foods": [
         "莓莓果",
@@ -419,7 +435,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "澀澀的",
-      "pokemonCount": 76,
+      "pokemonCount": 81,
       "pokemon": [
         "臭臭花",
         "喇叭芽",
@@ -496,7 +512,12 @@ var POKOPIA_PREFERENCES_DB = {
         "超壞星",
         "具甲武者",
         "海地鼠",
-        "南瓜怪人"
+        "南瓜怪人",
+        "綠毛蟲",
+        "優雅貓",
+        "草苗龜",
+        "土台龜",
+        "克雷色利亞"
       ],
       "foods": [
         "零餘果",
@@ -557,7 +578,7 @@ var POKOPIA_PREFERENCES_DB = {
     {
       "name": "明亮",
       "dimension": "亮度",
-      "pokemonCount": 123,
+      "pokemonCount": 132,
       "pokemon": [
         "妙蛙種子",
         "妙蛙草",
@@ -681,7 +702,16 @@ var POKOPIA_PREFERENCES_DB = {
         "蘋裹龍",
         "豐蜜龍",
         "裹蜜蟲",
-        "蜜集大蛇"
+        "蜜集大蛇",
+        "綠毛蟲",
+        "鐵甲蛹",
+        "巴大蝶",
+        "布魯",
+        "布魯皇",
+        "向尾喵",
+        "優雅貓",
+        "小仙奶",
+        "霜奶仙"
       ],
       "items": [
         "火堆",
@@ -731,7 +761,7 @@ var POKOPIA_PREFERENCES_DB = {
     {
       "name": "溫暖",
       "dimension": "溫度",
-      "pokemonCount": 58,
+      "pokemonCount": 63,
       "pokemon": [
         "小火龍",
         "火恐龍",
@@ -790,7 +820,12 @@ var POKOPIA_PREFERENCES_DB = {
         "好壞星",
         "超壞星",
         "磨牙彩皮魚",
-        "霏歐納"
+        "霏歐納",
+        "嘟嘟",
+        "嘟嘟利",
+        "火狐狸",
+        "長尾火狐",
+        "妖火紅狐"
       ],
       "items": [
         "熾熱岩石",
@@ -808,7 +843,7 @@ var POKOPIA_PREFERENCES_DB = {
     {
       "name": "潮濕",
       "dimension": "滋潤度",
-      "pokemonCount": 88,
+      "pokemonCount": 93,
       "pokemon": [
         "傑尼龜",
         "卡咪龜",
@@ -897,7 +932,12 @@ var POKOPIA_PREFERENCES_DB = {
         "海地鼠",
         "三海地鼠",
         "醜醜魚",
-        "美納斯"
+        "美納斯",
+        "草苗龜",
+        "樹林龜",
+        "土台龜",
+        "百合根娃娃",
+        "裙兒小姐"
       ],
       "items": [
         "潮濕岩石",
@@ -952,7 +992,7 @@ var POKOPIA_PREFERENCES_DB = {
     {
       "name": "🌙 黑暗",
       "dimension": "亮度",
-      "pokemonCount": 74,
+      "pokemonCount": 75,
       "pokemon": [
         "瓦斯彈",
         "雙彈瓦斯",
@@ -1027,14 +1067,15 @@ var POKOPIA_PREFERENCES_DB = {
         "好啦魷",
         "膽小蟲",
         "具甲武者",
-        "破破舵輪"
+        "破破舵輪",
+        "克雷色利亞"
       ],
       "items": []
     },
     {
       "name": "涼爽",
       "dimension": "溫度",
-      "pokemonCount": 12,
+      "pokemonCount": 13,
       "pokemon": [
         "喵喵",
         "貓老大",
@@ -1047,7 +1088,8 @@ var POKOPIA_PREFERENCES_DB = {
         "急凍鳥",
         "刺甲貝",
         "輕身鱈",
-        "瑪納霏"
+        "瑪納霏",
+        "信使鳥"
       ],
       "items": [
         "冰冷岩石",
@@ -1064,7 +1106,7 @@ var POKOPIA_PREFERENCES_DB = {
   "things": [
     {
       "name": "交通工具",
-      "pokemonCount": 34,
+      "pokemonCount": 35,
       "pokemon": [
         "火恐龍",
         "鯉魚王",
@@ -1099,7 +1141,8 @@ var POKOPIA_PREFERENCES_DB = {
         "火伊布",
         "胖嘟嘟（雄性）",
         "胖嘟嘟（雌性）",
-        "輕身鱈"
+        "輕身鱈",
+        "嘟嘟"
       ],
       "items": [
         "腳踏凳",
@@ -1111,7 +1154,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "會發出聲響的",
-      "pokemonCount": 25,
+      "pokemonCount": 26,
       "pokemon": [
         "美麗花",
         "超音蝠",
@@ -1137,7 +1180,8 @@ var POKOPIA_PREFERENCES_DB = {
         "花漾海獅",
         "西獅海壬",
         "瑪納霏",
-        "南瓜怪人"
+        "南瓜怪人",
+        "向尾喵"
       ],
       "items": [
         "鬧鐘",
@@ -1159,7 +1203,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "可愛的",
-      "pokemonCount": 69,
+      "pokemonCount": 77,
       "pokemon": [
         "妙蛙種子",
         "妙蛙草",
@@ -1229,7 +1273,15 @@ var POKOPIA_PREFERENCES_DB = {
         "球球海獅",
         "西獅海壬",
         "霏歐納",
-        "瑪納霏"
+        "瑪納霏",
+        "巴大蝶",
+        "布魯",
+        "布魯皇",
+        "向尾喵",
+        "優雅貓",
+        "火狐狸",
+        "小仙奶",
+        "霜奶仙"
       ],
       "items": [
         "精靈球儲物櫃",
@@ -1292,7 +1344,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "圓滾滾的",
-      "pokemonCount": 41,
+      "pokemonCount": 44,
       "pokemon": [
         "無畏小子",
         "飛腿郎",
@@ -1334,7 +1386,10 @@ var POKOPIA_PREFERENCES_DB = {
         "咬咬龜",
         "暴噬龜",
         "啪嚓海膽",
-        "霏歐納"
+        "霏歐納",
+        "嘟嘟",
+        "嘟嘟利",
+        "百合根娃娃"
       ],
       "items": [
         "棉花",
@@ -1598,7 +1653,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "色彩繽紛的",
-      "pokemonCount": 34,
+      "pokemonCount": 37,
       "pokemon": [
         "妙蛙草",
         "霸王花",
@@ -1633,7 +1688,10 @@ var POKOPIA_PREFERENCES_DB = {
         "烏賊王",
         "好壞星",
         "超壞星",
-        "磨牙彩皮魚"
+        "磨牙彩皮魚",
+        "巴大蝶",
+        "布魯",
+        "布魯皇"
       ],
       "items": [
         "寶可金屬",
@@ -1715,7 +1773,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "大家一起用的",
-      "pokemonCount": 84,
+      "pokemonCount": 88,
       "pokemon": [
         "妙蛙種子",
         "小火龍",
@@ -1800,7 +1858,11 @@ var POKOPIA_PREFERENCES_DB = {
         "三海地鼠",
         "醜醜魚",
         "南瓜精",
-        "南瓜怪人"
+        "南瓜怪人",
+        "信使鳥",
+        "嘟嘟",
+        "嘟嘟利",
+        "霜奶仙"
       ],
       "items": [
         "木長椅",
@@ -1858,7 +1920,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "奇妙的",
-      "pokemonCount": 61,
+      "pokemonCount": 64,
       "pokemon": [
         "派拉斯特",
         "呆呆獸",
@@ -1920,7 +1982,10 @@ var POKOPIA_PREFERENCES_DB = {
         "寶石海星",
         "好啦魷",
         "烏賊王",
-        "磨牙彩皮魚"
+        "磨牙彩皮魚",
+        "長尾火狐",
+        "妖火紅狐",
+        "克雷色利亞"
       ],
       "items": [
         "鎧甲碎片",
@@ -2019,7 +2084,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "容器",
-      "pokemonCount": 45,
+      "pokemonCount": 48,
       "pokemon": [
         "貓頭夜鷹",
         "溶食獸",
@@ -2065,7 +2130,10 @@ var POKOPIA_PREFERENCES_DB = {
         "南瓜精",
         "啃果蟲",
         "裹蜜蟲",
-        "蜜集大蛇"
+        "蜜集大蛇",
+        "布魯",
+        "布魯皇",
+        "長尾火狐"
       ],
       "items": [
         "壁掛收納箱",
@@ -2168,7 +2236,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "布製的",
-      "pokemonCount": 35,
+      "pokemonCount": 37,
       "pokemon": [
         "無畏小子",
         "飛腿郎",
@@ -2204,7 +2272,9 @@ var POKOPIA_PREFERENCES_DB = {
         "螢光魚",
         "輕飄飄（雄性）",
         "輕飄飄（雌性）",
-        "咬咬龜"
+        "咬咬龜",
+        "布魯",
+        "布魯皇"
       ],
       "items": [
         "棉花",
@@ -2279,7 +2349,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "建設",
-      "pokemonCount": 26,
+      "pokemonCount": 27,
       "pokemon": [
         "卡拉卡拉",
         "嘎啦嘎啦",
@@ -2306,7 +2376,8 @@ var POKOPIA_PREFERENCES_DB = {
         "沼躍魚",
         "巨沼怪",
         "龍蝦小兵",
-        "鐵螯龍蝦"
+        "鐵螯龍蝦",
+        "土台龜"
       ],
       "items": [
         "沙包",
@@ -2320,7 +2391,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "像食物的",
-      "pokemonCount": 23,
+      "pokemonCount": 28,
       "pokemon": [
         "比比鳥",
         "派拉斯",
@@ -2344,7 +2415,12 @@ var POKOPIA_PREFERENCES_DB = {
         "啃果蟲",
         "蘋裹龍",
         "豐蜜龍",
-        "裹蜜蟲"
+        "裹蜜蟲",
+        "信使鳥",
+        "綠毛蟲",
+        "布魯皇",
+        "優雅貓",
+        "小仙奶"
       ],
       "items": [
         "樹果造型盒",
@@ -2374,7 +2450,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "會搖晃的",
-      "pokemonCount": 28,
+      "pokemonCount": 30,
       "pokemon": [
         "瓦斯彈",
         "雙彈瓦斯",
@@ -2403,7 +2479,9 @@ var POKOPIA_PREFERENCES_DB = {
         "燈籠魚",
         "電燈怪",
         "鯰魚王",
-        "破破舵輪"
+        "破破舵輪",
+        "鐵甲蛹",
+        "向尾喵"
       ],
       "items": [
         "鐵管椅子",
@@ -2429,7 +2507,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "整潔的",
-      "pokemonCount": 49,
+      "pokemonCount": 51,
       "pokemon": [
         "傑尼龜",
         "卡咪龜",
@@ -2479,7 +2557,9 @@ var POKOPIA_PREFERENCES_DB = {
         "保母曼波",
         "花漾海獅",
         "西獅海壬",
-        "美納斯"
+        "美納斯",
+        "優雅貓",
+        "裙兒小姐"
       ],
       "items": [
         "浴室椅子",
@@ -2498,7 +2578,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "會旋轉的",
-      "pokemonCount": 22,
+      "pokemonCount": 23,
       "pokemon": [
         "隨風球",
         "霹靂電球",
@@ -2521,7 +2601,8 @@ var POKOPIA_PREFERENCES_DB = {
         "寶石海星",
         "泳圈鼬",
         "浮潛鼬",
-        "好啦魷"
+        "好啦魷",
+        "向尾喵"
       ],
       "items": [
         "董事長椅",
@@ -2539,7 +2620,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "有文字的",
-      "pokemonCount": 17,
+      "pokemonCount": 18,
       "pokemon": [
         "毛球",
         "巨蔓藤（博士）",
@@ -2557,7 +2638,8 @@ var POKOPIA_PREFERENCES_DB = {
         "伊布",
         "月亮伊布",
         "超夢",
-        "烏賊王"
+        "烏賊王",
+        "克雷色利亞"
       ],
       "items": [
         "辦公室的大型櫃",
@@ -2592,7 +2674,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "有玻璃的",
-      "pokemonCount": 36,
+      "pokemonCount": 38,
       "pokemon": [
         "皮丘",
         "皮卡丘（淺色）",
@@ -2629,7 +2711,9 @@ var POKOPIA_PREFERENCES_DB = {
         "螢光魚",
         "霓虹魚",
         "美納斯",
-        "醜醜魚"
+        "醜醜魚",
+        "小仙奶",
+        "克雷色利亞"
       ],
       "items": [
         "海玻璃碎片",
@@ -2712,7 +2796,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "木製的",
-      "pokemonCount": 52,
+      "pokemonCount": 61,
       "pokemon": [
         "小火龍",
         "火恐龍",
@@ -2765,7 +2849,16 @@ var POKOPIA_PREFERENCES_DB = {
         "蘋裹龍",
         "豐蜜龍",
         "裹蜜蟲",
-        "蜜集大蛇"
+        "蜜集大蛇",
+        "綠毛蟲",
+        "鐵甲蛹",
+        "巴大蝶",
+        "草苗龜",
+        "樹林龜",
+        "土台龜",
+        "火狐狸",
+        "長尾火狐",
+        "妖火紅狐"
       ],
       "items": [
         "收納箱",
@@ -2811,7 +2904,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "柔軟的",
-      "pokemonCount": 61,
+      "pokemonCount": 66,
       "pokemon": [
         "妙蛙種子",
         "妙蛙草",
@@ -2873,7 +2966,12 @@ var POKOPIA_PREFERENCES_DB = {
         "浮潛鼬",
         "泥巴魚",
         "輕身鱈",
-        "霏歐納"
+        "霏歐納",
+        "嘟嘟",
+        "嘟嘟利",
+        "向尾喵",
+        "優雅貓",
+        "小仙奶"
       ],
       "items": [
         "軟塌塌黏土",
@@ -2941,7 +3039,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "方方的",
-      "pokemonCount": 9,
+      "pokemonCount": 10,
       "pokemon": [
         "大岩蛇",
         "搬運小匠",
@@ -2951,7 +3049,8 @@ var POKOPIA_PREFERENCES_DB = {
         "洛托姆",
         "多邊獸",
         "巨鍛匠",
-        "泥巴魚"
+        "泥巴魚",
+        "鐵甲蛹"
       ],
       "items": [
         "壁掛收納箱",
@@ -3025,7 +3124,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "遊戲區",
-      "pokemonCount": 30,
+      "pokemonCount": 32,
       "pokemon": [
         "波波",
         "美麗花",
@@ -3056,7 +3155,9 @@ var POKOPIA_PREFERENCES_DB = {
         "泳圈鼬",
         "球球海獅",
         "花漾海獅",
-        "西獅海壬"
+        "西獅海壬",
+        "布魯",
+        "火狐狸"
       ],
       "items": [
         "大型遊戲機",
@@ -3082,7 +3183,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "觀賞用的",
-      "pokemonCount": 72,
+      "pokemonCount": 75,
       "pokemon": [
         "波波",
         "比比鳥",
@@ -3155,7 +3256,10 @@ var POKOPIA_PREFERENCES_DB = {
         "泥巴魚",
         "磨牙彩皮魚",
         "啪嚓海膽",
-        "豐蜜龍"
+        "豐蜜龍",
+        "綠毛蟲",
+        "鐵甲蛹",
+        "優雅貓"
       ],
       "items": [
         "壁掛鏡",
@@ -3324,7 +3428,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "花朵綻放的",
-      "pokemonCount": 36,
+      "pokemonCount": 39,
       "pokemon": [
         "妙蛙草",
         "妙蛙花",
@@ -3361,7 +3465,10 @@ var POKOPIA_PREFERENCES_DB = {
         "南瓜精",
         "南瓜怪人",
         "啃果蟲",
-        "豐蜜龍"
+        "豐蜜龍",
+        "巴大蝶",
+        "百合根娃娃",
+        "裙兒小姐"
       ],
       "items": [
         "單枝花花瓶",
@@ -3390,7 +3497,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "艱深難懂的",
-      "pokemonCount": 26,
+      "pokemonCount": 27,
       "pokemon": [
         "毛球",
         "瓦斯彈",
@@ -3417,7 +3524,8 @@ var POKOPIA_PREFERENCES_DB = {
         "夢幻",
         "寶石海星",
         "好啦魷",
-        "烏賊王"
+        "烏賊王",
+        "妖火紅狐"
       ],
       "items": [
         "筆筒",
@@ -3461,7 +3569,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "石製的",
-      "pokemonCount": 60,
+      "pokemonCount": 62,
       "pokemon": [
         "大岩蛇",
         "大鋼蛇",
@@ -3522,7 +3630,9 @@ var POKOPIA_PREFERENCES_DB = {
         "太陽珊瑚",
         "水躍魚",
         "暴噬龜",
-        "三海地鼠"
+        "三海地鼠",
+        "草苗龜",
+        "樹林龜"
       ],
       "items": [
         "石頭",
@@ -3579,7 +3689,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "細長的",
-      "pokemonCount": 39,
+      "pokemonCount": 42,
       "pokemon": [
         "大岩蛇",
         "大鋼蛇",
@@ -3619,7 +3729,10 @@ var POKOPIA_PREFERENCES_DB = {
         "泥泥鰍",
         "海地鼠",
         "三海地鼠",
-        "蜜集大蛇"
+        "蜜集大蛇",
+        "火狐狸",
+        "長尾火狐",
+        "妖火紅狐"
       ],
       "items": [
         "藤蔓繩",
@@ -3665,7 +3778,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "集聚在一起的",
-      "pokemonCount": 24,
+      "pokemonCount": 25,
       "pokemon": [
         "三合一磁怪",
         "自爆磁怪",
@@ -3690,7 +3803,8 @@ var POKOPIA_PREFERENCES_DB = {
         "海地鼠",
         "三海地鼠",
         "裹蜜蟲",
-        "蜜集大蛇"
+        "蜜集大蛇",
+        "嘟嘟利"
       ],
       "items": [
         "辦公室的大型櫃",
@@ -3735,7 +3849,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "能感受土的",
-      "pokemonCount": 35,
+      "pokemonCount": 41,
       "pokemon": [
         "走路草",
         "臭臭花",
@@ -3771,7 +3885,13 @@ var POKOPIA_PREFERENCES_DB = {
         "泥泥鰍",
         "鯰魚王",
         "泥巴魚",
-        "海地鼠"
+        "海地鼠",
+        "綠毛蟲",
+        "草苗龜",
+        "樹林龜",
+        "土台龜",
+        "百合根娃娃",
+        "裙兒小姐"
       ],
       "items": [
         "顏料(紅)",
@@ -3814,7 +3934,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "能感受大自然的",
-      "pokemonCount": 83,
+      "pokemonCount": 91,
       "pokemon": [
         "妙蛙種子",
         "妙蛙草",
@@ -3898,7 +4018,15 @@ var POKOPIA_PREFERENCES_DB = {
         "蘋裹龍",
         "豐蜜龍",
         "裹蜜蟲",
-        "蜜集大蛇"
+        "蜜集大蛇",
+        "綠毛蟲",
+        "鐵甲蛹",
+        "巴大蝶",
+        "草苗龜",
+        "樹林龜",
+        "土台龜",
+        "百合根娃娃",
+        "裙兒小姐"
       ],
       "items": [
         "樹果造型盒",
@@ -3933,7 +4061,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "能感受水的",
-      "pokemonCount": 107,
+      "pokemonCount": 112,
       "pokemon": [
         "妙蛙種子",
         "傑尼龜",
@@ -4041,7 +4169,12 @@ var POKOPIA_PREFERENCES_DB = {
         "霏歐納",
         "瑪納霏",
         "美納斯",
-        "醜醜魚"
+        "醜醜魚",
+        "信使鳥",
+        "草苗龜",
+        "樹林龜",
+        "土台龜",
+        "百合根娃娃"
       ],
       "items": [
         "度假風情吊床",
@@ -4131,7 +4264,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "能感受火的",
-      "pokemonCount": 55,
+      "pokemonCount": 58,
       "pokemon": [
         "小火龍",
         "火恐龍",
@@ -4187,7 +4320,10 @@ var POKOPIA_PREFERENCES_DB = {
         "炎帝",
         "波爾凱尼恩",
         "火焰鳥",
-        "鳳王"
+        "鳳王",
+        "火狐狸",
+        "長尾火狐",
+        "妖火紅狐"
       ],
       "items": [
         "爐子",
@@ -4206,7 +4342,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "能感受風的",
-      "pokemonCount": 56,
+      "pokemonCount": 59,
       "pokemon": [
         "噴火龍",
         "波波",
@@ -4263,7 +4399,10 @@ var POKOPIA_PREFERENCES_DB = {
         "毽子花",
         "毽子棉",
         "刺龍王",
-        "大力鱷"
+        "大力鱷",
+        "信使鳥",
+        "嘟嘟",
+        "嘟嘟利"
       ],
       "items": [
         "電風扇",
@@ -4467,7 +4606,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "象徵",
-      "pokemonCount": 19,
+      "pokemonCount": 21,
       "pokemon": [
         "風速狗",
         "瑪力露",
@@ -4487,7 +4626,9 @@ var POKOPIA_PREFERENCES_DB = {
         "洛奇亞",
         "鳳王",
         "巨牙鯊",
-        "破破舵輪"
+        "破破舵輪",
+        "霜奶仙",
+        "克雷色利亞"
       ],
       "items": [
         "馬克杯",
@@ -4499,7 +4640,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "豪華的",
-      "pokemonCount": 53,
+      "pokemonCount": 55,
       "pokemon": [
         "妙蛙花",
         "噴火龍",
@@ -4553,7 +4694,9 @@ var POKOPIA_PREFERENCES_DB = {
         "胖嘟嘟（雄性）",
         "胖嘟嘟（雌性）",
         "具甲武者",
-        "美納斯"
+        "美納斯",
+        "裙兒小姐",
+        "霜奶仙"
       ],
       "items": [
         "古董儲物櫃",
@@ -4746,7 +4889,7 @@ var POKOPIA_PREFERENCES_DB = {
     },
     {
       "name": "閃亮亮的",
-      "pokemonCount": 61,
+      "pokemonCount": 65,
       "pokemon": [
         "小磁怪",
         "三合一磁怪",
@@ -4808,7 +4951,11 @@ var POKOPIA_PREFERENCES_DB = {
         "球球海獅",
         "好壞星",
         "美納斯",
-        "醜醜魚"
+        "醜醜魚",
+        "信使鳥",
+        "小仙奶",
+        "霜奶仙",
+        "克雷色利亞"
       ],
       "items": [
         "水晶碎片",
