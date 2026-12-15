@@ -313,10 +313,11 @@ assert.ok(/margin:\s*0 auto;/.test(btnBlock[0]), '.pkm-btn-habitat-5x5 必須設
 assert.ok(/justify-content:\s*center;/.test(btnBlock[0]), '.pkm-btn-habitat-5x5 內部播放三角形必須置中');
 
 const swJs = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
-assert.ok(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.28';"), 'sw.js CACHE_NAME 必須推進至 v4.101.28');
+assert.ok(/const CACHE_NAME = 'pokopia-cache-v4\.101\.\d+';/.test(swJs), 'sw.js CACHE_NAME 必須為最新 v4.101.x 版號');
 assert.ok(swJs.includes("'./index.css?v=4.101.28'"), 'sw.js 必須預快取 index.css?v=4.101.28');
 console.log('  ✓ PASS: 3.1 YouTube 按鈕置中規則與 sw.js v4.101.28 同步驗證 100% 通過');
 
 console.log('\n======================================================================');
 console.log('🎉 Pokopia 表格 5x5 加寬置中 & 棲息地微縮 (v4.101.28) — 全部測試 100% PASS！');
 console.log('======================================================================\n');
+

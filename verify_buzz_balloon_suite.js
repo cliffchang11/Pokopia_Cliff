@@ -142,7 +142,7 @@ assert(indexHtml.includes('buzz_balloon_voxel_data.js'), 'index.html 必須載�
 assert(distHtml.includes('buzz_balloon_voxel_data.js'), 'dist_offline/index.html 必須載入 buzz_balloon_voxel_data.js');
 
 // 檢查 sw.js 快取與版號
-assert(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.28'"), 'sw.js 必須升級快取版號至 v4.101.28');
+assert(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.29'"), 'sw.js 必須升級快取版號至 v4.101.29');
 assert(swJs.includes('buzz_balloon_voxel_data.js?v=4.101.18'), 'sw.js 必須快取 buzz_balloon_voxel_data.js?v=4.101.18');
 assert(swJs.includes('app.js?v=4.101.27'), 'sw.js 必須快取 app.js?v=4.101.27');
 assert(swJs.includes('voxel_editor.js?v=4.101.27'), 'sw.js 必須快取 voxel_editor.js?v=4.101.27');

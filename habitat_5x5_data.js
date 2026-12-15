@@ -6,8 +6,36 @@
 (function (global) {
   'use strict';
 
-  // 47 組專屬 5x5 Shorts 原始資料 (排除非棲息地的 2 Types 挑戰)
+  // 73 組專屬 5x5 Shorts 原始資料 (排除非棲息地的攻略、2 Types 挑戰與他作短片)
   const SHORTS_CATALOG = [
+    // --- 最新同步 26 組 (10 組近期新作 + 16 組經典早期 5x5 補齊) ---
+    { vid: "Jm4HjiJyGm4", title: "信使鳥", family: ["Delibird", "信使鳥"] },
+    { vid: "OcwcQ1_BotU", title: "卡蒂狗 / 風速狗", family: ["Growlithe", "Arcanine", "卡蒂狗", "風速狗"] },
+    { vid: "VRkaAFnfSGE", title: "利歐路 / 路卡利歐", family: ["Riolu", "Lucario", "利歐路", "路卡利歐"] },
+    { vid: "5CEO1AyDsLQ", title: "刺球仙人掌 / 夢歌仙人掌", family: ["Cacnea", "Cacturne", "刺球仙人掌", "夢歌仙人掌"] },
+    { vid: "BrFhzb_1vyY", title: "多邊獸 / 多邊獸Ⅱ / 多邊獸Ｚ", family: ["Porygon", "Porygon2", "Porygon-Z", "多邊獸", "多邊獸Ⅱ", "多邊獸II", "多邊獸2", "多邊獸Ｚ", "多邊獸Z"] },
+    { vid: "1Qld6zq7uNo", title: "狗仔包 / 麻花犬", family: ["Fidough", "Dachsbun", "狗仔包", "麻花犬"] },
+    { vid: "aaYDGJ_YkkU", title: "蘋裹龍 / 豐蜜龍", family: ["Flapple", "Appletun", "蘋裹龍", "豐蜜龍"] },
+    { vid: "6OVVCjjI6ug", title: "啃果蟲 / 裹蜜蟲 / 蜜集大蛇", family: ["Applin", "Dipplin", "Hydrapple", "啃果蟲", "裹蜜蟲", "蜜集大蛇"] },
+    { vid: "fKFIFD10fpI", title: "炭小侍 / 紅蓮鎧騎 / 蒼炎刃鬼", family: ["Charcadet", "Armarouge", "Ceruledge", "炭小侍", "紅蓮鎧騎", "蒼炎刃鬼"] },
+    { vid: "wpzqBACB__s", title: "利牙魚 / 巨牙鯊", family: ["Carvanha", "Sharpedo", "利牙魚", "巨牙鯊"] },
+    { vid: "FW-7RLcDllg", title: "蚊香蝌蚪 / 蚊香君 / 蚊香泳士 / 蚊香蛙皇", family: ["Poliwag", "Poliwhirl", "Poliwrath", "Politoed", "蚊香蝌蚪", "蚊香君", "蚊香泳士", "蚊香蛙皇"] },
+    { vid: "4-7vjpf-Mv4", title: "赫拉克羅斯 / 凱羅斯", family: ["Heracross", "Pinsir", "赫拉克羅斯", "凱羅斯"] },
+    { vid: "TuCGFIDV-oc", title: "大顎蟻 / 超音波幼蟲 / 沙漠蜻蜓", family: ["Trapinch", "Vibrava", "Flygon", "大顎蟻", "超音波幼蟲", "沙漠蜻蜓"] },
+    { vid: "f9Rd3fC5KKs", title: "溶食獸 / 吞食獸", family: ["Gulpin", "Swalot", "溶食獸", "吞食獸"] },
+    { vid: "4u2mORDrEHA", title: "圖圖犬", family: ["Smeargle", "圖圖犬"] },
+    { vid: "4-1SpHHi1dU", title: "雷伊布 / 火伊布 / 水伊布", family: ["Jolteon", "Flareon", "Vaporeon", "雷伊布", "火伊布", "水伊布"] },
+    { vid: "7f9eBR5pIYI", title: "冰伊布 / 仙子伊布 / 葉伊布", family: ["Glaceon", "Sylveon", "Leafeon", "冰伊布", "仙子伊布", "葉伊布"] },
+    { vid: "xu8uMOpwU3Y", title: "伊布 / 月亮伊布 / 太陽伊布", family: ["Eevee", "Umbreon", "Espeon", "伊布", "月亮伊布", "太陽伊布"] },
+    { vid: "3Fsazl0PDGM", title: "可達鴨 / 哥達鴨", family: ["Psyduck", "Golduck", "可達鴨", "哥達鴨"] },
+    { vid: "NKHA9RiUW0g", title: "多龍梅西亞 / 多龍奇 / 多龍巴魯托", family: ["Dreepy", "Drakloak", "Dragapult", "多龍梅西亞", "多龍奇", "多龍巴魯托"] },
+    { vid: "1b7U46mto-I", title: "燭光靈 / 燈火幽靈 / 水晶燈火靈", family: ["Litwick", "Lampent", "Chandelure", "燭光靈", "燈火幽靈", "水晶燈火靈"] },
+    { vid: "n_0BEU2q0Z8", title: "凱西 / 勇基拉 / 胡地", family: ["Abra", "Kadabra", "Alakazam", "凱西", "勇基拉", "胡地"] },
+    { vid: "OKU0e3NUr9E", title: "無畏小子 / 飛腿郎 / 快拳郎 / 戰舞郎", family: ["Tyrogue", "Hitmonlee", "Hitmonchan", "Hitmontop", "無畏小子", "飛腿郎", "快拳郎", "戰舞郎"] },
+    { vid: "lB7x4RjU7V4", title: "傑尼龜 / 卡咪龜 / 水箭龜", family: ["Squirtle", "Wartortle", "Blastoise", "傑尼龜", "卡咪龜", "水箭龜"] },
+    { vid: "h3EsYJV3kHc", title: "小火龍 / 火恐龍 / 噴火龍", family: ["Charmander", "Charmeleon", "Charizard", "小火龍", "火恐龍", "噴火龍"] },
+    { vid: "nb8o0uryx8E", title: "妙蛙種子 / 妙蛙草 / 妙蛙花", family: ["Bulbasaur", "Ivysaur", "Venusaur", "妙蛙種子", "妙蛙草", "妙蛙花"] },
+    // --- 既有 47 組 ---
     { vid: "zioVEGctqY4", title: "索財靈 & 賽富豪", family: ["Gimmighoul", "Gholdengo", "索財靈", "賽富豪"] },
     { vid: "ZKx2SHzPhy0", title: "水躍魚 / 沼躍魚 / 巨沼怪", family: ["Mudkip", "Marshtomp", "Swampert", "水躍魚", "沼躍魚", "巨沼怪"] },
     { vid: "1gSZUCo_Xlc", title: "小鋸鱷 / 藍鱷 / 大力鱷", family: ["Totodile", "Croconaw", "Feraligatr", "小鋸鱷", "藍鱷", "大力鱷"] },
