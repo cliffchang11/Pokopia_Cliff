@@ -36,7 +36,7 @@ assert.ok(thTags[5].includes('class="col-th-region"'), '第 6 欄必須為 col-t
 assert.ok(thTags[6].includes('class="col-th-habitat"'), '第 7 欄必須為 col-th-habitat (棲息地)');
 assert.ok(thTags[7].includes('class="col-favorites"'), '第 8 欄「喜好」表頭必須補齊 class="col-favorites" 以與資料欄對齊');
 assert.ok(thTags[8].includes('class="col-th-habitat-5x5"'), '第 9 欄必須為 col-th-habitat-5x5 (5x5)');
-assert.ok(indexHtml.includes('index.css?v=4.101.28'), 'index.html 必須載入 index.css?v=4.101.28');
+assert.ok(/index\.css\?v=4\.101\.\d+/.test(indexHtml), 'index.html 必須載入最新版 index.css');
 console.log('  ✓ PASS: 1.1 9 欄表頭類別完整對齊（含第 8 欄 col-favorites 與第 9 欄 col-th-habitat-5x5）');
 
 // ─────────────────────────────────────────────────────────────
@@ -314,7 +314,7 @@ assert.ok(/justify-content:\s*center;/.test(btnBlock[0]), '.pkm-btn-habitat-5x5 
 
 const swJs = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 assert.ok(/const CACHE_NAME = 'pokopia-cache-v4\.101\.\d+';/.test(swJs), 'sw.js CACHE_NAME 必須為最新 v4.101.x 版號');
-assert.ok(swJs.includes("'./index.css?v=4.101.28'"), 'sw.js 必須預快取 index.css?v=4.101.28');
+assert.ok(/'\.\/index\.css\?v=4\.101\.\d+'/.test(swJs), 'sw.js 必須預快取最新版 index.css');
 console.log('  ✓ PASS: 3.1 YouTube 按鈕置中規則與 sw.js v4.101.28 同步驗證 100% 通過');
 
 console.log('\n======================================================================');

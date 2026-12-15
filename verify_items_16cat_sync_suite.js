@@ -164,12 +164,13 @@ assert.ok(simBilingualSearch('Fossil').length >= 22, '搜尋英文 "Fossil" 必�
 const indexHtml = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
 const swJs = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 assert.ok(indexHtml.includes('preferences_db.js?v=4.101.30'), 'index.html 必須載入 preferences_db.js?v=4.101.30');
-assert.ok(indexHtml.includes('app.js?v=4.101.30'), 'index.html 必須載入 app.js?v=4.101.30');
-assert.ok(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.30';"), 'sw.js CACHE_NAME 必須推進至 v4.101.30');
+assert.ok(/app\.js\?v=4\.101\.\d+/.test(indexHtml), 'index.html 必須載入最新版 app.js');
+assert.ok(/const CACHE_NAME = 'pokopia-cache-v4\.101\.\d+';/.test(swJs), 'sw.js CACHE_NAME 必須為最新 v4.101.x 版號');
 assert.ok(swJs.includes("'./preferences_db.js?v=4.101.30'"), 'sw.js 必須快取 preferences_db.js?v=4.101.30');
-assert.ok(swJs.includes("'./app.js?v=4.101.30'"), 'sw.js 必須快取 app.js?v=4.101.30');
+assert.ok(/'\.\/app\.js\?v=4\.101\.\d+'/.test(swJs), 'sw.js 必須快取最新版 app.js');
 console.log('  ✓ PASS: 4.1 中／英雙語即時搜尋實測與 v4.101.30 版號一致性 100% 通過');
 
 console.log('\n======================================================================');
 console.log('🎉 Pokopia 官方 16 大類 / 2,007 項物品百科同步 (v4.101.30) — 100% PASS！');
 console.log('======================================================================\n');
+

@@ -277,6 +277,8 @@
       return (typeof saved === 'string' && saved.trim()) ? saved.trim() : null;
     })(),
     selectedVideoTag: '全部',
+    litterMode: 'material', // 'material' | 'pokemon'
+    litterUnlockedOnly: false,
     isStaggerAnim: true
   };
 
@@ -289,6 +291,7 @@
     tabStorage: document.getElementById('tabStorage'),
     tabHabitat: document.getElementById('tabHabitat'),
     tabHabitatCatalog: document.getElementById('tabHabitatCatalog'),
+    tabLitter: document.getElementById('tabLitter'),
     tabRecipe: document.getElementById('tabRecipe'),
     tabPreferences: document.getElementById('tabPreferences'),
     tabAutoFarm: document.getElementById('tabAutoFarm'),
@@ -654,6 +657,14 @@
     habitatCatalogSection: document.getElementById('habitatCatalogSection'),
     recipeSection: document.getElementById('recipeSection'),
     recipeCardGrid: document.getElementById('recipeCardGrid'),
+    litterSection: document.getElementById('litterSection'),
+    btnLitterByMaterial: document.getElementById('btnLitterByMaterial'),
+    btnLitterByPokemon: document.getElementById('btnLitterByPokemon'),
+    chkLitterUnlockedOnly: document.getElementById('chkLitterUnlockedOnly'),
+    litterSummaryPill: document.getElementById('litterSummaryPill'),
+    litterMaterialGrid: document.getElementById('litterMaterialGrid'),
+    litterPokemonTableWrap: document.getElementById('litterPokemonTableWrap'),
+    litterPokemonTableBody: document.getElementById('litterPokemonTableBody'),
     storageCardGrid: document.getElementById('storageCardGrid'),
     storageTableContainer: document.getElementById('storageTableContainer'),
     storageTableBody: document.getElementById('storageTableBody'),
@@ -747,7 +758,7 @@
 
   // Navigation State Persistence (URL Hash 絕對第一優先權 + LocalStorage 回退)
   function getInitialNavState() {
-    const validTabs = ['storage', 'habitat', 'habitatCatalog', 'recipe', 'preferences', 'autofarm', 'customStorage', 'regionMap', 'video', 'buzz3d'];
+    const validTabs = ['storage', 'habitat', 'habitatCatalog', 'litter', 'recipe', 'preferences', 'autofarm', 'customStorage', 'regionMap', 'video', 'buzz3d'];
     const validViews = ['card', 'table'];
     const valid3DChars = ['buzz', 'bulba', 'bulba28', 'bulba28_v2', 'ivysaur', 'ivysaur40', 'ivysaur43', 'venusaur80', 'venusaur80_v2', 'venusaur', 'buzz_balloon'];
 
@@ -1774,6 +1785,50 @@
       hideFloatingBackBtn();
     });
 
+    if (DOM.tabLitter) {
+      DOM.tabLitter.addEventListener('click', () => {
+        closeTocDropdown();
+        switchTab('litter', true);
+        pushNavHistory({ tab: 'litter' });
+        hideFloatingBackBtn();
+      });
+    }
+
+    if (DOM.btnLitterByMaterial) {
+      DOM.btnLitterByMaterial.addEventListener('click', () => {
+        state.litterMode = 'material';
+        renderLitter();
+      });
+    }
+    if (DOM.btnLitterByPokemon) {
+      DOM.btnLitterByPokemon.addEventListener('click', () => {
+        state.litterMode = 'pokemon';
+        renderLitter();
+      });
+    }
+    if (DOM.chkLitterUnlockedOnly) {
+      DOM.chkLitterUnlockedOnly.addEventListener('change', (e) => {
+        state.litterUnlockedOnly = !!e.target.checked;
+        renderLitter();
+      });
+    }
+    if (DOM.litterMaterialGrid) {
+      DOM.litterMaterialGrid.addEventListener('click', (e) => {
+        const chip = e.target && e.target.closest ? e.target.closest('.litter-pkm-chip[data-pkm-id]') : null;
+        if (chip && chip.dataset.pkmId) {
+          openPkmDetailModal(chip.dataset.pkmId);
+        }
+      });
+    }
+    if (DOM.litterPokemonTableBody) {
+      DOM.litterPokemonTableBody.addEventListener('click', (e) => {
+        const row = e.target && e.target.closest ? e.target.closest('tr[data-pkm-id]') : null;
+        if (row && row.dataset.pkmId) {
+          openPkmDetailModal(row.dataset.pkmId);
+        }
+      });
+    }
+
     if (DOM.tabRecipe) {
       DOM.tabRecipe.addEventListener('click', () => {
         closeTocDropdown();
@@ -2696,6 +2751,7 @@
     DOM.tabStorage.classList.remove('active');
     DOM.tabHabitat.classList.remove('active');
     DOM.tabHabitatCatalog.classList.remove('active');
+    if (DOM.tabLitter) DOM.tabLitter.classList.remove('active');
     if (DOM.tabRecipe) DOM.tabRecipe.classList.remove('active');
     if (DOM.tabPreferences) DOM.tabPreferences.classList.remove('active');
     if (DOM.btnPrefDrawer) DOM.btnPrefDrawer.classList.remove('active');
@@ -2715,6 +2771,10 @@
     DOM.habitatSection.classList.remove('active-section');
     DOM.habitatCatalogSection.classList.add('hidden-section');
     DOM.habitatCatalogSection.classList.remove('active-section');
+    if (DOM.litterSection) {
+      DOM.litterSection.classList.add('hidden-section');
+      DOM.litterSection.classList.remove('active-section');
+    }
     if (DOM.recipeSection) {
       DOM.recipeSection.classList.add('hidden-section');
       DOM.recipeSection.classList.remove('active-section');
@@ -2804,6 +2864,31 @@
       if (DOM.unlockFilterGroup) DOM.unlockFilterGroup.classList.remove('hidden');
       updateCategoryFilterOptions();
       updateUnlockFilterOptions();
+    } else if (tab === 'litter') {
+      if (DOM.tabLitter) DOM.tabLitter.classList.add('active');
+      if (DOM.litterSection) {
+        DOM.litterSection.classList.remove('hidden-section');
+        DOM.litterSection.classList.add('active-section');
+      }
+      if (DOM.toolbarContainer) DOM.toolbarContainer.classList.remove('hidden');
+      if (DOM.toolbarHeaderRow) DOM.toolbarHeaderRow.classList.remove('hidden');
+      if (DOM.toolbarTitle) DOM.toolbarTitle.textContent = '亂撒掉落一覽';
+      if (DOM.catalogProgressBadge) DOM.catalogProgressBadge.classList.remove('hidden');
+      if (DOM.catalogBadgeIcon) DOM.catalogBadgeIcon.textContent = '🧺';
+      const litterDb = window.POKOPIA_LITTER_DATA;
+      const matCnt = litterDb && litterDb.materials ? litterDb.materials.length : 15;
+      const pkmCnt = litterDb && litterDb.entries ? litterDb.entries.length : 44;
+      if (DOM.catalogBadgeText) DOM.catalogBadgeText.innerHTML = '<strong>' + matCnt + '</strong> 種材料 · <strong>' + pkmCnt + '</strong> 隻亂撒寶可夢';
+      if (DOM.searchRow) DOM.searchRow.classList.remove('hidden');
+      if (DOM.searchInput) DOM.searchInput.placeholder = '搜尋掉落材料或寶可夢（如：線團、藤蔓繩、星星沙子、基拉祈、小仙奶）...';
+      if (DOM.viewToggleGroup) DOM.viewToggleGroup.classList.add('hidden');
+      if (DOM.filterToolbar) DOM.filterToolbar.classList.add('hidden');
+      if (DOM.filterResultGroup) DOM.filterResultGroup.classList.add('hidden');
+      if (DOM.categoryFilterGroup) DOM.categoryFilterGroup.classList.add('hidden');
+      if (DOM.envFilterGroup) DOM.envFilterGroup.classList.add('hidden');
+      if (DOM.specialtyFilterGroup) DOM.specialtyFilterGroup.classList.add('hidden');
+      if (DOM.regionFilterGroup) DOM.regionFilterGroup.classList.add('hidden');
+      if (DOM.unlockFilterGroup) DOM.unlockFilterGroup.classList.add('hidden');
     } else if (tab === 'recipe') {
       if (DOM.tabRecipe) DOM.tabRecipe.classList.add('active');
       if (DOM.recipeSection) {
@@ -3925,6 +4010,176 @@
     return hasResults;
   }
 
+  // Render Litter Specialty Drops Page (亂撒掉落一覽：依掉落材料分組 / 依寶可夢清單 雙視角)
+  function renderLitter() {
+    const litterDb = window.POKOPIA_LITTER_DATA;
+    if (!litterDb || !Array.isArray(litterDb.entries)) return false;
+
+    const query = (state.searchQuery || '').toLowerCase().trim();
+    const unlockedOnly = !!state.litterUnlockedOnly;
+    const mode = state.litterMode === 'pokemon' ? 'pokemon' : 'material';
+
+    const isEntryUnlocked = (entry) => {
+      if (state.pkmChecked && state.pkmChecked[entry.pkmId]) return true;
+      if (Array.isArray(entry.altPkmIds)) {
+        return entry.altPkmIds.some(aid => state.pkmChecked && state.pkmChecked[aid]);
+      }
+      return false;
+    };
+
+    const getEntryRegion = (entry) => {
+      let reg = getPokemonCurrentRegion(entry.pkmId);
+      if (!reg && Array.isArray(entry.altPkmIds)) {
+        for (const aid of entry.altPkmIds) {
+          reg = getPokemonCurrentRegion(aid);
+          if (reg) break;
+        }
+      }
+      return reg;
+    };
+
+    const filteredEntries = litterDb.entries.filter(entry => {
+      if (unlockedOnly && !isEntryUnlocked(entry)) return false;
+      if (!query) return true;
+      const hay = [
+        entry.name,
+        entry.name_en,
+        entry.number,
+        entry.dropItem,
+        entry.dropItemEn,
+        entry.dropDesc,
+        ...(entry.specialties || [])
+      ].filter(Boolean).join(' ').toLowerCase();
+      return hay.includes(query);
+    });
+
+    // 同步雙視角按鈕與容器狀態
+    if (DOM.btnLitterByMaterial) {
+      DOM.btnLitterByMaterial.classList.toggle('active', mode === 'material');
+      DOM.btnLitterByMaterial.setAttribute('aria-selected', mode === 'material' ? 'true' : 'false');
+    }
+    if (DOM.btnLitterByPokemon) {
+      DOM.btnLitterByPokemon.classList.toggle('active', mode === 'pokemon');
+      DOM.btnLitterByPokemon.setAttribute('aria-selected', mode === 'pokemon' ? 'true' : 'false');
+    }
+    if (DOM.chkLitterUnlockedOnly) {
+      DOM.chkLitterUnlockedOnly.checked = unlockedOnly;
+    }
+
+    // 依材料分組（保留原排序，只顯示有符合條目的材料）
+    const entryByMat = new Map();
+    for (const e of filteredEntries) {
+      if (!entryByMat.has(e.dropItem)) entryByMat.set(e.dropItem, []);
+      entryByMat.get(e.dropItem).push(e);
+    }
+    const visibleMaterials = (litterDb.materials || []).filter(m => entryByMat.has(m.name));
+
+    if (DOM.litterSummaryPill) {
+      const unlockedCount = filteredEntries.filter(isEntryUnlocked).length;
+      DOM.litterSummaryPill.textContent = `顯示 ${visibleMaterials.length} 種材料 · ${filteredEntries.length} 隻（已解鎖 ${unlockedCount}）`;
+    }
+
+    const hasResults = filteredEntries.length > 0;
+
+    if (mode === 'material') {
+      if (DOM.litterMaterialGrid) DOM.litterMaterialGrid.classList.remove('hidden');
+      if (DOM.litterPokemonTableWrap) DOM.litterPokemonTableWrap.classList.add('hidden');
+      if (DOM.litterPokemonTableBody && DOM.litterPokemonTableBody.innerHTML) {
+        DOM.litterPokemonTableBody.innerHTML = '';
+      }
+
+      if (DOM.litterMaterialGrid) {
+        DOM.litterMaterialGrid.innerHTML = visibleMaterials.map(mat => {
+          const pkms = entryByMat.get(mat.name) || [];
+          const unlockedHere = pkms.filter(isEntryUnlocked).length;
+          const chipsHTML = pkms.map(e => {
+            const unlocked = isEntryUnlocked(e);
+            const reg = getEntryRegion(e);
+            const regText = reg ? `📍 ${escapeHTML(reg.regionName)}` : escapeHTML(e.number);
+            return `
+              <button type="button" class="litter-pkm-chip ${unlocked ? 'is-unlocked' : ''}" data-pkm-id="${escapeHTML(e.pkmId)}" title="點擊查看 ${escapeHTML(e.name)} 完整百科與棲息地">
+                <img decoding="async" src="${e.sprite}" alt="${escapeHTML(e.name)}" loading="lazy" onerror="this.src='${FALLBACK_SPRITE}'">
+                <span class="litter-pkm-chip-info">
+                  <span class="litter-pkm-chip-top">
+                    <span class="litter-pkm-chip-name">${escapeHTML(e.name)}</span>
+                    ${unlocked ? '<span class="litter-pkm-chip-check" title="已解鎖">✔</span>' : ''}
+                  </span>
+                  <span class="litter-pkm-chip-meta">${regText}</span>
+                </span>
+              </button>
+            `;
+          }).join('');
+
+          return `
+            <article class="litter-material-card" data-material="${escapeHTML(mat.name)}">
+              <div class="litter-mat-header">
+                <div class="litter-mat-icon-wrap">
+                  <img decoding="async" src="${mat.icon}" alt="${escapeHTML(mat.name)}" loading="lazy">
+                </div>
+                <div class="litter-mat-title-col">
+                  <div class="litter-mat-name">${escapeHTML(mat.name)}</div>
+                  <div class="litter-mat-en">${escapeHTML(mat.en)}</div>
+                </div>
+                <div class="litter-mat-count-badge">
+                  <span class="litter-mat-total-pill">${pkms.length} 隻會撒</span>
+                  <span class="litter-mat-unlocked-sub">已解鎖 ${unlockedHere}/${pkms.length}</span>
+                </div>
+              </div>
+              ${mat.description ? `<div class="litter-mat-desc">${escapeHTML(mat.description)}</div>` : ''}
+              <div class="litter-pkm-list">${chipsHTML}</div>
+            </article>
+          `;
+        }).join('');
+      }
+    } else {
+      if (DOM.litterMaterialGrid) {
+        DOM.litterMaterialGrid.classList.add('hidden');
+        if (DOM.litterMaterialGrid.innerHTML) DOM.litterMaterialGrid.innerHTML = '';
+      }
+      if (DOM.litterPokemonTableWrap) DOM.litterPokemonTableWrap.classList.remove('hidden');
+
+      if (DOM.litterPokemonTableBody) {
+        DOM.litterPokemonTableBody.innerHTML = filteredEntries.map(e => {
+          const unlocked = isEntryUnlocked(e);
+          const reg = getEntryRegion(e);
+          const specsHTML = (e.specialties || ['亂撒']).map(s => {
+            const icon = SPECIALTY_ICONS[s] || '⚡';
+            return `<span class="tag-specialty" data-spec="${escapeHTML(s)}">${icon} ${escapeHTML(s)}</span>`;
+          }).join(' ');
+          const locHTML = reg
+            ? `<span class="pkm-location-chip" style="--loc-theme:${reg.themeColor};">📍 ${escapeHTML(reg.regionName)}</span>`
+            : `<span class="pkm-location-chip unassigned">📍 未安置</span>`;
+
+          return `
+            <tr class="is-clickable ${unlocked ? 'completed' : ''}" data-pkm-id="${escapeHTML(e.pkmId)}" title="點擊查看 ${escapeHTML(e.name)} 完整百科與棲息地">
+              <td><span class="card-number">${escapeHTML(e.number)}</span></td>
+              <td>
+                <div class="litter-table-pkm-cell">
+                  <img decoding="async" src="${e.sprite}" alt="${escapeHTML(e.name)}" loading="lazy" onerror="this.src='${FALLBACK_SPRITE}'">
+                  <div>
+                    <strong>${escapeHTML(e.name)}</strong>
+                    <div style="margin-top:2px;"><span class="tag-badge tag-cat-${escapeHTML(e.category)}">${escapeHTML(e.categoryName)}</span></div>
+                  </div>
+                </div>
+              </td>
+              <td><div class="spec-column-group">${specsHTML}</div></td>
+              <td>
+                <span class="litter-table-drop-cell">
+                  <img decoding="async" src="${e.dropIcon}" alt="${escapeHTML(e.dropItem)}" loading="lazy">
+                  <span>${escapeHTML(e.dropItem)}</span>
+                </span>
+              </td>
+              <td>${locHTML}</td>
+              <td><span class="litter-status-badge ${unlocked ? 'unlocked' : 'locked'}">${unlocked ? '✔ 已解鎖' : '未解鎖'}</span></td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    return hasResults;
+  }
+
   // Render All depending on active tab
   function renderAll() {
     let hasResults = true;
@@ -3934,6 +4189,8 @@
       hasResults = renderHabitat();
     } else if (state.currentTab === 'habitatCatalog') {
       hasResults = renderHabitatCatalog();
+    } else if (state.currentTab === 'litter') {
+      hasResults = renderLitter();
     } else if (state.currentTab === 'recipe') {
       if (window.RecipeModule) {
         window.RecipeModule.setKeyword(state.searchQuery);
