@@ -4898,10 +4898,13 @@
       });
     }
 
-    // 2. 關鍵字搜尋篩選
+    // 2. 關鍵字搜尋篩選（支援官方繁體中文與英文原名雙語搜尋）
     if (query) {
       const q = query.toLowerCase();
-      targetItems = targetItems.filter(item => item.name && item.name.toLowerCase().includes(q));
+      targetItems = targetItems.filter(item =>
+        (item.name && item.name.toLowerCase().includes(q)) ||
+        (item.en && item.en.toLowerCase().includes(q))
+      );
     }
 
     // 3. 更新標題徽章計數
@@ -6083,7 +6086,7 @@
     scrollHighlightItem(highlightItem);
   }
 
-  // 渲染分頁 4：13 大分類官方物品列表 (展示官方 Sprite 圖標)
+  // 渲染分頁 4：官方 16 大分類物品列表 (展示官方 Sprite 圖標與中英雙語搜尋)
   function renderPrefDrawerItems(itemsByCat, query, highlightItem, db) {
     const activeDb = db || window.POKOPIA_PREFERENCES_DB || (typeof POKOPIA_PREFERENCES_DB !== 'undefined' ? POKOPIA_PREFERENCES_DB : null);
     const cats = Object.keys(itemsByCat);
@@ -6117,7 +6120,12 @@
 
     if (query) {
       list = list.filter(it => {
-        return (it.name.toLowerCase().includes(query) || (it.description && it.description.toLowerCase().includes(query)) || (it.tag && it.tag.toLowerCase().includes(query)));
+        return (
+          (it.name && it.name.toLowerCase().includes(query)) ||
+          (it.en && it.en.toLowerCase().includes(query)) ||
+          (it.description && it.description.toLowerCase().includes(query)) ||
+          (it.tag && it.tag.toLowerCase().includes(query))
+        );
       });
     }
 

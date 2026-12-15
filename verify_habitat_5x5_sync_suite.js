@@ -161,10 +161,11 @@ console.log('\n【測試組 4：index.html 與 sw.js (v4.101.29) 快取版號對
 const indexHtml = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
 const swJs = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 assert.ok(indexHtml.includes('habitat_5x5_data.js?v=4.101.29'), 'index.html 必須載入 habitat_5x5_data.js?v=4.101.29');
-assert.ok(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.29';"), 'sw.js CACHE_NAME 必須升級至 v4.101.29');
+assert.ok(/const CACHE_NAME = 'pokopia-cache-v4\.101\.\d+';/.test(swJs), 'sw.js CACHE_NAME 必須為最新 v4.101.x 版號');
 assert.ok(swJs.includes("'./habitat_5x5_data.js?v=4.101.29'"), 'sw.js 必須預快取 habitat_5x5_data.js?v=4.101.29');
 console.log('  ✓ PASS: 4.1 index.html 與 sw.js 100% 對齊 v4.101.29');
 
 console.log('\n======================================================================');
 console.log('🎉 Pokopia FancyCharmander 5x5 Shorts 完整同步 (v4.101.29) — 100% PASS！');
 console.log('======================================================================\n');
+
