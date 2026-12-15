@@ -1515,16 +1515,18 @@ body {
    ========================================================================== */
 .col-th-habitat-5x5,
 .col-td-habitat-5x5 {
-  text-align: center;
-  vertical-align: middle;
-  padding: 0.20rem 0.05rem !important;
+  text-align: center !important;
+  vertical-align: middle !important;
+  padding: 0.25rem 0.20rem !important;
   box-sizing: border-box;
+  white-space: nowrap;
 }
 
 .pkm-btn-habitat-5x5 {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  margin: 0 auto;
   width: 1.65rem;
   height: 1.25rem;
   background-color: #dc2626;
@@ -6149,7 +6151,7 @@ body.has-floating-back .scroll-top-btn {
     border-bottom: 0.0625rem solid var(--glass-border) !important;
   }
 
-  /* 4. 手機端表格 7 欄流體系統 (總和 100%)，保留 5x5 獨立欄位，徹底告別左右滑動！ */
+  /* 4. 手機端表格 7 欄流體系統 (總和 100.0%)，保留 5x5 獨立欄位並完整置中，徹底告別右緣裁切與左右滑動 */
   .pokemon-table th:first-child,
   .pokemon-table td:first-child {
     width: 6.0% !important;
@@ -6159,28 +6161,28 @@ body.has-floating-back .scroll-top-btn {
 
   .pokemon-table th:nth-child(2),
   .pokemon-table td:nth-child(2) {
-    width: 20.0% !important;
+    width: 20.5% !important;
     min-width: 0 !important;
     padding: 0.25rem 0.10rem !important;
   }
 
   .pokemon-table th:nth-child(3),
   .pokemon-table td:nth-child(3) {
-    width: 14.0% !important;
+    width: 14.5% !important;
     min-width: 0 !important;
     padding: 0.25rem 0.05rem !important;
   }
 
   .pokemon-table th:nth-child(4),
   .pokemon-table td:nth-child(4) {
-    width: 13.0% !important;
+    width: 12.5% !important;
     min-width: 0 !important;
     padding: 0.25rem 0.05rem !important;
   }
 
   .pokemon-table th:nth-child(5),
   .pokemon-table td:nth-child(5) {
-    width: 13.0% !important;
+    width: 12.5% !important;
     min-width: 0 !important;
     padding: 0.25rem 0.05rem !important;
   }
@@ -6188,7 +6190,7 @@ body.has-floating-back .scroll-top-btn {
   .pokemon-table th.col-th-habitat,
   .pokemon-table td.pkm-col-hab {
     display: table-cell !important;
-    width: 26.5% !important;
+    width: 23.0% !important;
     min-width: 0 !important;
     padding: 0.25rem 0.08rem !important;
   }
@@ -6196,9 +6198,10 @@ body.has-floating-back .scroll-top-btn {
   .pokemon-table th.col-th-habitat-5x5,
   .pokemon-table td.col-td-habitat-5x5 {
     display: table-cell !important;
-    width: 7.5% !important;
+    width: 11.0% !important;
     min-width: 0 !important;
-    padding: 0.20rem 0.04rem !important;
+    max-width: none !important;
+    padding: 0.25rem 0.06rem !important;
     text-align: center !important;
     vertical-align: middle !important;
   }
@@ -6243,12 +6246,11 @@ body.has-floating-back .scroll-top-btn {
     font-weight: 700 !important;
   }
 
-  /* ===== 手機端 6 欄百分比分配（等比縮放，總和 100%） ===== */
+  /* ===== 手機端 7 欄細部樣式（欄寬統一由下方 7 欄 100% 規則控制，避免舊 6 欄總和超標） ===== */
 
-  /* 欄位 1：勾選框 6.5% */
+  /* 欄位 1：勾選框對齊 */
   .pokemon-table th:nth-child(1),
   .pokemon-table td:nth-child(1) {
-    width: 6.5% !important;
     min-width: 0 !important;
     max-width: none !important;
     padding: 0.2500rem 0.0625rem !important;
@@ -6258,10 +6260,9 @@ body.has-floating-back .scroll-top-btn {
     margin: 0 auto !important;
   }
 
-  /* 欄位 2：編號名稱 24% (左側留白防擠) */
+  /* 欄位 2：編號名稱 (左側留白防擠) */
   .pokemon-table th:nth-child(2),
   .pokemon-table td:nth-child(2) {
-    width: 24.0% !important;
     min-width: 0 !important;
     max-width: none !important;
     padding: 0.2500rem 0.1250rem 0.2500rem 0.3750rem !important;
@@ -6289,10 +6290,9 @@ body.has-floating-back .scroll-top-btn {
     align-self: flex-start !important;
   }
 
-  /* 欄位 3：外觀頭像 16.5% */
+  /* 欄位 3：外觀頭像 */
   .pokemon-table th:nth-child(3),
   .pokemon-table td:nth-child(3) {
-    width: 16.5% !important;
     min-width: 0 !important;
     max-width: none !important;
     padding: 0.2500rem 0.0625rem !important;
@@ -6311,10 +6311,9 @@ body.has-floating-back .scroll-top-btn {
     object-fit: contain !important;
   }
 
-  /* 欄位 4：環境 14.5% */
+  /* 欄位 4：環境 */
   .pokemon-table th:nth-child(4),
   .pokemon-table td:nth-child(4) {
-    width: 14.5% !important;
     min-width: 0 !important;
     max-width: none !important;
     padding: 0.2500rem 0.0625rem !important;
@@ -6331,10 +6330,9 @@ body.has-floating-back .scroll-top-btn {
     box-sizing: border-box !important;
   }
 
-  /* 欄位 5：專長 14.5% */
+  /* 欄位 5：專長 */
   .pokemon-table th:nth-child(5),
   .pokemon-table td:nth-child(5) {
-    width: 14.5% !important;
     min-width: 0 !important;
     max-width: none !important;
     padding: 0.2500rem 0.0625rem !important;
@@ -6357,15 +6355,12 @@ body.has-floating-back .scroll-top-btn {
     box-sizing: border-box !important;
   }
 
-  /* 欄位 6：棲息地 24% */
+  /* 欄位 7：棲息地縮圖內距與置中 */
   .pokemon-table th.col-th-habitat,
-  .pokemon-table td.pkm-col-hab,
-  .pokemon-table th:nth-child(6),
-  .pokemon-table td:nth-child(6) {
-    width: 24.0% !important;
+  .pokemon-table td.pkm-col-hab {
     min-width: 0 !important;
     max-width: none !important;
-    padding: 0.2500rem 0.1250rem !important;
+    padding: 0.2500rem 0.1000rem !important;
     text-align: center !important;
   }
   .pokemon-table td.pkm-col-hab .pkm-table-hab-single-wrap,
@@ -9627,7 +9622,7 @@ body.has-floating-back .scroll-top-btn {
 
 .pokemon-table th.col-th-habitat,
 .pokemon-table td.pkm-col-hab {
-  width: 35.0% !important;
+  width: 31.8% !important;
   min-width: 0 !important;
 }
 
@@ -9639,10 +9634,12 @@ body.has-floating-back .scroll-top-btn {
 
 .pokemon-table th.col-th-habitat-5x5,
 .pokemon-table td.col-td-habitat-5x5 {
-  width: 2.8% !important;
-  min-width: 2.2rem !important;
-  max-width: 2.6rem !important;
-  padding: 0.20rem 0.05rem !important;
+  width: 6.0% !important;
+  min-width: 3.4rem !important;
+  max-width: none !important;
+  padding: 0.25rem 0.20rem !important;
+  text-align: center !important;
+  vertical-align: middle !important;
 }
 
 /* 寬螢幕下，第 2 欄「寶可夢」內部的位置選單隱藏，避免重複 */
@@ -9660,14 +9657,14 @@ body.has-floating-back .scroll-top-btn {
 
 .pokemon-table .pkm-table-hab-single-wrap,
 .pokemon-table .pkm-table-hab-carousel {
-  width: 95% !important;
-  max-width: 10.5rem !important; /* 棲息地縮圖微縮約 25%，緊緻行高 */
+  width: 92% !important;
+  max-width: 9.2rem !important; /* 棲息地縮圖微縮緊緻，釋放空間給 5x5 欄位 */
   margin: 0 auto !important;
 }
 
 .pokemon-table .pkm-table-hab-thumb {
   width: 100% !important;
-  max-width: 10.5rem !important;
+  max-width: 9.2rem !important;
   height: auto !important;
   aspect-ratio: 3 / 2 !important;
 }
@@ -9702,8 +9699,8 @@ body.has-floating-back .scroll-top-btn {
   margin: 0 !important;
 }
 
-/* 3. 中窄螢幕 (< 1280px)：第 6 欄獨立單元格隱藏，7 欄流體百分比系統 (總和 100%) */
-@media (max-width: 1279px) {
+/* 3. 中窄螢幕／平板 (641px ~ 1279px)：第 6 欄獨立單元格隱藏，8 欄流體百分比系統 (總和 100.0%，絕不覆寫手機端) */
+@media (min-width: 641px) and (max-width: 1279px) {
   .pokemon-table .col-th-region,
   .pokemon-table .col-td-region {
     display: none !important;
@@ -9741,7 +9738,7 @@ body.has-floating-back .scroll-top-btn {
 
   .pokemon-table th.col-th-habitat,
   .pokemon-table td.pkm-col-hab {
-    width: 36.5% !important;
+    width: 32.5% !important;
   }
 
   .pokemon-table th.col-favorites,
@@ -9751,15 +9748,77 @@ body.has-floating-back .scroll-top-btn {
 
   .pokemon-table th.col-th-habitat-5x5,
   .pokemon-table td.col-td-habitat-5x5 {
-    width: 3.0% !important;
-    min-width: 2.2rem !important;
-    max-width: 2.6rem !important;
-    padding: 0.20rem 0.05rem !important;
+    width: 7.0% !important;
+    min-width: 3.2rem !important;
+    max-width: none !important;
+    padding: 0.25rem 0.15rem !important;
+    text-align: center !important;
+    vertical-align: middle !important;
   }
 }
 
-/* 4. 手機端 (<= 640px) 寶可夢頭像微調放大、膠囊防貼邊與行高緊緻化 */
+/* 4. 手機端 (<= 640px) 7 欄最終流體權重鎖定 (總和 100.0%)、5x5 標題與 YouTube 鈕完全置中不裁切 */
 @media (max-width: 640px) {
+  .pokemon-table .col-th-region,
+  .pokemon-table .col-td-region,
+  .pokemon-table th.col-favorites,
+  .pokemon-table td.col-favorites,
+  .pokemon-table th:nth-child(8),
+  .pokemon-table td:nth-child(8) {
+    display: none !important;
+  }
+  .pokemon-table .pkm-name-region-wrap {
+    display: block !important;
+    margin-top: 0.1500rem !important;
+  }
+
+  .pokemon-table th:first-child,
+  .pokemon-table td:first-child {
+    width: 6.0% !important;
+    min-width: 0 !important;
+  }
+  .pokemon-table th:nth-child(2),
+  .pokemon-table td:nth-child(2) {
+    width: 20.5% !important;
+    min-width: 0 !important;
+  }
+  .pokemon-table th:nth-child(3),
+  .pokemon-table td:nth-child(3) {
+    width: 14.5% !important;
+    min-width: 0 !important;
+  }
+  .pokemon-table th:nth-child(4),
+  .pokemon-table td:nth-child(4) {
+    width: 12.5% !important;
+    min-width: 0 !important;
+  }
+  .pokemon-table th:nth-child(5),
+  .pokemon-table td:nth-child(5) {
+    width: 12.5% !important;
+    min-width: 0 !important;
+  }
+  .pokemon-table th.col-th-habitat,
+  .pokemon-table td.pkm-col-hab {
+    width: 23.0% !important;
+    min-width: 0 !important;
+    padding: 0.25rem 0.08rem !important;
+  }
+  .pokemon-table td.pkm-col-hab .pkm-table-hab-single-wrap,
+  .pokemon-table td.pkm-col-hab .pkm-table-hab-carousel {
+    width: 84% !important;
+    max-width: 84% !important;
+    margin: 0 auto !important;
+  }
+  .pokemon-table th.col-th-habitat-5x5,
+  .pokemon-table td.col-td-habitat-5x5 {
+    width: 11.0% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    padding: 0.25rem 0.06rem !important;
+    text-align: center !important;
+    vertical-align: middle !important;
+  }
+
   .pokemon-table .pkm-avatar-table-large,
   .pokemon-table td:nth-child(3) .pkm-avatar-table-large {
     width: clamp(2.6000rem, 12.5vw, 3.2000rem) !important;

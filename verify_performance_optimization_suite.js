@@ -420,8 +420,14 @@ console.log('\n【測試組 5：Service Worker (sw.js) 預快取瘦身與 Cache-
   await installPromise;
   assert.strictEqual(skipWaitingCalled, true, 'install 完成後應呼叫 skipWaiting()');
 
-  const coreBucket = cacheStore.get('pokopia-cache-v4.101.27');
-  assert.ok(coreBucket, '必須建立 pokopia-cache-v4.101.27 核心快取');
+  const cacheNameMatch = swCode.match(/const CACHE_NAME = '([^']+)';/);
+  const assetCacheMatch = swCode.match(/const ASSET_CACHE_NAME = '([^']+)';/);
+  assert.ok(cacheNameMatch && assetCacheMatch, 'sw.js 必須宣告 CACHE_NAME 與 ASSET_CACHE_NAME');
+  const activeCoreCache = cacheNameMatch[1];
+  const activeAssetCache = assetCacheMatch[1];
+
+  const coreBucket = cacheStore.get(activeCoreCache);
+  assert.ok(coreBucket, `必須建立 ${activeCoreCache} 核心快取`);
   assert.ok(coreBucket.size <= 35, `安裝期預快取檔案數應大幅瘦身至 <= 35（實際: ${coreBucket.size}）`);
   for (const asset of coreBucket.keys()) {
     assert.strictEqual(asset.includes('pkm_pixel_'), false, `不應於安裝期預載動態像素 GIF: ${asset}`);
@@ -437,7 +443,7 @@ console.log('\n【測試組 5：Service Worker (sw.js) 預快取瘦身與 Cache-
   assert.strictEqual(claimCalled, true, 'activate 完成後應呼叫 clients.claim()');
   assert.strictEqual(cacheStore.has('pokopia-cache-v4.101.26'), false, '舊版快取必須被清除');
   assert.strictEqual(cacheStore.has('pokopia-assets-v4.101.25'), false, '舊版圖片快取必須被清除');
-  assert.strictEqual(cacheStore.has('pokopia-cache-v4.101.27'), true, '新版核心快取必須保留');
+  assert.strictEqual(cacheStore.has(activeCoreCache), true, '新版核心快取必須保留');
 
   // 5.3 模擬靜態圖片 fetch (Cache-First)：第 1 次進網路並存入 ASSET_CACHE_NAME，第 2 次 0 網路請求直接命中快取
   const imgUrl = 'https://pokopia.example.com/assets/pkm_sprites/pkm_icon_0025.webp';
@@ -453,7 +459,7 @@ console.log('\n【測試組 5：Service Worker (sw.js) 預快取瘦身與 Cache-
 
   // 等待非同步 cache.put 完成
   await new Promise(r => setTimeout(r, 10));
-  assert.ok(cacheStore.get('pokopia-assets-v4.101.27').has(imgUrl), '圖片應寫入獨立的 pokopia-assets-v4.101.27 快取');
+  assert.ok(cacheStore.get(activeAssetCache).has(imgUrl), `圖片應寫入獨立的 ${activeAssetCache} 快取`);
 
   let res2Promise;
   swEvents.fetch({
@@ -493,3 +499,4 @@ console.log('\n【測試組 5：Service Worker (sw.js) 預快取瘦身與 Cache-
   console.error('❌ 測試失敗:', err);
   process.exit(1);
 });
+

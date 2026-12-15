@@ -1,11 +1,11 @@
-const CACHE_NAME = 'pokopia-cache-v4.101.27';
+const CACHE_NAME = 'pokopia-cache-v4.101.28';
 const ASSET_CACHE_NAME = 'pokopia-assets-v4.101.27';
 
 // 精簡安裝期預快取：僅保留核心頁面、樣式、資料腳本與 App 圖示（圖片與動態像素 GIF 改採 Cache-First 按需快取）
 const STATIC_ASSETS = [
   './',
   './index.html',
-  './index.css?v=4.101.27',
+  './index.css?v=4.101.28',
   './data.js?v=4.101.26',
   './preferences_db.js?v=4.101.26',
   './autofarm_data.js?v=4.15.0',
