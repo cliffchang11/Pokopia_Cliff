@@ -102,7 +102,7 @@ assert.ok(indexCss.includes('[data-theme="dark"] .litter-table th'), 'index.css 
 assert.ok(appJs.includes("'litter'") && appJs.includes('function renderLitter()'), 'app.js 必須註冊 litter 分頁與 renderLitter 渲染器');
 assert.ok(appJs.includes('openPkmDetailModal(chip.dataset.pkmId)'), '點擊亂撒卡片寶可夢必須開啟百科詳情彈窗');
 
-assert.ok(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.31';"), 'sw.js CACHE_NAME 必須推進至 v4.101.31');
+assert.ok(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.32';") || swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.31';"), 'sw.js CACHE_NAME 必須推進至 v4.101.31 或更新版');
 assert.ok(swJs.includes("'./litter_data.js?v=4.101.31'"), 'sw.js 必須預快取 litter_data.js?v=4.101.31');
 console.log('  ✓ PASS: 2.1 目次入口、雙視角 DOM、亮／暗主題 CSS、路由與 SW 快取 100% 就緒');
 
@@ -112,7 +112,7 @@ console.log('  ✓ PASS: 2.1 目次入口、雙視角 DOM、亮／暗主題 CSS�
 console.log('\n【測試組 3：renderLitter() 實質行為級模擬（雙視角切換、雙語搜尋與解鎖篩選）】');
 
 const fnStart = appJs.indexOf('  function renderLitter()');
-const fnEnd = appJs.indexOf('  // Render All depending on active tab');
+const fnEnd = appJs.indexOf('  // Toggle Human Record collected state');
 assert.ok(fnStart > 0 && fnEnd > fnStart, '必須能提取完整 renderLitter() 原始碼');
 const renderLitterSrc = appJs.slice(fnStart, fnEnd);
 

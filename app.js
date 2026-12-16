@@ -12,6 +12,7 @@
   const STORAGE_KEY_HAB = 'pokopia_hab_checked_v1';
   const STORAGE_KEY_BENCH = 'pokopia_bench_overrides_v1';
   const STORAGE_KEY_AUTOFARM = 'pokopia_autofarm_checked_v1';
+  const STORAGE_KEY_HUMAN_RECORDS = 'pokopia_human_records_checked_v1';
   const STORAGE_KEY_NAV_TAB = 'pokopia_active_tab_v2';
   const STORAGE_KEY_NAV_VIEW = 'pokopia_active_view_v2';
   const STORAGE_KEY_THEME = 'pokopia_theme_v1';
@@ -184,6 +185,7 @@
     habChecked: loadProgress(STORAGE_KEY_HAB),
     benchOverrides: loadProgress(STORAGE_KEY_BENCH),
     autoFarmChecked: loadProgress(STORAGE_KEY_AUTOFARM) || {},
+    humanRecordsChecked: loadProgress(STORAGE_KEY_HUMAN_RECORDS) || {},
     customBoxes: (function() {
       const saved = loadProgress(STORAGE_KEY_CUSTOM_STORAGE, null);
       return (Array.isArray(saved) && saved.length > 0) ? saved : JSON.parse(JSON.stringify(DEFAULT_CUSTOM_BOXES));
@@ -279,6 +281,12 @@
     selectedVideoTag: '全部',
     litterMode: 'material', // 'material' | 'pokemon'
     litterUnlockedOnly: false,
+    hrViewMode: 'card', // 'card' | 'table'
+    hrRegion: 'all',
+    hrType: 'all',
+    hrRewardOnly: false,
+    hrPhotoOnly: false,
+    hrStatus: 'all',
     isStaggerAnim: true
   };
 
@@ -292,6 +300,7 @@
     tabHabitat: document.getElementById('tabHabitat'),
     tabHabitatCatalog: document.getElementById('tabHabitatCatalog'),
     tabLitter: document.getElementById('tabLitter'),
+    tabHumanRecords: document.getElementById('tabHumanRecords'),
     tabRecipe: document.getElementById('tabRecipe'),
     tabPreferences: document.getElementById('tabPreferences'),
     tabAutoFarm: document.getElementById('tabAutoFarm'),
@@ -665,6 +674,18 @@
     litterMaterialGrid: document.getElementById('litterMaterialGrid'),
     litterPokemonTableWrap: document.getElementById('litterPokemonTableWrap'),
     litterPokemonTableBody: document.getElementById('litterPokemonTableBody'),
+    humanRecordsSection: document.getElementById('humanRecordsSection'),
+    hrRegionPills: document.getElementById('hrRegionPills'),
+    hrTypePills: document.getElementById('hrTypePills'),
+    btnHrCardView: document.getElementById('btnHrCardView'),
+    btnHrTableView: document.getElementById('btnHrTableView'),
+    chkHrRewardOnly: document.getElementById('chkHrRewardOnly'),
+    chkHrPhotoOnly: document.getElementById('chkHrPhotoOnly'),
+    selHrStatus: document.getElementById('selHrStatus'),
+    hrSummaryPill: document.getElementById('hrSummaryPill'),
+    hrCardGrid: document.getElementById('hrCardGrid'),
+    hrTableWrap: document.getElementById('hrTableWrap'),
+    hrTableBody: document.getElementById('hrTableBody'),
     storageCardGrid: document.getElementById('storageCardGrid'),
     storageTableContainer: document.getElementById('storageTableContainer'),
     storageTableBody: document.getElementById('storageTableBody'),
@@ -758,7 +779,7 @@
 
   // Navigation State Persistence (URL Hash 絕對第一優先權 + LocalStorage 回退)
   function getInitialNavState() {
-    const validTabs = ['storage', 'habitat', 'habitatCatalog', 'litter', 'recipe', 'preferences', 'autofarm', 'customStorage', 'regionMap', 'video', 'buzz3d'];
+    const validTabs = ['storage', 'habitat', 'habitatCatalog', 'litter', 'humanRecords', 'recipe', 'preferences', 'autofarm', 'customStorage', 'regionMap', 'video', 'buzz3d'];
     const validViews = ['card', 'table'];
     const valid3DChars = ['buzz', 'bulba', 'bulba28', 'bulba28_v2', 'ivysaur', 'ivysaur40', 'ivysaur43', 'venusaur80', 'venusaur80_v2', 'venusaur', 'buzz_balloon'];
 
@@ -932,6 +953,7 @@
           habChecked:        state.habChecked        || {},
           benchOverrides:    state.benchOverrides    || {},
           autoFarmChecked:   state.autoFarmChecked   || {},
+          humanRecordsChecked: state.humanRecordsChecked || {},
           customBoxes:       state.customBoxes       || [],
           customVideos:      state.customVideos      || [],
           customVideoTags:   state.customVideoTags   || [],
@@ -1252,6 +1274,7 @@
             habChecked:        state.habChecked        || {},
             benchOverrides:    state.benchOverrides    || {},
             autoFarmChecked:   state.autoFarmChecked   || {},
+            humanRecordsChecked: state.humanRecordsChecked || {},
             customBoxes:       state.customBoxes       || [],
             customVideos:      state.customVideos      || [],
             customVideoTags:   state.customVideoTags   || [],
@@ -1282,6 +1305,7 @@
           state.habChecked      = merged.habChecked      || {};
           state.benchOverrides  = merged.benchOverrides  || {};
           state.autoFarmChecked = merged.autoFarmChecked || {};
+          state.humanRecordsChecked = merged.humanRecordsChecked || {};
           if (merged.customBoxes && Array.isArray(merged.customBoxes)) {
             state.customBoxes   = merged.customBoxes;
           }
@@ -1380,6 +1404,7 @@
           saveProgress(STORAGE_KEY_HAB,            state.habChecked);
           saveProgress(STORAGE_KEY_BENCH,          state.benchOverrides);
           saveProgress(STORAGE_KEY_AUTOFARM,       state.autoFarmChecked);
+          saveProgress(STORAGE_KEY_HUMAN_RECORDS,  state.humanRecordsChecked);
           saveProgress(STORAGE_KEY_CUSTOM_STORAGE, state.customBoxes);
           saveProgress(STORAGE_KEY_CUSTOM_VIDEOS,  state.customVideos);
           saveProgress(STORAGE_KEY_CUSTOM_VIDEO_TAGS, state.customVideoTags);
@@ -1405,6 +1430,7 @@
               habChecked:        state.habChecked        || {},
               benchOverrides:    state.benchOverrides    || {},
               autoFarmChecked:   state.autoFarmChecked   || {},
+              humanRecordsChecked: state.humanRecordsChecked || {},
               customBoxes:       state.customBoxes       || [],
               customVideos:      state.customVideos      || [],
               customVideoTags:   state.customVideoTags   || [],
@@ -1431,6 +1457,7 @@
                               JSON.stringify(state.catChecked) !== JSON.stringify(updated.catChecked) ||
                               JSON.stringify(state.habChecked) !== JSON.stringify(updated.habChecked) ||
                               JSON.stringify(state.autoFarmChecked) !== JSON.stringify(updated.autoFarmChecked) ||
+                              JSON.stringify(state.humanRecordsChecked) !== JSON.stringify(updated.humanRecordsChecked) ||
                               JSON.stringify(state.customBoxes) !== JSON.stringify(updated.customBoxes) ||
                               !areVideoListsEqual(state.customVideos, updated.customVideos) ||
                               JSON.stringify(state.customVideoTags) !== JSON.stringify(updated.customVideoTags) ||
@@ -1445,6 +1472,7 @@
               state.habChecked      = updated.habChecked      || {};
               state.benchOverrides  = updated.benchOverrides  || {};
               state.autoFarmChecked = updated.autoFarmChecked || {};
+              state.humanRecordsChecked = updated.humanRecordsChecked || {};
               if (updated.customBoxes && Array.isArray(updated.customBoxes)) {
                 state.customBoxes   = updated.customBoxes;
               }
@@ -1534,6 +1562,7 @@
                 localStorage.setItem(STORAGE_KEY_HAB,            JSON.stringify(state.habChecked));
                 localStorage.setItem(STORAGE_KEY_BENCH,          JSON.stringify(state.benchOverrides));
                 localStorage.setItem(STORAGE_KEY_AUTOFARM,       JSON.stringify(state.autoFarmChecked));
+                localStorage.setItem(STORAGE_KEY_HUMAN_RECORDS,  JSON.stringify(state.humanRecordsChecked));
                 localStorage.setItem(STORAGE_KEY_CUSTOM_STORAGE, JSON.stringify(state.customBoxes));
                 localStorage.setItem(STORAGE_KEY_CUSTOM_VIDEOS,  JSON.stringify(state.customVideos));
                 localStorage.setItem(STORAGE_KEY_CUSTOM_VIDEO_TAGS, JSON.stringify(state.customVideoTags));
@@ -1793,6 +1822,85 @@
         hideFloatingBackBtn();
       });
     }
+
+    if (DOM.tabHumanRecords) {
+      DOM.tabHumanRecords.addEventListener('click', () => {
+        closeTocDropdown();
+        switchTab('humanRecords', true);
+        pushNavHistory({ tab: 'humanRecords' });
+        hideFloatingBackBtn();
+      });
+    }
+
+    if (DOM.btnHrCardView) {
+      DOM.btnHrCardView.addEventListener('click', () => {
+        state.hrViewMode = 'card';
+        renderHumanRecords();
+      });
+    }
+    if (DOM.btnHrTableView) {
+      DOM.btnHrTableView.addEventListener('click', () => {
+        state.hrViewMode = 'table';
+        renderHumanRecords();
+      });
+    }
+    if (DOM.chkHrRewardOnly) {
+      DOM.chkHrRewardOnly.addEventListener('change', (e) => {
+        state.hrRewardOnly = !!e.target.checked;
+        renderHumanRecords();
+      });
+    }
+    if (DOM.chkHrPhotoOnly) {
+      DOM.chkHrPhotoOnly.addEventListener('change', (e) => {
+        state.hrPhotoOnly = !!e.target.checked;
+        renderHumanRecords();
+      });
+    }
+    if (DOM.selHrStatus) {
+      DOM.selHrStatus.addEventListener('change', (e) => {
+        state.hrStatus = e.target.value || 'all';
+        renderHumanRecords();
+      });
+    }
+    if (DOM.hrRegionPills) {
+      DOM.hrRegionPills.addEventListener('click', (e) => {
+        const pill = e.target && e.target.closest ? e.target.closest('.hr-filter-pill[data-region]') : null;
+        if (pill) {
+          state.hrRegion = pill.dataset.region || 'all';
+          renderHumanRecords();
+        }
+      });
+    }
+    if (DOM.hrTypePills) {
+      DOM.hrTypePills.addEventListener('click', (e) => {
+        const pill = e.target && e.target.closest ? e.target.closest('.hr-filter-pill[data-type]') : null;
+        if (pill) {
+          state.hrType = pill.dataset.type || 'all';
+          renderHumanRecords();
+        }
+      });
+    }
+    const handleHrContainerClick = (e) => {
+      const chkBtn = e.target && e.target.closest ? e.target.closest('[data-hr-toggle]') : null;
+      if (chkBtn && chkBtn.dataset.hrToggle) {
+        e.stopPropagation();
+        toggleHumanRecord(chkBtn.dataset.hrToggle);
+        return;
+      }
+      const thumbBtn = e.target && e.target.closest ? e.target.closest('[data-hr-lightbox]') : null;
+      if (thumbBtn && thumbBtn.dataset.hrLightbox) {
+        e.stopPropagation();
+        const recId = thumbBtn.dataset.hrLightbox;
+        const db = window.POKOPIA_HUMAN_RECORDS_DATA;
+        const rec = db && Array.isArray(db.records) ? db.records.find(r => r.id === recId) : null;
+        if (rec && rec.img) {
+          const cap = `#${String(rec.num).padStart(3, '0')} ${rec.name}（${rec.en}）· ${rec.regionName}${rec.hint ? ' — ' + rec.hint : ''}`;
+          openLightbox(rec.img, cap);
+        }
+      }
+    };
+    if (DOM.hrCardGrid) DOM.hrCardGrid.addEventListener('click', handleHrContainerClick);
+    if (DOM.hrTableBody) DOM.hrTableBody.addEventListener('click', handleHrContainerClick);
 
     if (DOM.btnLitterByMaterial) {
       DOM.btnLitterByMaterial.addEventListener('click', () => {
@@ -2752,6 +2860,7 @@
     DOM.tabHabitat.classList.remove('active');
     DOM.tabHabitatCatalog.classList.remove('active');
     if (DOM.tabLitter) DOM.tabLitter.classList.remove('active');
+    if (DOM.tabHumanRecords) DOM.tabHumanRecords.classList.remove('active');
     if (DOM.tabRecipe) DOM.tabRecipe.classList.remove('active');
     if (DOM.tabPreferences) DOM.tabPreferences.classList.remove('active');
     if (DOM.btnPrefDrawer) DOM.btnPrefDrawer.classList.remove('active');
@@ -2774,6 +2883,10 @@
     if (DOM.litterSection) {
       DOM.litterSection.classList.add('hidden-section');
       DOM.litterSection.classList.remove('active-section');
+    }
+    if (DOM.humanRecordsSection) {
+      DOM.humanRecordsSection.classList.add('hidden-section');
+      DOM.humanRecordsSection.classList.remove('active-section');
     }
     if (DOM.recipeSection) {
       DOM.recipeSection.classList.add('hidden-section');
@@ -2881,6 +2994,32 @@
       if (DOM.catalogBadgeText) DOM.catalogBadgeText.innerHTML = '<strong>' + matCnt + '</strong> 種材料 · <strong>' + pkmCnt + '</strong> 隻亂撒寶可夢';
       if (DOM.searchRow) DOM.searchRow.classList.remove('hidden');
       if (DOM.searchInput) DOM.searchInput.placeholder = '搜尋掉落材料或寶可夢（如：線團、藤蔓繩、星星沙子、基拉祈、小仙奶）...';
+      if (DOM.viewToggleGroup) DOM.viewToggleGroup.classList.add('hidden');
+      if (DOM.filterToolbar) DOM.filterToolbar.classList.add('hidden');
+      if (DOM.filterResultGroup) DOM.filterResultGroup.classList.add('hidden');
+      if (DOM.categoryFilterGroup) DOM.categoryFilterGroup.classList.add('hidden');
+      if (DOM.envFilterGroup) DOM.envFilterGroup.classList.add('hidden');
+      if (DOM.specialtyFilterGroup) DOM.specialtyFilterGroup.classList.add('hidden');
+      if (DOM.regionFilterGroup) DOM.regionFilterGroup.classList.add('hidden');
+      if (DOM.unlockFilterGroup) DOM.unlockFilterGroup.classList.add('hidden');
+    } else if (tab === 'humanRecords') {
+      if (DOM.tabHumanRecords) DOM.tabHumanRecords.classList.add('active');
+      if (DOM.humanRecordsSection) {
+        DOM.humanRecordsSection.classList.remove('hidden-section');
+        DOM.humanRecordsSection.classList.add('active-section');
+      }
+      if (DOM.toolbarContainer) DOM.toolbarContainer.classList.remove('hidden');
+      if (DOM.toolbarHeaderRow) DOM.toolbarHeaderRow.classList.remove('hidden');
+      if (DOM.toolbarTitle) DOM.toolbarTitle.textContent = '人類的紀錄';
+      if (DOM.catalogProgressBadge) DOM.catalogProgressBadge.classList.remove('hidden');
+      if (DOM.catalogBadgeIcon) DOM.catalogBadgeIcon.textContent = '📜';
+      if (DOM.catalogBadgeText) {
+        DOM.catalogBadgeText.innerHTML = '已收集 <strong id="catalogDoneCount">0</strong> / <span id="catalogTotalCount">190</span> 份';
+        DOM.catalogDoneCount = document.getElementById('catalogDoneCount');
+        DOM.catalogTotalCount = document.getElementById('catalogTotalCount');
+      }
+      if (DOM.searchRow) DOM.searchRow.classList.remove('hidden');
+      if (DOM.searchInput) DOM.searchInput.placeholder = '搜尋人類的紀錄名稱、英文、地區或外觀獎勵（如：忍者、美人魚、冒泡泡、Ninja、Air Guitar）...';
       if (DOM.viewToggleGroup) DOM.viewToggleGroup.classList.add('hidden');
       if (DOM.filterToolbar) DOM.filterToolbar.classList.add('hidden');
       if (DOM.filterResultGroup) DOM.filterResultGroup.classList.add('hidden');
@@ -3135,6 +3274,12 @@
         } else if (state.currentTab === 'habitatCatalog') {
           DOM.catalogDoneCount.textContent = doneHab;
           DOM.catalogTotalCount.textContent = totalHab;
+        } else if (state.currentTab === 'humanRecords') {
+          const hrDb = window.POKOPIA_HUMAN_RECORDS_DATA;
+          const totalHr = (hrDb && Array.isArray(hrDb.records)) ? hrDb.records.length : 190;
+          const doneHr = Object.values(state.humanRecordsChecked || {}).filter(Boolean).length;
+          DOM.catalogDoneCount.textContent = doneHr;
+          DOM.catalogTotalCount.textContent = totalHr;
         }
       }
     }
@@ -4180,6 +4325,244 @@
     return hasResults;
   }
 
+  // Toggle Human Record collected state (0ms LocalStorage + Firebase Cloud Sync)
+  function toggleHumanRecord(recId) {
+    if (!recId) return;
+    if (!state.humanRecordsChecked || typeof state.humanRecordsChecked !== 'object') {
+      state.humanRecordsChecked = {};
+    }
+    if (state.humanRecordsChecked[recId]) {
+      delete state.humanRecordsChecked[recId];
+    } else {
+      state.humanRecordsChecked[recId] = true;
+    }
+    saveProgress(STORAGE_KEY_HUMAN_RECORDS, state.humanRecordsChecked);
+    renderStats();
+    renderHumanRecords();
+  }
+
+  // Render Human Records Page (人類的紀錄 · 190 份完整清單 + 104 張實機找點截圖)
+  function renderHumanRecords() {
+    const db = window.POKOPIA_HUMAN_RECORDS_DATA;
+    if (!db || !Array.isArray(db.records)) return false;
+
+    const allRecords = db.records;
+    const checkedMap = state.humanRecordsChecked || {};
+    const query = (state.searchQuery || '').trim().toLowerCase();
+    const activeRegion = state.hrRegion || 'all';
+    const activeType = state.hrType || 'all';
+    const rewardOnly = !!state.hrRewardOnly;
+    const photoOnly = !!state.hrPhotoOnly;
+    const statusFilter = state.hrStatus || 'all';
+    const viewMode = state.hrViewMode === 'table' ? 'table' : 'card';
+
+    const isCollected = (r) => !!(checkedMap && checkedMap[r.id]);
+
+    // 1. 地區進度膠囊
+    if (DOM.hrRegionPills) {
+      const totalCollected = allRecords.filter(isCollected).length;
+      const pills = [
+        {
+          id: 'all',
+          label: '🌍 全部地區',
+          done: totalCollected,
+          total: allRecords.length
+        },
+        ...(db.regions || []).map(reg => {
+          const list = allRecords.filter(r => r.region === reg.id);
+          return {
+            id: reg.id,
+            label: `${reg.icon} ${reg.name}`,
+            done: list.filter(isCollected).length,
+            total: list.length
+          };
+        })
+      ];
+      DOM.hrRegionPills.innerHTML = pills.map(p => `
+        <button type="button" class="hr-filter-pill ${activeRegion === p.id ? 'active' : ''}" data-region="${escapeHTML(p.id)}" aria-pressed="${activeRegion === p.id ? 'true' : 'false'}">
+          <span>${escapeHTML(p.label)}</span>
+          <span class="hr-pill-count">${p.done}/${p.total}</span>
+        </button>
+      `).join('');
+    }
+
+    // 2. 紀錄類型膠囊
+    if (DOM.hrTypePills) {
+      const typePills = [
+        { id: 'all', label: '📚 全部類型', count: allRecords.length },
+        ...(db.types || []).map(t => ({
+          id: t.id,
+          label: `${t.icon} ${t.name}`,
+          count: t.count
+        }))
+      ];
+      DOM.hrTypePills.innerHTML = typePills.map(t => `
+        <button type="button" class="hr-filter-pill ${activeType === t.id ? 'active' : ''}" data-type="${escapeHTML(t.id)}" aria-pressed="${activeType === t.id ? 'true' : 'false'}">
+          <span>${escapeHTML(t.label)}</span>
+          <span class="hr-pill-count">${t.count}</span>
+        </button>
+      `).join('');
+    }
+
+    // 3. 同步視角按鈕與開關狀態
+    if (DOM.btnHrCardView) {
+      DOM.btnHrCardView.classList.toggle('active', viewMode === 'card');
+      DOM.btnHrCardView.setAttribute('aria-selected', viewMode === 'card' ? 'true' : 'false');
+    }
+    if (DOM.btnHrTableView) {
+      DOM.btnHrTableView.classList.toggle('active', viewMode === 'table');
+      DOM.btnHrTableView.setAttribute('aria-selected', viewMode === 'table' ? 'true' : 'false');
+    }
+    if (DOM.chkHrRewardOnly) DOM.chkHrRewardOnly.checked = rewardOnly;
+    if (DOM.chkHrPhotoOnly) DOM.chkHrPhotoOnly.checked = photoOnly;
+    if (DOM.selHrStatus) DOM.selHrStatus.value = statusFilter;
+
+    // 4. 篩選資料
+    const filtered = allRecords.filter(r => {
+      if (activeRegion !== 'all' && r.region !== activeRegion) return false;
+      if (activeType !== 'all' && r.type !== activeType) return false;
+      if (rewardOnly && !r.reward) return false;
+      if (photoOnly && !r.img) return false;
+      const done = isCollected(r);
+      if (statusFilter === 'collected' && !done) return false;
+      if (statusFilter === 'uncollected' && done) return false;
+      if (query) {
+        const hay = [
+          String(r.num),
+          `#${String(r.num).padStart(3, '0')}`,
+          r.name,
+          r.en,
+          r.typeName,
+          r.regionName,
+          r.subRegion,
+          r.relic,
+          r.reward,
+          r.rewardEn,
+          r.hint
+        ].filter(Boolean).join(' ').toLowerCase();
+        if (!hay.includes(query)) return false;
+      }
+      return true;
+    });
+
+    if (DOM.hrSummaryPill) {
+      const doneInView = filtered.filter(isCollected).length;
+      DOM.hrSummaryPill.textContent = `顯示 ${filtered.length} / ${allRecords.length} 份（已收 ${doneInView}）`;
+    }
+
+    const hasResults = filtered.length > 0;
+
+    if (viewMode === 'card') {
+      if (DOM.hrCardGrid) DOM.hrCardGrid.classList.remove('hidden');
+      if (DOM.hrTableWrap) DOM.hrTableWrap.classList.add('hidden');
+      if (DOM.hrTableBody && DOM.hrTableBody.innerHTML) DOM.hrTableBody.innerHTML = '';
+
+      if (DOM.hrCardGrid) {
+        DOM.hrCardGrid.innerHTML = filtered.map(r => {
+          const done = isCollected(r);
+          const numStr = `#${String(r.num).padStart(3, '0')}`;
+          const regLabel = r.subRegion ? `${r.regionName} · ${r.subRegion.replace('夢幻島', '')}` : r.regionName;
+          const mediaHTML = r.img
+            ? `
+              <button type="button" class="hr-card-thumb" data-hr-lightbox="${escapeHTML(r.id)}" title="點擊放大檢視「${escapeHTML(r.name)}」實機找點截圖">
+                <img decoding="async" loading="lazy" src="${r.img}" alt="${escapeHTML(r.name)} 找點截圖">
+                <span class="hr-thumb-zoom-badge">🔍 放大找點圖</span>
+              </button>
+            `
+            : `
+              <div class="hr-card-noimg-banner">
+                <span>${r.region === 'dream_island' ? '🌙 夢幻島中央地下洞窟隨機輪替' : '📌 依下方條件或區域取得'}</span>
+                <span>${escapeHTML(r.relic || '')}</span>
+              </div>
+            `;
+
+          const rewardHTML = r.reward
+            ? `<div class="hr-reward-badge" title="${escapeHTML(r.rewardEn || r.reward)}">🎁 解鎖：${escapeHTML(r.reward)}</div>`
+            : '';
+
+          const hintHTML = r.hint
+            ? `<div class="hr-card-hint">💡 ${escapeHTML(r.hint)}</div>`
+            : '';
+
+          return `
+            <article class="hr-card ${done ? 'is-collected' : ''}" data-hr-id="${escapeHTML(r.id)}">
+              ${mediaHTML}
+              <div class="hr-card-body">
+                <div class="hr-card-meta-row">
+                  <div class="hr-meta-left">
+                    <span class="hr-num-badge">${numStr}</span>
+                    <span class="hr-type-badge">${r.typeIcon} ${escapeHTML(r.typeName)}</span>
+                    <span class="hr-region-badge" data-region="${escapeHTML(r.region)}">${escapeHTML(regLabel)}</span>
+                  </div>
+                  <button type="button" class="hr-check-btn ${done ? 'is-checked' : ''}" data-hr-toggle="${escapeHTML(r.id)}" aria-pressed="${done ? 'true' : 'false'}" title="${done ? '取消已收集標記' : '標記為已收集'}">
+                    ${done ? '✔ 已收集' : '○ 收集'}
+                  </button>
+                </div>
+                <h3 class="hr-card-title">${escapeHTML(r.name)}</h3>
+                <div class="hr-card-en">${escapeHTML(r.en)}</div>
+                ${rewardHTML}
+                ${hintHTML}
+                <div class="hr-card-footer">
+                  <span>遺物外觀：${escapeHTML(r.relic || '髒兮兮的紀錄')}</span>
+                  <span>${r.img ? '📸 附找點圖' : '📝 純清單紀錄'}</span>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+    } else {
+      if (DOM.hrCardGrid) {
+        DOM.hrCardGrid.classList.add('hidden');
+        if (DOM.hrCardGrid.innerHTML) DOM.hrCardGrid.innerHTML = '';
+      }
+      if (DOM.hrTableWrap) DOM.hrTableWrap.classList.remove('hidden');
+
+      if (DOM.hrTableBody) {
+        DOM.hrTableBody.innerHTML = filtered.map(r => {
+          const done = isCollected(r);
+          const numStr = `#${String(r.num).padStart(3, '0')}`;
+          const regLabel = r.subRegion ? `${r.regionName} (${r.subRegion.replace('夢幻島', '')})` : r.regionName;
+          const thumbCell = r.img
+            ? `
+              <button type="button" class="hr-table-thumb-btn" data-hr-lightbox="${escapeHTML(r.id)}" title="點擊放大找點截圖">
+                <img decoding="async" loading="lazy" src="${r.img}" alt="${escapeHTML(r.name)}">
+              </button>
+            `
+            : `<span style="font-size:0.74rem;color:var(--text-muted);">${r.region === 'dream_island' ? '🌙 夢幻島洞窟' : '—'}</span>`;
+
+          return `
+            <tr class="${done ? 'is-collected' : ''}" data-hr-id="${escapeHTML(r.id)}">
+              <td>
+                <button type="button" class="hr-check-btn ${done ? 'is-checked' : ''}" data-hr-toggle="${escapeHTML(r.id)}" aria-pressed="${done ? 'true' : 'false'}" title="${done ? '取消已收集' : '標記已收集'}">
+                  ${done ? '✔' : '○'}
+                </button>
+              </td>
+              <td><span class="hr-num-badge">${numStr}</span></td>
+              <td><span class="hr-type-badge">${r.typeIcon} ${escapeHTML(r.typeName)}</span></td>
+              <td class="hr-td-title">
+                <strong>${escapeHTML(r.name)}</strong>
+                <div class="hr-card-en" style="margin-top:1px;">${escapeHTML(r.en)}</div>
+                ${r.hint ? `<div class="hr-table-hint-text">💡 ${escapeHTML(r.hint)}</div>` : ''}
+              </td>
+              <td><span class="hr-region-badge" data-region="${escapeHTML(r.region)}">${escapeHTML(regLabel)}</span></td>
+              <td>${r.reward ? `<span class="hr-reward-badge">🎁 ${escapeHTML(r.reward)}</span>` : '<span style="color:var(--text-muted);font-size:0.76rem;">—</span>'}</td>
+              <td>${thumbCell}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    return hasResults;
+  }
+
+  window.PokopiaHumanRecords = {
+    render: renderHumanRecords,
+    toggle: toggleHumanRecord,
+    getChecked: () => state.humanRecordsChecked || {}
+  };
+
   // Render All depending on active tab
   function renderAll() {
     let hasResults = true;
@@ -4191,6 +4574,8 @@
       hasResults = renderHabitatCatalog();
     } else if (state.currentTab === 'litter') {
       hasResults = renderLitter();
+    } else if (state.currentTab === 'humanRecords') {
+      hasResults = renderHumanRecords();
     } else if (state.currentTab === 'recipe') {
       if (window.RecipeModule) {
         window.RecipeModule.setKeyword(state.searchQuery);
@@ -6597,6 +6982,7 @@
           habChecked:        state.habChecked        || {},
           benchOverrides:    state.benchOverrides    || {},
           autoFarmChecked:   state.autoFarmChecked   || {},
+          humanRecordsChecked: state.humanRecordsChecked || {},
           customBoxes:       state.customBoxes       || [],
           regionAssignments: state.regionAssignments || {}
         };
@@ -8350,6 +8736,7 @@
               'pokopia_hab_checked',
               'pokopia_custom_storage',
               'pokopia_autofarm_checked',
+              'pokopia_human_records_checked_v1',
               'pokopia_bench_overrides',
               'pokopia_region_assignments',
               'pokopia_custom_videos',

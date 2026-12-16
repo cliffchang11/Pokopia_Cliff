@@ -210,7 +210,7 @@
 
   function mergeProgressUnion(local, cloud) {
     const merged = {};
-    const keys = ['catChecked', 'pkmChecked', 'habChecked', 'benchOverrides', 'autoFarmChecked'];
+    const keys = ['catChecked', 'pkmChecked', 'habChecked', 'benchOverrides', 'autoFarmChecked', 'humanRecordsChecked'];
     keys.forEach(k => {
       const l = (local && local[k]) ? local[k] : {};
       const c = (cloud && cloud[k]) ? cloud[k] : {};
