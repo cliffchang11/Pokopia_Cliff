@@ -3524,8 +3524,8 @@
         const hab1Name = pkm.habitat1.split(' - ')[0] || '棲息地 1';
         if (pkm.habitat1_img) {
           habThumbs.push(`
-            <div class="pkm-card-hab-thumb is-loading" data-hab-id="${pkm.habitat1_id || ''}" data-img="${escapeHTML(pkm.habitat1_img)}" data-caption="<strong>${escapeHTML(pkm.name)}</strong> - ${escapeHTML(hab1Name)}" title="${escapeHTML(hab1Name)}（點擊查看 52poke 官方實機全景）">
-              <img decoding="async" src="${pkm.habitat1_img}" alt="${escapeHTML(hab1Name)}" class="img-fade-in" loading="lazy" onload="this.parentElement.classList.remove('is-loading');" onerror="this.parentElement.classList.remove('is-loading');">
+            <div class="pkm-card-hab-thumb is-loading" data-hab-id="${pkm.habitat1_id || ''}" data-img="${escapeHTML(pkm.habitat1_img)}" data-fallback-label="🖼️ ${escapeHTML(hab1Name)}" data-caption="<strong>${escapeHTML(pkm.name)}</strong> - ${escapeHTML(hab1Name)}" title="${escapeHTML(hab1Name)}（點擊查看 52poke 官方實機全景）">
+              <img decoding="async" width="720" height="480" src="${pkm.habitat1_img}" alt="${escapeHTML(hab1Name)}" class="img-fade-in" loading="lazy" onload="this.parentElement.classList.remove('is-loading','is-img-error');" onerror="this.parentElement.classList.remove('is-loading');this.parentElement.classList.add('is-img-error');">
             </div>
           `);
         } else {
@@ -3540,8 +3540,8 @@
         const hab2Name = pkm.habitat2.split(' - ')[0] || '棲息地 2';
         if (pkm.habitat2_img) {
           habThumbs.push(`
-            <div class="pkm-card-hab-thumb is-loading" data-hab-id="${pkm.habitat2_id || ''}" data-img="${escapeHTML(pkm.habitat2_img)}" data-caption="<strong>${escapeHTML(pkm.name)}</strong> - ${escapeHTML(hab2Name)}" title="${escapeHTML(hab2Name)}（點擊跳轉棲息地圖鑑）">
-              <img decoding="async" src="${pkm.habitat2_img}" alt="${escapeHTML(hab2Name)}" class="img-fade-in" loading="lazy" onload="this.parentElement.classList.remove('is-loading');" onerror="this.parentElement.classList.remove('is-loading');">
+            <div class="pkm-card-hab-thumb is-loading" data-hab-id="${pkm.habitat2_id || ''}" data-img="${escapeHTML(pkm.habitat2_img)}" data-fallback-label="🖼️ ${escapeHTML(hab2Name)}" data-caption="<strong>${escapeHTML(pkm.name)}</strong> - ${escapeHTML(hab2Name)}" title="${escapeHTML(hab2Name)}（點擊跳轉棲息地圖鑑）">
+              <img decoding="async" width="720" height="480" src="${pkm.habitat2_img}" alt="${escapeHTML(hab2Name)}" class="img-fade-in" loading="lazy" onload="this.parentElement.classList.remove('is-loading','is-img-error');" onerror="this.parentElement.classList.remove('is-loading');this.parentElement.classList.add('is-img-error');">
             </div>
           `);
         } else {
@@ -3650,8 +3650,8 @@
         const h = habList[0];
         habsCell = `
           <div class="pkm-table-hab-single-wrap">
-            <div class="pkm-table-hab-thumb" data-hab-id="${h.id}" data-img="${escapeHTML(h.img)}" data-caption="<strong>${escapeHTML(pkm.name)}</strong> - ${escapeHTML(h.name)}" title="${escapeHTML(h.name)}（點擊跳轉棲息地圖鑑）">
-              ${h.img ? `<img decoding="async" src="${h.img}" alt="${escapeHTML(h.name)}" loading="lazy">` : `<div class="hab-thumb-placeholder"><span>${escapeHTML(h.name)}</span></div>`}
+            <div class="pkm-table-hab-thumb" data-hab-id="${h.id}" data-img="${escapeHTML(h.img)}" data-fallback-label="🖼️ ${escapeHTML(h.name)}" data-caption="<strong>${escapeHTML(pkm.name)}</strong> - ${escapeHTML(h.name)}" title="${escapeHTML(h.name)}（點擊跳轉棲息地圖鑑）">
+              ${h.img ? `<img decoding="async" width="720" height="480" src="${h.img}" alt="${escapeHTML(h.name)}" loading="lazy" onload="this.parentElement.classList.remove('is-img-error');" onerror="this.parentElement.classList.add('is-img-error');">` : `<div class="hab-thumb-placeholder"><span>${escapeHTML(h.name)}</span></div>`}
             </div>
             <div class="pkm-hab-bottom-bar">
               <span class="pkm-hab-name-text" title="${escapeHTML(h.name)}">${escapeHTML(h.name)}</span>
@@ -3663,8 +3663,8 @@
         const habsDataAttr = escapeHTML(JSON.stringify(habList));
         habsCell = `
           <div class="pkm-table-hab-carousel" data-pkm-name="${escapeHTML(pkm.name)}" data-current-index="0" data-habs='${habsDataAttr}'>
-            <div class="pkm-table-hab-thumb" data-hab-id="${h.id}" data-img="${escapeHTML(h.img)}" data-caption="<strong>${escapeHTML(pkm.name)}</strong> - ${escapeHTML(h.name)}" title="${escapeHTML(h.name)}（點擊跳轉棲息地圖鑑）">
-              ${h.img ? `<img decoding="async" class="pkm-hab-active-img" src="${h.img}" alt="${escapeHTML(h.name)}" loading="lazy">` : `<div class="hab-thumb-placeholder"><span class="pkm-hab-placeholder-text">${escapeHTML(h.name)}</span></div>`}
+            <div class="pkm-table-hab-thumb" data-hab-id="${h.id}" data-img="${escapeHTML(h.img)}" data-fallback-label="🖼️ ${escapeHTML(h.name)}" data-caption="<strong>${escapeHTML(pkm.name)}</strong> - ${escapeHTML(h.name)}" title="${escapeHTML(h.name)}（點擊跳轉棲息地圖鑑）">
+              ${h.img ? `<img decoding="async" width="720" height="480" class="pkm-hab-active-img" src="${h.img}" alt="${escapeHTML(h.name)}" loading="lazy" onload="this.parentElement.classList.remove('is-img-error');" onerror="this.parentElement.classList.add('is-img-error');">` : `<div class="hab-thumb-placeholder"><span class="pkm-hab-placeholder-text">${escapeHTML(h.name)}</span></div>`}
             </div>
             <div class="pkm-hab-bottom-bar">
               <button type="button" class="pkm-hab-arrow-btn pkm-hab-prev" title="切換至上一個棲息地" aria-label="上一個棲息地">‹</button>
@@ -3840,8 +3840,10 @@
         if (thumb) {
           thumb.setAttribute('data-hab-id', currentHab.id || '');
           thumb.setAttribute('data-img', currentHab.img || '');
+          thumb.setAttribute('data-fallback-label', `🖼️ ${currentHab.name || ''}`);
           thumb.setAttribute('data-caption', `<strong>${escapeHTML(pkmName)}</strong> - ${escapeHTML(currentHab.name)}`);
           thumb.setAttribute('title', `${currentHab.name}（點擊查看官方實機全景）`);
+          thumb.classList.remove('is-img-error');
           
           let imgEl = thumb.querySelector('.pkm-hab-active-img');
           let placeholderEl = thumb.querySelector('.hab-thumb-placeholder');
@@ -3849,7 +3851,12 @@
             if (!imgEl) {
               imgEl = document.createElement('img');
               imgEl.className = 'pkm-hab-active-img';
+              imgEl.setAttribute('decoding', 'async');
+              imgEl.setAttribute('width', '720');
+              imgEl.setAttribute('height', '480');
               imgEl.setAttribute('loading', 'lazy');
+              imgEl.onload = () => thumb.classList.remove('is-img-error');
+              imgEl.onerror = () => thumb.classList.add('is-img-error');
               thumb.prepend(imgEl);
             }
             imgEl.src = currentHab.img;
@@ -4082,8 +4089,8 @@
         ? `<div class="habitat-thumb-badge is-unlocked" title="此棲息地寶可夢已全數吸引（點擊放大全景）">✔</div>`
         : `<div class="habitat-thumb-badge" title="點擊放大全景">🔍</div>`;
       const imgPreview = hab.image ? `
-        <div class="table-hab-thumb-wrap" data-img="${escapeHTML(hab.image)}" data-caption="<strong>${escapeHTML(hab.official_id)} ${escapeHTML(hab.name)}</strong> - ${escapeHTML(detailItems.join('   '))}" title="點擊放大全景">
-          <img decoding="async" src="${hab.image}" alt="${escapeHTML(hab.name)}" class="table-hab-img" loading="lazy">
+        <div class="table-hab-thumb-wrap" data-img="${escapeHTML(hab.image)}" data-fallback-label="🖼️ ${escapeHTML(hab.name)}" data-caption="<strong>${escapeHTML(hab.official_id)} ${escapeHTML(hab.name)}</strong> - ${escapeHTML(detailItems.join('   '))}" title="點擊放大全景">
+          <img decoding="async" width="720" height="480" src="${hab.image}" alt="${escapeHTML(hab.name)}" class="table-hab-img" loading="lazy" onload="this.parentElement.classList.remove('is-img-error');" onerror="this.parentElement.classList.add('is-img-error');">
           ${thumbBadgeHTML}
         </div>
       ` : `
@@ -4464,8 +4471,8 @@
           const regLabel = r.subRegion ? `${r.regionName} · ${r.subRegion.replace('夢幻島', '')}` : r.regionName;
           const mediaHTML = r.img
             ? `
-              <button type="button" class="hr-card-thumb" data-hr-lightbox="${escapeHTML(r.id)}" title="點擊放大檢視「${escapeHTML(r.name)}」實機找點截圖">
-                <img decoding="async" loading="lazy" src="${r.img}" alt="${escapeHTML(r.name)} 找點截圖">
+              <button type="button" class="hr-card-thumb" data-hr-lightbox="${escapeHTML(r.id)}" data-fallback-label="🖼️ ${escapeHTML(r.name)}" title="點擊放大檢視「${escapeHTML(r.name)}」實機找點截圖">
+                <img decoding="async" width="800" height="450" loading="lazy" src="${r.img}" alt="${escapeHTML(r.name)} 找點截圖" onload="this.parentElement.classList.remove('is-img-error');" onerror="this.parentElement.classList.add('is-img-error');">
                 <span class="hr-thumb-zoom-badge">🔍 放大找點圖</span>
               </button>
             `
@@ -5955,8 +5962,8 @@
       const h = habList[0];
       habsHTML = `
         <div class="pkm-detail-hab-card" data-hab-id="${h.id}" style="cursor:pointer;" title="${escapeHTML(h.name)}（點擊跳轉棲息地圖鑑）">
-          <div class="pkm-detail-hab-thumb">
-            <img decoding="async" src="${h.img}" alt="${escapeHTML(h.name)}" loading="lazy">
+          <div class="pkm-detail-hab-thumb" data-fallback-label="🖼️ ${escapeHTML(h.name)}">
+            <img decoding="async" width="720" height="480" src="${h.img}" alt="${escapeHTML(h.name)}" loading="eager" onload="this.parentElement.classList.remove('is-img-error');" onerror="this.parentElement.classList.add('is-img-error');">
           </div>
           <div style="font-size:0.88rem; font-weight:700; color:var(--text-primary); margin-top:2px;">${escapeHTML(h.name)}</div>
         </div>
@@ -5965,8 +5972,8 @@
       const habsJson = escapeHTML(JSON.stringify(habList));
       habsHTML = `
         <div class="pkm-detail-hab-card pkm-table-hab-carousel" data-pkm-name="${escapeHTML(pkm.name)}" data-current-index="0" data-habs='${habsJson}'>
-          <div class="pkm-detail-hab-thumb pkm-table-hab-thumb" data-hab-id="${habList[0].id}" style="cursor:pointer;" title="${escapeHTML(habList[0].name)}（點擊跳轉棲息地圖鑑）">
-            <img decoding="async" class="pkm-hab-active-img" src="${habList[0].img}" alt="${escapeHTML(habList[0].name)}" loading="lazy">
+          <div class="pkm-detail-hab-thumb pkm-table-hab-thumb" data-hab-id="${habList[0].id}" data-fallback-label="🖼️ ${escapeHTML(habList[0].name)}" style="cursor:pointer;" title="${escapeHTML(habList[0].name)}（點擊跳轉棲息地圖鑑）">
+            <img decoding="async" width="720" height="480" class="pkm-hab-active-img" src="${habList[0].img}" alt="${escapeHTML(habList[0].name)}" loading="eager" onload="this.parentElement.classList.remove('is-img-error');" onerror="this.parentElement.classList.add('is-img-error');">
           </div>
           <div class="pkm-hab-bottom-bar" style="width:100%; max-width:360px; justify-content:space-between; margin-top:4px;">
             <button type="button" class="pkm-hab-arrow-btn pkm-hab-prev" title="上一個棲息地">‹</button>
@@ -6202,14 +6209,16 @@
         const curHab = habs[idx];
         const img = carousel.querySelector('img');
         const text = carousel.querySelector('.pkm-hab-name-text');
-        if (img) {
-          img.src = curHab.img;
-          img.alt = curHab.name;
-        }
         const thumbEl = carousel.querySelector('.pkm-detail-hab-thumb');
         if (thumbEl) {
           thumbEl.dataset.habId = curHab.id;
+          thumbEl.setAttribute('data-fallback-label', `🖼️ ${curHab.name || ''}`);
           thumbEl.title = `${curHab.name}（點擊跳轉棲息地圖鑑）`;
+          thumbEl.classList.remove('is-img-error');
+        }
+        if (img) {
+          img.src = curHab.img;
+          img.alt = curHab.name;
         }
         if (text) {
           text.textContent = `${curHab.name} (${idx + 1}/${habs.length})`;

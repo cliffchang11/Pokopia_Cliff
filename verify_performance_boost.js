@@ -55,14 +55,13 @@ for (let c of css) {
 assert.strictEqual(balance, 0, 'FAIL: index.css 大括號未完全閉合');
 console.log('✅ [Check 3.1] PASS: index.css 大括號平衡值為 0，語法無懈可擊');
 
-// 3.2 表格行 content-visibility 檢驗
+// 3.2 表格行 content-visibility 檢驗 (v4.101.33: 移除 tr 離屏隱藏避免 iPadOS Safari 縮圖空白)
+const trRuleMatch = css.match(/\.data-table tbody tr \{[\s\S]*?\}/);
 assert.ok(
-  css.includes('.data-table tbody tr {') &&
-  css.includes('content-visibility: auto;') &&
-  css.includes('contain-intrinsic-size: 0 4.5rem;'),
-  'FAIL: .data-table tbody tr 缺少 content-visibility: auto 或 contain-intrinsic-size'
+  trRuleMatch && !trRuleMatch[0].includes('content-visibility'),
+  'FAIL: .data-table tbody tr 不應套用 content-visibility（會與 iPadOS Safari 表格內 lazy 圖片衝突）'
 );
-console.log('✅ [Check 3.2] PASS: .data-table tbody tr 長表格行成功套用 content-visibility 與精準預估高度');
+console.log('✅ [Check 3.2] PASS: .data-table tbody tr 已移除 content-visibility，避免 iPadOS WebKit 縮圖空白');
 
 // 3.3 圖鑑卡片 content-visibility 檢驗
 assert.ok(

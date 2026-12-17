@@ -137,7 +137,12 @@ const swJs = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 assert.ok(indexHtml.includes('id="tabHumanRecords"') && indexHtml.includes('data-tab="humanRecords"'), 'index.html 目次選單必須包含 tabHumanRecords');
 assert.ok(indexHtml.includes('id="humanRecordsSection"') && indexHtml.includes('id="hrCardGrid"') && indexHtml.includes('id="hrTableBody"'), 'index.html 必須具備人類的紀錄雙視角容器');
 assert.ok(indexHtml.includes('human_records_data.js?v=4.101.32'), 'index.html 必須載入 human_records_data.js?v=4.101.32');
-assert.ok(indexHtml.includes('firebase.js?v=4.101.32') && indexHtml.includes('app.js?v=4.101.32') && indexHtml.includes('index.css?v=4.101.32'), 'index.html 靜態資源版號必須對齊 v4.101.32');
+assert.ok(
+  indexHtml.includes('firebase.js?v=4.101.32') &&
+  (indexHtml.includes('app.js?v=4.101.33') || indexHtml.includes('app.js?v=4.101.32')) &&
+  (indexHtml.includes('index.css?v=4.101.33') || indexHtml.includes('index.css?v=4.101.32')),
+  'index.html 靜態資源版號必須對齊 v4.101.32 或更新版'
+);
 
 assert.ok(indexCss.includes('.hr-card-grid') && indexCss.includes('.hr-reward-badge') && indexCss.includes('[data-theme="dark"] .hr-table th'), 'index.css 必須定義人類的紀錄卡片、獎勵徽章與暗色樣式');
 assert.ok(indexCss.includes('content-visibility: auto'), '卡片應套用 content-visibility: auto 維持捲動流暢度');
@@ -146,7 +151,7 @@ assert.ok(appJs.includes("STORAGE_KEY_HUMAN_RECORDS = 'pokopia_human_records_che
 assert.ok(appJs.includes("'humanRecords'") && appJs.includes('function renderHumanRecords()') && appJs.includes('function toggleHumanRecord('), 'app.js 必須註冊 humanRecords 路由、渲染器與勾選器');
 assert.ok(firebaseJs.includes("'humanRecordsChecked'"), 'firebase.js 必須於 mergeProgressUnion 支援 humanRecordsChecked');
 
-assert.ok(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.32';"), 'sw.js CACHE_NAME 必須推進至 v4.101.32');
+assert.ok(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.33';") || swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.32';"), 'sw.js CACHE_NAME 必須推進至 v4.101.32 或更新版');
 assert.ok(swJs.includes("'./human_records_data.js?v=4.101.32'"), 'sw.js 必須預快取 human_records_data.js?v=4.101.32');
 assert.strictEqual(swJs.includes('assets/human_records/'), false, 'sw.js 不可於安裝期預快取 104 張截圖，應維持 Cache-First 按需載入');
 console.log('  ✓ PASS: 3.1 HTML / CSS / app.js / firebase.js / sw.js 全部結構與版號對齊 100% 通過');
