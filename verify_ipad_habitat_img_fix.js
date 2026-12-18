@@ -1,16 +1,14 @@
 /**
  * verify_ipad_habitat_img_fix.js
- * Pokopia 實質行為級自動化模擬測試套件：v4.101.33 iPadOS WebKit 縮圖白框修復
+ * Pokopia 實質行為級自動化模擬測試套件：v4.101.34 iPadOS WebKit 縮圖白框根治與 PWA 快取同步
  *
  * 驗收涵蓋範圍：
- * 1. CSS 結構與多斷點解析：5 處縮圖容器（表格/卡片/詳情/人類紀錄）皆具備 relative + 子 img absolute 防 WebKit 0px 塌縮，
- *    .data-table tbody tr 移除 content-visibility，Flex 卡片保留 content-visibility: auto，且 .is-img-error 亮暗色樣式完備
- * 2. 實質渲染模擬（寶可夢圖鑑表格／卡片、棲息地總覽表格、人類紀錄卡片、寶可夢詳情彈窗）：
- *    驗證真實資料渲染出之每張縮圖皆具備原生 width/height、正確 loading 策略（列表 lazy / 詳情 eager）、data-fallback-label 與 onload/onerror
- * 3. 實質事件行為模擬：逐一執行 5 處 inline onerror/onload 狀態轉移，以及「表格輪播」與「詳情彈窗輪播」切換時
- *    is-img-error 自動重置、data-fallback-label 更新與動態建立 img 補齊寬高與容錯監聽
+ * 1. CSS 雙軌明確高度與語法平衡：全站 5 處縮圖容器徹底移除 height: auto + aspect-ratio 依賴，
+ *    寬 100% 容器採明確比例高度撐開、棲息地表格採 --table-hab-w + calc() 明確數值高度，整份 CSS 括號平衡歸零
+ * 2. 實質渲染模擬：兩處表格棲息地縮圖（含輪播與動態建圖）改 loading="eager"，卡片視圖維持 lazy，詳情彈窗維持 eager
+ * 3. 實質事件行為模擬：5 處 inline onerror/onload、雙輪播切換狀態重置、SW 註冊 updateViaCache:'none' 與 visibilitychange 主動檢查更新
  * 4. 全部 275 張棲息地 WebP 與 104 張人類紀錄 WebP 實體檔頭 (RIFF..WEBP) 完整性驗證
- * 5. 版本號 v4.101.33、SW 快取池保留策略 (ASSET_CACHE_NAME 不變) 與排除範圍零污染驗證
+ * 5. 版本號 v4.101.34、SW 雙快取池升版 (含 ASSET_CACHE_NAME 汰換)、介面無多餘版本字樣與排除範圍零污染驗證
  */
 
 const fs = require('fs');
@@ -20,7 +18,7 @@ const assert = require('assert');
 const cp = require('child_process');
 
 console.log('========================================================================');
-console.log('  Pokopia v4.101.33 iPadOS WebKit 縮圖白框修復 — 實質行為級自動化驗收');
+console.log('  Pokopia v4.101.34 iPadOS WebKit 縮圖根治與 PWA 同步 — 行為級自動化驗收');
 console.log('========================================================================\n');
 
 const indexCss = fs.readFileSync(path.join(__dirname, 'index.css'), 'utf8');
@@ -37,11 +35,55 @@ function extractRuleBlock(cssText, selectorStart) {
 }
 
 // ─────────────────────────────────────────────────────────────
-// 測試組 1：CSS 防塌縮結構、表格列衝突解除與失敗佔位樣式
+// 測試組 1：CSS 雙軌明確高度、括號歸零平衡、表格列衝突解除與失敗佔位樣式
 // ─────────────────────────────────────────────────────────────
-console.log('【測試組 1：CSS 5 處縮圖防塌縮結構、表格列衝突解除與失敗佔位樣式】');
+console.log('【測試組 1：CSS 5 處雙軌明確高度、括號平衡歸零、表格列解除與失敗佔位樣式】');
 
-// 1.1 5 處父容器皆具 position: relative
+// 1.0 整份 index.css 括號完全對稱歸零且全程無負深度
+{
+  const stripped = indexCss.replace(/\/\*[\s\S]*?\*\//g, '');
+  let depth = 0, minDepth = 0;
+  for (const ch of stripped) {
+    if (ch === '{') depth++;
+    else if (ch === '}') {
+      depth--;
+      if (depth < minDepth) minDepth = depth;
+    }
+  }
+  assert.strictEqual(depth, 0, `index.css 括號未平衡 (finalDepth=${depth})`);
+  assert.strictEqual(minDepth, 0, `index.css 出現提前閉合括號 (minDepth=${minDepth})`);
+
+  // 掃描全份 CSS：5 處縮圖父容器在任何斷點皆不得出現 aspect-ratio 或 height: auto
+  const targetContainers = ['.pkm-table-hab-thumb', '.table-hab-thumb-wrap', '.pkm-card-hab-thumb', '.pkm-detail-hab-thumb', '.hr-card-thumb'];
+  const violations = [];
+  function scanBlocks(src, media) {
+    let pos = 0;
+    while (pos < src.length) {
+      const brace = src.indexOf('{', pos);
+      if (brace === -1) break;
+      const header = src.slice(pos, brace).trim();
+      let d = 1, k = brace + 1;
+      while (k < src.length && d > 0) {
+        if (src[k] === '{') d++;
+        else if (src[k] === '}') d--;
+        k++;
+      }
+      const body = src.slice(brace + 1, k - 1);
+      if (header.startsWith('@media')) scanBlocks(body, media ? `${media} & ${header}` : header);
+      else if (targetContainers.some(t => header.includes(t)) && !header.includes(' img')) {
+        if (/aspect-ratio\s*:/i.test(body) || /height\s*:\s*auto/i.test(body)) {
+          violations.push(`${media || 'ALL'} :: ${header}`);
+        }
+      }
+      pos = k;
+    }
+  }
+  scanBlocks(stripped, '');
+  assert.strictEqual(violations.length, 0, `偵測到縮圖父容器仍殘留 aspect-ratio/height:auto: ${violations.join('; ')}`);
+}
+console.log('✅ [1.0] PASS: index.css 括號歸零平衡 (depth=0, minDepth=0)，且全站 5 處縮圖容器 0 處殘留 aspect-ratio/height:auto');
+
+// 1.1 5 處父容器皆具 position: relative 與明確高度策略
 const parentContainers = [
   '.pkm-card-hab-thumb {',
   '.pkm-table-hab-thumb {',
@@ -53,7 +95,12 @@ for (const sel of parentContainers) {
   const block = extractRuleBlock(indexCss, sel);
   assert.ok(/position:\s*relative\s*(!important)?\s*;/.test(block), `${sel} 必須具備 position: relative`);
 }
-console.log('✅ [1.1] PASS: 全站 5 處 aspect-ratio 縮圖父容器皆具備 position: relative');
+assert.ok(/height:\s*0\s*;[\s\S]*padding-bottom:\s*66\.67%/.test(extractRuleBlock(indexCss, '.pkm-table-hab-thumb {')), '.pkm-table-hab-thumb 須以 height:0 + padding-bottom:66.67% 撐出明確高度');
+assert.ok(/--table-hab-w:[\s\S]*height:\s*calc\(var\(--table-hab-w\)\s*\*\s*2\s*\/\s*3\)/.test(extractRuleBlock(indexCss, '.table-hab-thumb-wrap {')), '.table-hab-thumb-wrap 須以 --table-hab-w + calc() 計算明確 3:2 數值高度');
+assert.ok(/padding-top:\s*66\.67%/.test(extractRuleBlock(indexCss, '.pkm-card-hab-thumb:not(.hab-thumb-placeholder)::before {')), '.pkm-card-hab-thumb 須具備 ::before 3:2 明確撐高');
+assert.ok(/padding-top:\s*66\.67%/.test(extractRuleBlock(indexCss, '.pkm-detail-hab-thumb::before {')), '.pkm-detail-hab-thumb 須具備 ::before 3:2 明確撐高');
+assert.ok(/height:\s*0\s*;[\s\S]*padding:\s*0\s+0\s+56\.25%\s+0/.test(extractRuleBlock(indexCss, '.hr-card-thumb {')), '.hr-card-thumb 須以 height:0 + 56.25% 撐出 16:9 明確高度');
+console.log('✅ [1.1] PASS: 全站 5 處縮圖父容器皆具備 position: relative 與雙軌明確高度撐開策略');
 
 // 1.2 5 處子圖片（含 iPad 平板斷點 641px-1120px）皆具 position: absolute + width/height 100%
 const imgRules = [
@@ -72,10 +119,13 @@ for (const sel of imgRules) {
 }
 console.log('✅ [1.2] PASS: 全站 5 處子圖片（含 iPad 平板斷點）皆採 position: absolute 貼滿容器');
 
-// 1.3 平板斷點父容器明確鎖定 position: relative !important
+// 1.3 平板斷點與後方覆蓋規則明確鎖定 height: 0 !important; padding-bottom: 66.67% !important;
 const tabletParentBlock = extractRuleBlock(indexCss, '.pokemon-table td.pkm-col-hab .pkm-table-hab-thumb,');
 assert.ok(/position:\s*relative\s*!important\s*;/.test(tabletParentBlock), '平板斷點 .pkm-table-hab-thumb 必須保留 position: relative !important');
-console.log('✅ [1.3] PASS: iPad 平板斷點 (641px-1120px) 棲息地父容器鎖定 position: relative !important');
+assert.ok(/height:\s*0\s*!important\s*;/.test(tabletParentBlock) && /padding-bottom:\s*66\.67%\s*!important\s*;/.test(tabletParentBlock), '平板斷點 .pkm-table-hab-thumb 必須使用明確 3:2 padding-bottom 高度');
+const trailingTableThumb = extractRuleBlock(indexCss, '.pokemon-table .pkm-table-hab-thumb {');
+assert.ok(/height:\s*0\s*!important\s*;/.test(trailingTableThumb) && /padding-bottom:\s*66\.67%\s*!important\s*;/.test(trailingTableThumb), '後方 .pokemon-table .pkm-table-hab-thumb 覆蓋規則必須同步採明確 3:2 高度');
+console.log('✅ [1.3] PASS: iPad 平板斷點 (641px-1120px) 與後方表格覆蓋規則皆鎖定明確 3:2 高度');
 
 // 1.4 表格列已移除 content-visibility，5 處 Flex 卡片保留 content-visibility: auto
 const trBlock = extractRuleBlock(indexCss, '.data-table tbody tr {');
@@ -211,19 +261,19 @@ const templateChecks = [
     imgSnippet: `<img decoding="async" width="720" height="480" src="\${pkm.habitat2_img}" alt="\${escapeHTML(hab2Name)}" class="img-fade-in" loading="lazy" onload="this.parentElement.classList.remove('is-loading','is-img-error');" onerror="this.parentElement.classList.remove('is-loading');this.parentElement.classList.add('is-img-error');">`
   },
   {
-    name: '寶可夢表格模式單一棲息地',
+    name: '寶可夢表格模式單一棲息地 (eager)',
     snippet: `data-fallback-label="🖼️ \${escapeHTML(h.name)}"`,
-    imgSnippet: `<img decoding="async" width="720" height="480" src="\${h.img}" alt="\${escapeHTML(h.name)}" loading="lazy" onload="this.parentElement.classList.remove('is-img-error');" onerror="this.parentElement.classList.add('is-img-error');">`
+    imgSnippet: `<img decoding="async" width="720" height="480" src="\${h.img}" alt="\${escapeHTML(h.name)}" loading="eager" onload="this.parentElement.classList.remove('is-img-error');" onerror="this.parentElement.classList.add('is-img-error');">`
   },
   {
-    name: '寶可夢表格模式多棲息地輪播',
+    name: '寶可夢表格模式多棲息地輪播 (eager)',
     snippet: `data-fallback-label="🖼️ \${escapeHTML(h.name)}"`,
-    imgSnippet: `<img decoding="async" width="720" height="480" class="pkm-hab-active-img" src="\${h.img}" alt="\${escapeHTML(h.name)}" loading="lazy" onload="this.parentElement.classList.remove('is-img-error');" onerror="this.parentElement.classList.add('is-img-error');">`
+    imgSnippet: `<img decoding="async" width="720" height="480" class="pkm-hab-active-img" src="\${h.img}" alt="\${escapeHTML(h.name)}" loading="eager" onload="this.parentElement.classList.remove('is-img-error');" onerror="this.parentElement.classList.add('is-img-error');">`
   },
   {
-    name: '棲息地總覽表格縮圖',
+    name: '棲息地總覽表格縮圖 (eager)',
     snippet: `data-fallback-label="🖼️ \${escapeHTML(hab.name)}"`,
-    imgSnippet: `<img decoding="async" width="720" height="480" src="\${hab.image}" alt="\${escapeHTML(hab.name)}" class="table-hab-img" loading="lazy" onload="this.parentElement.classList.remove('is-img-error');" onerror="this.parentElement.classList.add('is-img-error');">`
+    imgSnippet: `<img decoding="async" width="720" height="480" src="\${hab.image}" alt="\${escapeHTML(hab.name)}" class="table-hab-img" loading="eager" onload="this.parentElement.classList.remove('is-img-error');" onerror="this.parentElement.classList.add('is-img-error');">`
   },
   {
     name: '寶可夢詳情彈窗單一棲息地 (eager)',
@@ -240,7 +290,7 @@ for (const c of templateChecks) {
   assert.ok(appJs.includes(c.snippet), `${c.name} 缺少容器 data-fallback-label`);
   assert.ok(appJs.includes(c.imgSnippet), `${c.name} 圖片屬性／容錯不符規格`);
 }
-console.log(`✅ [2.3] PASS: 全部 ${templateChecks.length} 組棲息地縮圖模板 100% 符合規格（列表 lazy / 詳情 eager / 原生 720x480 / 容錯）`);
+console.log(`✅ [2.3] PASS: 全部 ${templateChecks.length} 組棲息地縮圖模板 100% 符合規格（表格與詳情 eager / 卡片 lazy / 原生 720x480 / 容錯）`);
 
 // ─────────────────────────────────────────────────────────────
 // 測試組 3：實質事件行為模擬（onerror / onload 狀態機 + 輪播切換狀態重置）
@@ -354,12 +404,13 @@ assert.ok(tImgPresent && tImgPresent.tagName === 'IMG', '由無圖切回有圖�
 assert.strictEqual(tImgPresent.getAttribute('width'), '720', '動態建立 <img> 須具 width=720');
 assert.strictEqual(tImgPresent.getAttribute('height'), '480', '動態建立 <img> 須具 height=480');
 assert.strictEqual(tImgPresent.getAttribute('decoding'), 'async', '動態建立 <img> 須具 decoding=async');
+assert.strictEqual(tImgPresent.getAttribute('loading'), 'eager', '動態建立表格 <img> 須具 loading=eager');
 assert.strictEqual(typeof tImgPresent.onerror, 'function', '動態建立 <img> 須具 onerror 容錯');
 tImgPresent.onerror();
 assert.strictEqual(tThumb.classList.contains('is-img-error'), true, '動態建立 <img> 觸發 onerror 應標記 is-img-error');
 tImgPresent.onload();
 assert.strictEqual(tThumb.classList.contains('is-img-error'), false, '動態建立 <img> 觸發 onload 應清除 is-img-error');
-console.log(`✅ [3.2] PASS: 表格多棲息地輪播（${multiHabPkm.name}）切換重置 is-img-error 與動態建圖容錯驗證通過`);
+console.log(`✅ [3.2] PASS: 表格多棲息地輪播（${multiHabPkm.name}）切換重置 is-img-error 與動態建圖 (eager) 容錯驗證通過`);
 
 // 3.3 提取並實質執行「寶可夢詳情彈窗輪播」click handler
 const modalCarouselStart = appJs.indexOf("DOM.pkmDetailBody.querySelectorAll('.pkm-hab-arrow-btn').forEach(btn => {");
@@ -396,18 +447,69 @@ assert.strictEqual(mThumb.getAttribute('data-fallback-label'), `🖼️ ${habsFi
 assert.strictEqual(mImg.src, habsFixture[1].img, '詳情彈窗輪播 img.src 應更新');
 console.log('✅ [3.3] PASS: 寶可夢詳情彈窗多棲息地輪播切換與錯誤狀態重置驗證通過');
 
-// ─────────────────────────────────────────────────────────────
-// 測試組 4：版本號 v4.101.33、SW 快取策略與排除範圍零污染
-// ─────────────────────────────────────────────────────────────
-console.log('\n【測試組 4：版本號 v4.101.33、SW 快取池保留與排除範圍零污染】');
+// 3.4 實質沙盒模擬 registerServiceWorker()：updateViaCache:'none' + waiting skipWaiting + visibilitychange 主動檢查更新
+const swRegMatch = appJs.match(/function registerServiceWorker\(\) \{[\s\S]*?\n  \}/);
+assert.ok(swRegMatch, '找不到 registerServiceWorker 函式');
+let regCall = null;
+let waitingPromoted = false;
+let swUpdateCount = 0;
+const swDocListeners = {};
+const swWinListeners = {};
+let resolvedReg = null;
+const swSandbox = {
+  console,
+  setTimeout,
+  window: {
+    location: { protocol: 'https:', hostname: 'pokopia.vercel.app', reload: () => {} },
+    addEventListener: (ev, fn) => { swWinListeners[ev] = fn; }
+  },
+  document: {
+    visibilityState: 'hidden',
+    addEventListener: (ev, fn) => { swDocListeners[ev] = fn; }
+  },
+  navigator: {
+    serviceWorker: {
+      controller: {},
+      addEventListener: () => {},
+      register: (url, opts) => {
+        regCall = { url, opts };
+        resolvedReg = {
+          waiting: { postMessage: (msg) => { if (msg && msg.action === 'skipWaiting') waitingPromoted = true; } },
+          update: () => { swUpdateCount++; return Promise.resolve(); }
+        };
+        return { then(cb) { cb(resolvedReg); return { catch() {} }; } };
+      }
+    }
+  }
+};
+vm.runInNewContext(swRegMatch[0] + '\nregisterServiceWorker();', swSandbox);
+assert.strictEqual(typeof swWinListeners.load, 'function', 'registerServiceWorker 應綁定 load 事件');
+swWinListeners.load();
+assert.strictEqual(regCall && regCall.url, './sw.js', 'SW 必須註冊 ./sw.js');
+assert.strictEqual(regCall && regCall.opts && regCall.opts.updateViaCache, 'none', 'SW 註冊必須設定 updateViaCache: none');
+assert.strictEqual(waitingPromoted, true, '既有 waiting SW 必須立即通知 skipWaiting');
+assert.strictEqual(typeof swDocListeners.visibilitychange, 'function', '必須綁定 visibilitychange 監聽以支援 iPad 獨立 PWA 檢查更新');
+swSandbox.document.visibilityState = 'hidden';
+swDocListeners.visibilitychange();
+assert.strictEqual(swUpdateCount, 0, '切入背景 (hidden) 不應呼叫 registration.update()');
+swSandbox.document.visibilityState = 'visible';
+swDocListeners.visibilitychange();
+assert.strictEqual(swUpdateCount, 1, '切回前景 (visible) 必須呼叫 registration.update() 檢查新版 SW');
+console.log('✅ [3.4] PASS: iPad 獨立 PWA Service Worker 註冊 (updateViaCache:none) 與前景切回主動更新實質模擬通過');
 
-assert.ok(indexHtml.includes('index.css?v=4.101.33'), 'index.html 必須引用 index.css?v=4.101.33');
-assert.ok(indexHtml.includes('app.js?v=4.101.33'), 'index.html 必須引用 app.js?v=4.101.33');
-assert.ok(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.33';"), 'sw.js CACHE_NAME 必須升版至 v4.101.33');
-assert.ok(swJs.includes("const ASSET_CACHE_NAME = 'pokopia-assets-v4.101.27';"), 'sw.js ASSET_CACHE_NAME 必須維持不變避免重清圖片快取');
-assert.ok(swJs.includes("'./index.css?v=4.101.33'"), 'sw.js STATIC_ASSETS 必須同步 index.css?v=4.101.33');
-assert.ok(swJs.includes("'./app.js?v=4.101.33'"), 'sw.js STATIC_ASSETS 必須同步 app.js?v=4.101.33');
-console.log('✅ [4.1] PASS: index.html 與 sw.js 版本同步升版至 v4.101.33，ASSET_CACHE_NAME 完整保留');
+// ─────────────────────────────────────────────────────────────
+// 測試組 4：版本號 v4.101.34、SW 雙快取池汰換、介面潔淨與排除範圍零污染
+// ─────────────────────────────────────────────────────────────
+console.log('\n【測試組 4：版本號 v4.101.34、SW 雙快取池汰換、介面無版號字樣與排除範圍零污染】');
+
+assert.ok(indexHtml.includes('index.css?v=4.101.34'), 'index.html 必須引用 index.css?v=4.101.34');
+assert.ok(indexHtml.includes('app.js?v=4.101.34'), 'index.html 必須引用 app.js?v=4.101.34');
+assert.ok(!indexHtml.includes('>v4.101.34<') && !indexHtml.includes('v4.101.34</span>'), '介面不得新增版本號文字（決策 3:B）');
+assert.ok(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.34';"), 'sw.js CACHE_NAME 必須升版至 v4.101.34');
+assert.ok(swJs.includes("const ASSET_CACHE_NAME = 'pokopia-assets-v4.101.34';"), 'sw.js ASSET_CACHE_NAME 必須同步升級至 v4.101.34 以汰換舊圖片快取池');
+assert.ok(swJs.includes("'./index.css?v=4.101.34'"), 'sw.js STATIC_ASSETS 必須同步 index.css?v=4.101.34');
+assert.ok(swJs.includes("'./app.js?v=4.101.34'"), 'sw.js STATIC_ASSETS 必須同步 app.js?v=4.101.34');
+console.log('✅ [4.1] PASS: index.html 與 sw.js 同步升版至 v4.101.34（雙快取池汰換），介面未新增版本號文字');
 
 // 4.2 驗證排除範圍零污染（git diff 不應動到離線包、firebase.js、3D 體素、assets/）
 const changedFiles = cp.execSync('git diff --name-only', { cwd: __dirname }).toString().trim().split('\n').filter(Boolean);

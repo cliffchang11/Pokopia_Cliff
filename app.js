@@ -1606,8 +1606,13 @@
   function registerServiceWorker() {
     if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js')
+        navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
           .then((registration) => {
+            // 若已有等待接管的新版 SW，立即通知接管
+            if (registration.waiting && navigator.serviceWorker.controller && registration.waiting.postMessage) {
+              registration.waiting.postMessage({ action: 'skipWaiting' });
+            }
+
             // 每當偵測到 sw.js 有新版本時
             registration.onupdatefound = () => {
               const installingWorker = registration.installing;
@@ -1622,6 +1627,18 @@
                 };
               }
             };
+
+            // iPad 獨立 PWA 從背景切回前景時主動檢查新版 Service Worker
+            if (typeof document !== 'undefined' && document.addEventListener && typeof registration.update === 'function') {
+              document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') {
+                  try {
+                    const p = registration.update();
+                    if (p && typeof p.catch === 'function') p.catch(() => {});
+                  } catch (e) {}
+                }
+              });
+            }
           })
           .catch((err) => {
             console.warn('Pokopia ServiceWorker 註冊失敗或略過:', err);
@@ -3651,7 +3668,7 @@
         habsCell = `
           <div class="pkm-table-hab-single-wrap">
             <div class="pkm-table-hab-thumb" data-hab-id="${h.id}" data-img="${escapeHTML(h.img)}" data-fallback-label="🖼️ ${escapeHTML(h.name)}" data-caption="<strong>${escapeHTML(pkm.name)}</strong> - ${escapeHTML(h.name)}" title="${escapeHTML(h.name)}（點擊跳轉棲息地圖鑑）">
-              ${h.img ? `<img decoding="async" width="720" height="480" src="${h.img}" alt="${escapeHTML(h.name)}" loading="lazy" onload="this.parentElement.classList.remove('is-img-error');" onerror="this.parentElement.classList.add('is-img-error');">` : `<div class="hab-thumb-placeholder"><span>${escapeHTML(h.name)}</span></div>`}
+              ${h.img ? `<img decoding="async" width="720" height="480" src="${h.img}" alt="${escapeHTML(h.name)}" loading="eager" onload="this.parentElement.classList.remove('is-img-error');" onerror="this.parentElement.classList.add('is-img-error');">` : `<div class="hab-thumb-placeholder"><span>${escapeHTML(h.name)}</span></div>`}
             </div>
             <div class="pkm-hab-bottom-bar">
               <span class="pkm-hab-name-text" title="${escapeHTML(h.name)}">${escapeHTML(h.name)}</span>
@@ -3664,7 +3681,7 @@
         habsCell = `
           <div class="pkm-table-hab-carousel" data-pkm-name="${escapeHTML(pkm.name)}" data-current-index="0" data-habs='${habsDataAttr}'>
             <div class="pkm-table-hab-thumb" data-hab-id="${h.id}" data-img="${escapeHTML(h.img)}" data-fallback-label="🖼️ ${escapeHTML(h.name)}" data-caption="<strong>${escapeHTML(pkm.name)}</strong> - ${escapeHTML(h.name)}" title="${escapeHTML(h.name)}（點擊跳轉棲息地圖鑑）">
-              ${h.img ? `<img decoding="async" width="720" height="480" class="pkm-hab-active-img" src="${h.img}" alt="${escapeHTML(h.name)}" loading="lazy" onload="this.parentElement.classList.remove('is-img-error');" onerror="this.parentElement.classList.add('is-img-error');">` : `<div class="hab-thumb-placeholder"><span class="pkm-hab-placeholder-text">${escapeHTML(h.name)}</span></div>`}
+              ${h.img ? `<img decoding="async" width="720" height="480" class="pkm-hab-active-img" src="${h.img}" alt="${escapeHTML(h.name)}" loading="eager" onload="this.parentElement.classList.remove('is-img-error');" onerror="this.parentElement.classList.add('is-img-error');">` : `<div class="hab-thumb-placeholder"><span class="pkm-hab-placeholder-text">${escapeHTML(h.name)}</span></div>`}
             </div>
             <div class="pkm-hab-bottom-bar">
               <button type="button" class="pkm-hab-arrow-btn pkm-hab-prev" title="切換至上一個棲息地" aria-label="上一個棲息地">‹</button>
@@ -3854,7 +3871,7 @@
               imgEl.setAttribute('decoding', 'async');
               imgEl.setAttribute('width', '720');
               imgEl.setAttribute('height', '480');
-              imgEl.setAttribute('loading', 'lazy');
+              imgEl.setAttribute('loading', 'eager');
               imgEl.onload = () => thumb.classList.remove('is-img-error');
               imgEl.onerror = () => thumb.classList.add('is-img-error');
               thumb.prepend(imgEl);
@@ -4090,7 +4107,7 @@
         : `<div class="habitat-thumb-badge" title="點擊放大全景">🔍</div>`;
       const imgPreview = hab.image ? `
         <div class="table-hab-thumb-wrap" data-img="${escapeHTML(hab.image)}" data-fallback-label="🖼️ ${escapeHTML(hab.name)}" data-caption="<strong>${escapeHTML(hab.official_id)} ${escapeHTML(hab.name)}</strong> - ${escapeHTML(detailItems.join('   '))}" title="點擊放大全景">
-          <img decoding="async" width="720" height="480" src="${hab.image}" alt="${escapeHTML(hab.name)}" class="table-hab-img" loading="lazy" onload="this.parentElement.classList.remove('is-img-error');" onerror="this.parentElement.classList.add('is-img-error');">
+          <img decoding="async" width="720" height="480" src="${hab.image}" alt="${escapeHTML(hab.name)}" class="table-hab-img" loading="eager" onload="this.parentElement.classList.remove('is-img-error');" onerror="this.parentElement.classList.add('is-img-error');">
           ${thumbBadgeHTML}
         </div>
       ` : `

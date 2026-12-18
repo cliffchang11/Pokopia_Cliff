@@ -2341,7 +2341,6 @@ body {
 
 .pkm-card-hab-thumb {
   position: relative;
-  aspect-ratio: 3 / 2;
   border-radius: 0.5000rem;
   overflow: hidden;
   cursor: pointer;
@@ -2349,6 +2348,12 @@ body {
   border: 0.1250rem solid #ffffff;
   box-shadow: 0 0.1250rem 0.5000rem rgba(15, 23, 42, 0.08);
   transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.pkm-card-hab-thumb:not(.hab-thumb-placeholder)::before {
+  content: '';
+  display: block;
+  padding-top: 66.67%;
 }
 
 .dual-hab .pkm-card-hab-thumb {
@@ -3774,9 +3779,9 @@ body {
 
 .pkm-table-hab-thumb {
   position: relative;
-  width: clamp(9.5000rem, 15vw, 13.7500rem);
-  height: auto;
-  aspect-ratio: 3 / 2;
+  width: 100%;
+  height: 0;
+  padding-bottom: 66.67%; /* 3:2 明確高度，避免 iPadOS WebKit aspect-ratio 導致 img 高度塌縮 */
   border-radius: 0.4500rem;
   overflow: hidden;
   background: var(--bg-card);
@@ -3785,6 +3790,18 @@ body {
   box-shadow: 0 0.2500rem 0.7500rem rgba(0, 0, 0, 0.12);
   transition: transform var(--transition-fast), border-color var(--transition-fast), box-shadow var(--transition-fast);
   flex-shrink: 0;
+}
+
+.pkm-table-hab-thumb > .hab-thumb-placeholder {
+  position: absolute;
+  top: 0;
+  left: 0;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.3750rem 0.5000rem;
+  text-align: center;
 }
 
 .pkm-table-hab-thumb:hover {
@@ -3942,10 +3959,10 @@ body {
 }
 
 .table-hab-thumb-wrap {
+  --table-hab-w: clamp(7.5rem, 11vw, 9.3750rem);
   position: relative;
-  width: clamp(7.5rem, 11vw, 9.3750rem);
-  aspect-ratio: 3 / 2;
-  height: auto;
+  width: var(--table-hab-w);
+  height: calc(var(--table-hab-w) * 2 / 3);
   margin: 0 auto;
   flex-shrink: 0;
   border-radius: 0.5000rem;
@@ -5773,10 +5790,15 @@ body.has-floating-back .scroll-top-btn {
   position: relative;
   width: 100%;
   max-width: 22.5000rem;
-  aspect-ratio: 3 / 2;
   border-radius: 0.6250rem;
   overflow: hidden;
   box-shadow: 0 0.2500rem 0.8750rem rgba(0, 0, 0, 0.12);
+}
+
+.pkm-detail-hab-thumb::before {
+  content: '';
+  display: block;
+  padding-top: 66.67%;
 }
 
 .pkm-detail-hab-thumb img {
@@ -6000,8 +6022,8 @@ body.has-floating-back .scroll-top-btn {
     position: relative !important;
     width: 100% !important;
     max-width: 100% !important;
-    height: auto !important;
-    aspect-ratio: 3 / 2 !important;
+    height: 0 !important;
+    padding-bottom: 66.67% !important;
   }
   .pokemon-table td.pkm-col-hab .pkm-table-hab-thumb img,
   .pokemon-table td:nth-child(6) .pkm-table-hab-thumb img {
@@ -6630,7 +6652,6 @@ body.has-floating-back .scroll-top-btn {
   .habitat-52poke-table .table-hab-thumb-wrap {
     width: 80% !important;
     max-width: 80% !important;
-    aspect-ratio: 3 / 2 !important;
     height: 0 !important;
     padding-bottom: 53.33% !important; /* 80% * 2/3 = 53.33% (3:2 等比縮放) */
     position: relative !important;
@@ -9686,8 +9707,8 @@ body.has-floating-back .scroll-top-btn {
 .pokemon-table .pkm-table-hab-thumb {
   width: 100% !important;
   max-width: 9.2rem !important;
-  height: auto !important;
-  aspect-ratio: 3 / 2 !important;
+  height: 0 !important;
+  padding-bottom: 66.67% !important;
 }
 
 .pokemon-table th {
@@ -13454,8 +13475,6 @@ body.has-floating-back .scroll-top-btn {
   border-radius: 0.5rem;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
   color: #0f172a;
-}
-  border-radius: 0.5rem;
   font-size: 0.875rem;
   transition: background 0.15s ease;
 }
@@ -15141,12 +15160,12 @@ body.has-floating-back .scroll-top-btn {
 .hr-card-thumb {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
+  height: 0;
+  padding: 0 0 56.25% 0; /* 16:9 明確高度，避免 WebKit aspect-ratio 導致 img 塌縮 */
   background: #0f172a;
   overflow: hidden;
   cursor: zoom-in;
   border: none;
-  padding: 0;
   display: block;
 }
 
