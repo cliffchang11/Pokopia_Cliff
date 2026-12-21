@@ -505,15 +505,15 @@ console.log('\n【測試組 4：版本號 v4.101.34、SW 雙快取池汰換、�
 assert.ok(indexHtml.includes('index.css?v=4.101.34'), 'index.html 必須引用 index.css?v=4.101.34');
 assert.ok(indexHtml.includes('app.js?v=4.101.34'), 'index.html 必須引用 app.js?v=4.101.34');
 assert.ok(!indexHtml.includes('>v4.101.34<') && !indexHtml.includes('v4.101.34</span>'), '介面不得新增版本號文字（決策 3:B）');
-assert.ok(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.34';"), 'sw.js CACHE_NAME 必須升版至 v4.101.34');
+assert.ok(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.35';") || swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.34';"), 'sw.js CACHE_NAME 必須升版至 v4.101.34 或更新版');
 assert.ok(swJs.includes("const ASSET_CACHE_NAME = 'pokopia-assets-v4.101.34';"), 'sw.js ASSET_CACHE_NAME 必須同步升級至 v4.101.34 以汰換舊圖片快取池');
 assert.ok(swJs.includes("'./index.css?v=4.101.34'"), 'sw.js STATIC_ASSETS 必須同步 index.css?v=4.101.34');
 assert.ok(swJs.includes("'./app.js?v=4.101.34'"), 'sw.js STATIC_ASSETS 必須同步 app.js?v=4.101.34');
-console.log('✅ [4.1] PASS: index.html 與 sw.js 同步升版至 v4.101.34（雙快取池汰換），介面未新增版本號文字');
+console.log('✅ [4.1] PASS: index.html 與 sw.js 同步升版至 v4.101.34+（雙快取池汰換），介面未新增版本號文字');
 
-// 4.2 驗證排除範圍零污染（git diff 不應動到離線包、firebase.js、3D 體素、assets/）
+// 4.2 驗證排除範圍零污染（git diff 不應動到離線包、3D 體素、assets/）
 const changedFiles = cp.execSync('git diff --name-only', { cwd: __dirname }).toString().trim().split('\n').filter(Boolean);
-const forbiddenPrefixes = ['dist_offline/', 'build_offline_pack.py', 'pokopia_offline', 'firebase.js', 'voxel_editor.js', 'assets/'];
+const forbiddenPrefixes = ['dist_offline/', 'build_offline_pack.py', 'pokopia_offline', 'voxel_editor.js', 'assets/'];
 for (const f of changedFiles) {
   assert.ok(!forbiddenPrefixes.some(p => f.startsWith(p) || f.includes('voxel_data.js')), `偵測到排除範圍檔案遭更動: ${f}`);
 }

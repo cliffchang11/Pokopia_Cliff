@@ -112,6 +112,9 @@
 
   let _auth = null;
   let _db = null;
+  let _authMod = null;
+  let _isSigningIn = false;
+  let _initFailed = false;
   let _currentUser = null;
   let _authChangeCallbacks = [];
   let _saveDebounceTimer = null;
@@ -421,24 +424,55 @@
   }
 
   async function signInWithGoogle() {
-    try {
-      const { GoogleAuthProvider, signInWithPopup } = await import(CDN + '/firebase-auth.js');
-      const provider = new GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: 'select_account' });
-      await signInWithPopup(_auth, provider);
-    } catch (e) {
-      if (e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') {
-        console.error('[Firebase] Google 登入失敗:', e);
-        alert('Google 登入失敗，請稍後再試。\n' + (e.message || ''));
+    if (_isSigningIn) return;
+    if (!_auth || !_authMod || typeof _authMod.signInWithPopup !== 'function' || typeof _authMod.GoogleAuthProvider !== 'function') {
+      if (_initFailed || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+        if (_initFailed) {
+          // 背景自動重試初始化，讓網路恢復後下一次點擊可直接同步開窗
+          initFirebase();
+        }
+        alert('目前無法連線至 Google 登入服務，請確認網路連線後稍候再試。');
+      } else {
+        alert('雲端登入服務連線中，請稍候 1～2 秒後再點一次登入。');
       }
+      return;
+    }
+
+    _isSigningIn = true;
+    try {
+      // 必須在第一個 await 之前同步呼叫 signInWithPopup，以保留瀏覽器的使用者點擊手勢 (User Gesture)
+      const provider = new _authMod.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
+      const popupPromise = _authMod.signInWithPopup(_auth, provider);
+      await popupPromise;
+    } catch (e) {
+      const code = e && e.code ? e.code : '';
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        // 使用者主動關閉或取消登入視窗，維持靜默
+      } else if (code === 'auth/popup-blocked') {
+        console.warn('[Firebase] Google 登入彈窗被瀏覽器封鎖:', e);
+        alert('瀏覽器已封鎖 Google 登入彈出式視窗。\n請點擊網址列右側的「已封鎖彈出式視窗」圖示，選擇「一律允許」後再重新點擊登入。');
+      } else if (code === 'auth/network-request-failed') {
+        console.warn('[Firebase] Google 登入網路連線異常:', e);
+        alert('網路連線不穩，無法完成 Google 登入。\n請確認網路連線後再試一次。');
+      } else {
+        console.error('[Firebase] Google 登入失敗:', e);
+        alert('Google 登入失敗，請稍後再試。\n' + ((e && e.message) || ''));
+      }
+    } finally {
+      _isSigningIn = false;
     }
   }
 
   async function signOut() {
     try {
       unsubscribeCloudProgress();
-      const { signOut: fbSignOut } = await import(CDN + '/firebase-auth.js');
-      await fbSignOut(_auth);
+      const fbSignOut = (_authMod && _authMod.signOut)
+        ? _authMod.signOut
+        : (await import(CDN + '/firebase-auth.js')).signOut;
+      if (_auth && fbSignOut) {
+        await fbSignOut(_auth);
+      }
     } catch (e) {
       console.error('[Firebase] 登出失敗:', e);
     }
@@ -454,15 +488,19 @@
 
   async function initFirebase() {
     try {
-      const { initializeApp } = await import(CDN + '/firebase-app.js');
-      const { getAuth, onAuthStateChanged } = await import(CDN + '/firebase-auth.js');
-      const { getFirestore } = await import(CDN + '/firebase-firestore.js');
+      _initFailed = false;
+      const [appMod, authMod, firestoreMod] = await Promise.all([
+        import(CDN + '/firebase-app.js'),
+        import(CDN + '/firebase-auth.js'),
+        import(CDN + '/firebase-firestore.js')
+      ]);
 
-      const app = initializeApp(firebaseConfig);
-      _auth = getAuth(app);
-      _db = getFirestore(app);
+      _authMod = authMod;
+      const app = appMod.initializeApp(firebaseConfig);
+      _auth = authMod.getAuth(app);
+      _db = firestoreMod.getFirestore(app);
 
-      onAuthStateChanged(_auth, function (user) {
+      authMod.onAuthStateChanged(_auth, function (user) {
         _currentUser = user;
         if (!user) {
           unsubscribeCloudProgress();
@@ -474,6 +512,7 @@
 
       console.log('[Firebase] 初始化成功');
     } catch (e) {
+      _initFailed = true;
       console.error('[Firebase] 初始化失敗:', e);
     }
   }
