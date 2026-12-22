@@ -646,7 +646,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 1,
-      "order": 0
+      "order": 0,
+      "name_jp": "フシギダネ"
     },
     {
       "id": "pkm_s1_2",
@@ -679,7 +680,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 2,
-      "order": 1
+      "order": 1,
+      "name_jp": "フシギソウ"
     },
     {
       "id": "pkm_s1_3",
@@ -714,7 +716,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 3,
-      "order": 2
+      "order": 2,
+      "name_jp": "フシギバナ"
     },
     {
       "id": "pkm_s1_4",
@@ -747,7 +750,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 4,
-      "order": 3
+      "order": 3,
+      "name_jp": "ヒトカゲ"
     },
     {
       "id": "pkm_s1_5",
@@ -780,7 +784,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 5,
-      "order": 4
+      "order": 4,
+      "name_jp": "リザード"
     },
     {
       "id": "pkm_s1_6",
@@ -815,7 +820,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 6,
-      "order": 5
+      "order": 5,
+      "name_jp": "リザードン"
     },
     {
       "id": "pkm_s1_7",
@@ -848,7 +854,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 7,
-      "order": 6
+      "order": 6,
+      "name_jp": "ゼニガメ"
     },
     {
       "id": "pkm_s1_8",
@@ -881,7 +888,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 8,
-      "order": 7
+      "order": 7,
+      "name_jp": "カメール"
     },
     {
       "id": "pkm_s1_9",
@@ -916,7 +924,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 9,
-      "order": 8
+      "order": 8,
+      "name_jp": "カメックス"
     },
     {
       "id": "pkm_s1_10",
@@ -951,7 +960,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 10,
-      "order": 9
+      "order": 9,
+      "name_jp": "ポッポ"
     },
     {
       "id": "pkm_s1_11",
@@ -986,7 +996,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 11,
-      "order": 10
+      "order": 10,
+      "name_jp": "ピジョン"
     },
     {
       "id": "pkm_s1_12",
@@ -1021,7 +1032,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 12,
-      "order": 11
+      "order": 11,
+      "name_jp": "ピジョット"
     },
     {
       "id": "pkm_s1_13",
@@ -1054,7 +1066,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 13,
-      "order": 12
+      "order": 12,
+      "name_jp": "ナゾノクサ"
     },
     {
       "id": "pkm_s1_14",
@@ -1087,7 +1100,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 14,
-      "order": 13
+      "order": 13,
+      "name_jp": "クサイハナ"
     },
     {
       "id": "pkm_s1_15",
@@ -1122,7 +1136,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 15,
-      "order": 14
+      "order": 14,
+      "name_jp": "ラフレシア"
     },
     {
       "id": "pkm_s1_16",
@@ -1157,7 +1172,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 16,
-      "order": 15
+      "order": 15,
+      "name_jp": "キレイハナ"
     },
     {
       "id": "pkm_s1_17",
@@ -1190,7 +1206,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 17,
-      "order": 16
+      "order": 16,
+      "name_jp": "パラス"
     },
     {
       "id": "pkm_s1_18",
@@ -1223,7 +1240,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 18,
-      "order": 17
+      "order": 17,
+      "name_jp": "パラセクト"
     },
     {
       "id": "pkm_s1_19",
@@ -1256,7 +1274,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 19,
-      "order": 18
+      "order": 18,
+      "name_jp": "コンパン"
     },
     {
       "id": "pkm_s1_20",
@@ -1289,7 +1308,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 20,
-      "order": 19
+      "order": 19,
+      "name_jp": "モルフォン"
     },
     {
       "id": "pkm_s1_21",
@@ -1324,7 +1344,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 21,
-      "order": 20
+      "order": 20,
+      "name_jp": "マダツボミ"
     },
     {
       "id": "pkm_s1_22",
@@ -1359,7 +1380,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 22,
-      "order": 21
+      "order": 21,
+      "name_jp": "ウツドン"
     },
     {
       "id": "pkm_s1_23",
@@ -1394,7 +1416,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 23,
-      "order": 22
+      "order": 22,
+      "name_jp": "ウツボット"
     },
     {
       "id": "pkm_s1_24",
@@ -1429,7 +1452,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 24,
-      "order": 23
+      "order": 23,
+      "name_jp": "ヤドン"
     },
     {
       "id": "pkm_s1_25",
@@ -1464,7 +1488,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 25,
-      "order": 24
+      "order": 24,
+      "name_jp": "ヤドラン"
     },
     {
       "id": "pkm_s1_26",
@@ -1499,7 +1524,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 26,
-      "order": 25
+      "order": 25,
+      "name_jp": "ヤドキング"
     },
     {
       "id": "pkm_s1_27",
@@ -1532,7 +1558,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 27,
-      "order": 26
+      "order": 26,
+      "name_jp": "コイル"
     },
     {
       "id": "pkm_s1_28",
@@ -1565,7 +1592,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 28,
-      "order": 27
+      "order": 27,
+      "name_jp": "レアコイル"
     },
     {
       "id": "pkm_s1_29",
@@ -1600,7 +1628,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 29,
-      "order": 28
+      "order": 28,
+      "name_jp": "ジバコイル"
     },
     {
       "id": "pkm_s1_30",
@@ -1635,7 +1664,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 30,
-      "order": 29
+      "order": 29,
+      "name_jp": "イワーク"
     },
     {
       "id": "pkm_s1_31",
@@ -1670,7 +1700,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 31,
-      "order": 30
+      "order": 30,
+      "name_jp": "ハガネール"
     },
     {
       "id": "pkm_s1_32",
@@ -1703,7 +1734,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 32,
-      "order": 31
+      "order": 31,
+      "name_jp": "カラカラ"
     },
     {
       "id": "pkm_s1_33",
@@ -1736,7 +1768,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 33,
-      "order": 32
+      "order": 32,
+      "name_jp": "ガラガラ"
     },
     {
       "id": "pkm_s1_34",
@@ -1769,7 +1802,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 34,
-      "order": 33
+      "order": 33,
+      "name_jp": "バルキー"
     },
     {
       "id": "pkm_s1_35",
@@ -1802,7 +1836,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 35,
-      "order": 34
+      "order": 34,
+      "name_jp": "サワムラー"
     },
     {
       "id": "pkm_s1_36",
@@ -1835,7 +1870,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 36,
-      "order": 35
+      "order": 35,
+      "name_jp": "エビワラー"
     },
     {
       "id": "pkm_s1_37",
@@ -1868,7 +1904,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 37,
-      "order": 36
+      "order": 36,
+      "name_jp": "カポエラー"
     },
     {
       "id": "pkm_s1_38",
@@ -1901,7 +1938,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 38,
-      "order": 37
+      "order": 37,
+      "name_jp": "ドガース"
     },
     {
       "id": "pkm_s1_39",
@@ -1934,7 +1972,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 39,
-      "order": 38
+      "order": 38,
+      "name_jp": "マタドガス"
     },
     {
       "id": "pkm_s1_40",
@@ -1969,7 +2008,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 40,
-      "order": 39
+      "order": 39,
+      "name_jp": "モンジャラ"
     },
     {
       "id": "pkm_s1_41",
@@ -2000,11 +2040,12 @@ window.POKOPIA_DATA = {
         "亂撒"
       ],
       "habitat2_id": "",
-      "name_en": "Professor Tangrowth",
+      "name_en": "Tangrowth",
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 41,
-      "order": 40
+      "order": 40,
+      "name_jp": "モジャンボ"
     },
     {
       "id": "pkm_s1_42",
@@ -2035,11 +2076,12 @@ window.POKOPIA_DATA = {
         "栽培",
         "亂撒"
       ],
-      "name_en": "Tangrowth",
+      "name_en": "Professor Tangrowth",
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 41,
-      "order": 41
+      "order": 41,
+      "name_jp": "モジャンボ（はかせ）"
     },
     {
       "id": "pkm_s1_43",
@@ -2072,7 +2114,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 42,
-      "order": 42
+      "order": 42,
+      "name_jp": "ストライク"
     },
     {
       "id": "pkm_s1_44",
@@ -2105,7 +2148,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 43,
-      "order": 43
+      "order": 43,
+      "name_jp": "ハッサム"
     },
     {
       "id": "pkm_s1_45",
@@ -2140,7 +2184,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 44,
-      "order": 44
+      "order": 44,
+      "name_jp": "カイロス"
     },
     {
       "id": "pkm_s1_46",
@@ -2173,7 +2218,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 45,
-      "order": 45
+      "order": 45,
+      "name_jp": "コイキング"
     },
     {
       "id": "pkm_s1_47",
@@ -2206,7 +2252,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 46,
-      "order": 46
+      "order": 46,
+      "name_jp": "ギャラドス"
     },
     {
       "id": "pkm_s1_48",
@@ -2232,7 +2279,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 47,
-      "order": 47
+      "order": 47,
+      "name_jp": "メタモン"
     },
     {
       "id": "pkm_s1_49",
@@ -2267,7 +2315,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 48,
-      "order": 48
+      "order": 48,
+      "name_jp": "ホーホー"
     },
     {
       "id": "pkm_s1_50",
@@ -2302,7 +2351,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 49,
-      "order": 49
+      "order": 49,
+      "name_jp": "ヨルノズク"
     },
     {
       "id": "pkm_s1_51",
@@ -2337,7 +2387,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 50,
-      "order": 50
+      "order": 50,
+      "name_jp": "ヘラクロス"
     },
     {
       "id": "pkm_s1_52",
@@ -2370,7 +2421,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 51,
-      "order": 51
+      "order": 51,
+      "name_jp": "バルビート"
     },
     {
       "id": "pkm_s1_53",
@@ -2403,7 +2455,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 52,
-      "order": 52
+      "order": 52,
+      "name_jp": "イルミーゼ"
     },
     {
       "id": "pkm_s1_54",
@@ -2436,7 +2489,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 53,
-      "order": 53
+      "order": 53,
+      "name_jp": "ゴクリン"
     },
     {
       "id": "pkm_s1_55",
@@ -2469,7 +2523,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 54,
-      "order": 54
+      "order": 54,
+      "name_jp": "マルノーム"
     },
     {
       "id": "pkm_s1_56",
@@ -2502,7 +2557,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 55,
-      "order": 55
+      "order": 55,
+      "name_jp": "サボネア"
     },
     {
       "id": "pkm_s1_57",
@@ -2537,7 +2593,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 56,
-      "order": 56
+      "order": 56,
+      "name_jp": "ノクタス"
     },
     {
       "id": "pkm_s1_58",
@@ -2570,7 +2627,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 57,
-      "order": 57
+      "order": 57,
+      "name_jp": "ミツハニー"
     },
     {
       "id": "pkm_s1_59",
@@ -2605,7 +2663,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 58,
-      "order": 58
+      "order": 58,
+      "name_jp": "ビークイン"
     },
     {
       "id": "pkm_s1_60",
@@ -2634,11 +2693,12 @@ window.POKOPIA_DATA = {
         "滋潤"
       ],
       "habitat2_id": "",
-      "name_en": "西",
+      "name_en": "Shellos (West Sea)",
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 59,
-      "order": 59
+      "order": 59,
+      "name_jp": "カラナクシ（にしのうみ）"
     },
     {
       "id": "pkm_s1_61",
@@ -2667,11 +2727,12 @@ window.POKOPIA_DATA = {
         "滋潤"
       ],
       "habitat2_id": "",
-      "name_en": "東",
+      "name_en": "Shellos (East Sea)",
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 59,
-      "order": 60
+      "order": 60,
+      "name_jp": "カラナクシ（ひがしのうみ）"
     },
     {
       "id": "pkm_s1_62",
@@ -2702,11 +2763,12 @@ window.POKOPIA_DATA = {
         "交易"
       ],
       "habitat2_id": "",
-      "name_en": "西",
+      "name_en": "Gastrodon (West Sea)",
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 60,
-      "order": 61
+      "order": 61,
+      "name_jp": "トリトドン（にしのうみ）"
     },
     {
       "id": "pkm_s1_63",
@@ -2737,11 +2799,12 @@ window.POKOPIA_DATA = {
         "交易"
       ],
       "habitat2_id": "",
-      "name_en": "東",
+      "name_en": "Gastrodon (East Sea)",
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 60,
-      "order": 62
+      "order": 62,
+      "name_jp": "トリトドン（ひがしのうみ）"
     },
     {
       "id": "pkm_s1_64",
@@ -2774,7 +2837,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 61,
-      "order": 63
+      "order": 63,
+      "name_jp": "フワンテ"
     },
     {
       "id": "pkm_s1_65",
@@ -2809,7 +2873,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 62,
-      "order": 64
+      "order": 64,
+      "name_jp": "フワライド"
     },
     {
       "id": "pkm_s1_66",
@@ -2842,7 +2907,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 63,
-      "order": 65
+      "order": 65,
+      "name_jp": "モグリュー"
     },
     {
       "id": "pkm_s1_67",
@@ -2877,7 +2943,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 64,
-      "order": 66
+      "order": 66,
+      "name_jp": "ドリュウズ"
     },
     {
       "id": "pkm_s1_68",
@@ -2910,7 +2977,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 65,
-      "order": 67
+      "order": 67,
+      "name_jp": "ドッコラー"
     },
     {
       "id": "pkm_s1_69",
@@ -2943,7 +3011,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 66,
-      "order": 68
+      "order": 68,
+      "name_jp": "ドテッコツ"
     },
     {
       "id": "pkm_s1_70",
@@ -2978,7 +3047,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 67,
-      "order": 69
+      "order": 69,
+      "name_jp": "ローブシン"
     },
     {
       "id": "pkm_s1_71",
@@ -3011,7 +3081,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 68,
-      "order": 70
+      "order": 70,
+      "name_jp": "ヒトモシ"
     },
     {
       "id": "pkm_s1_72",
@@ -3044,7 +3115,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 69,
-      "order": 71
+      "order": 71,
+      "name_jp": "ランプラー"
     },
     {
       "id": "pkm_s1_73",
@@ -3077,7 +3149,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 70,
-      "order": 72
+      "order": 72,
+      "name_jp": "シャンデラ"
     },
     {
       "id": "pkm_s1_74",
@@ -3110,7 +3183,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 71,
-      "order": 73
+      "order": 73,
+      "name_jp": "キバゴ"
     },
     {
       "id": "pkm_s1_75",
@@ -3143,7 +3217,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 72,
-      "order": 74
+      "order": 74,
+      "name_jp": "オノンド"
     },
     {
       "id": "pkm_s1_76",
@@ -3178,7 +3253,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 73,
-      "order": 75
+      "order": 75,
+      "name_jp": "オノノクス"
     },
     {
       "id": "pkm_s1_77",
@@ -3211,7 +3287,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 74,
-      "order": 76
+      "order": 76,
+      "name_jp": "ヌメラ"
     },
     {
       "id": "pkm_s1_78",
@@ -3244,7 +3321,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 75,
-      "order": 77
+      "order": 77,
+      "name_jp": "ヌメイル"
     },
     {
       "id": "pkm_s1_79",
@@ -3279,7 +3357,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 76,
-      "order": 78
+      "order": 78,
+      "name_jp": "ヌメルゴン"
     },
     {
       "id": "pkm_s1_80",
@@ -3314,7 +3393,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 77,
-      "order": 79
+      "order": 79,
+      "name_jp": "ウッウ"
     },
     {
       "id": "pkm_s1_81",
@@ -3347,7 +3427,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 78,
-      "order": 80
+      "order": 80,
+      "name_jp": "ピチュー"
     },
     {
       "id": "pkm_s1_82",
@@ -3380,7 +3461,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 79,
-      "order": 81
+      "order": 81,
+      "name_jp": "ピカチュウ（うすいろ）"
     },
     {
       "id": "pkm_s1_83",
@@ -3413,7 +3495,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 79,
-      "order": 82
+      "order": 82,
+      "name_jp": "ピカチュウ"
     },
     {
       "id": "pkm_s1_84",
@@ -3448,7 +3531,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 80,
-      "order": 83
+      "order": 83,
+      "name_jp": "ライチュウ"
     },
     {
       "id": "pkm_s1_85",
@@ -3481,7 +3565,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 81,
-      "order": 84
+      "order": 84,
+      "name_jp": "ズバット"
     },
     {
       "id": "pkm_s1_86",
@@ -3514,7 +3599,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 82,
-      "order": 85
+      "order": 85,
+      "name_jp": "ゴルバット"
     },
     {
       "id": "pkm_s1_87",
@@ -3549,7 +3635,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 83,
-      "order": 86
+      "order": 86,
+      "name_jp": "クロバット"
     },
     {
       "id": "pkm_s1_88",
@@ -3582,7 +3669,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 84,
-      "order": 87
+      "order": 87,
+      "name_jp": "ニャース"
     },
     {
       "id": "pkm_s1_89",
@@ -3617,7 +3705,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 85,
-      "order": 88
+      "order": 88,
+      "name_jp": "ペルシアン"
     },
     {
       "id": "pkm_s1_90",
@@ -3650,7 +3739,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 86,
-      "order": 89
+      "order": 89,
+      "name_jp": "コダック"
     },
     {
       "id": "pkm_s1_91",
@@ -3683,7 +3773,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 87,
-      "order": 90
+      "order": 90,
+      "name_jp": "ゴルダック"
     },
     {
       "id": "pkm_s1_92",
@@ -3718,7 +3809,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 88,
-      "order": 91
+      "order": 91,
+      "name_jp": "ガーディ"
     },
     {
       "id": "pkm_s1_93",
@@ -3753,7 +3845,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 89,
-      "order": 92
+      "order": 92,
+      "name_jp": "ウインディ"
     },
     {
       "id": "pkm_s1_94",
@@ -3788,7 +3881,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 90,
-      "order": 93
+      "order": 93,
+      "name_jp": "カモネギ"
     },
     {
       "id": "pkm_s1_95",
@@ -3821,7 +3915,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 91,
-      "order": 94
+      "order": 94,
+      "name_jp": "ベトベター"
     },
     {
       "id": "pkm_s1_96",
@@ -3854,7 +3949,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 92,
-      "order": 95
+      "order": 95,
+      "name_jp": "ベトベトン"
     },
     {
       "id": "pkm_s1_97",
@@ -3889,7 +3985,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 93,
-      "order": 96
+      "order": 96,
+      "name_jp": "ゴース"
     },
     {
       "id": "pkm_s1_98",
@@ -3924,7 +4021,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 94,
-      "order": 97
+      "order": 97,
+      "name_jp": "ゴースト"
     },
     {
       "id": "pkm_s1_99",
@@ -3959,7 +4057,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 95,
-      "order": 98
+      "order": 98,
+      "name_jp": "ゲンガー"
     },
     {
       "id": "pkm_s1_100",
@@ -3994,7 +4093,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 96,
-      "order": 99
+      "order": 99,
+      "name_jp": "ビリリダマ"
     },
     {
       "id": "pkm_s1_101",
@@ -4029,7 +4129,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 97,
-      "order": 100
+      "order": 100,
+      "name_jp": "マルマイン"
     },
     {
       "id": "pkm_s1_102",
@@ -4064,7 +4165,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 98,
-      "order": 101
+      "order": 101,
+      "name_jp": "タマタマ"
     },
     {
       "id": "pkm_s1_103",
@@ -4099,7 +4201,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 99,
-      "order": 102
+      "order": 102,
+      "name_jp": "ナッシー"
     },
     {
       "id": "pkm_s1_104",
@@ -4132,7 +4235,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 100,
-      "order": 103
+      "order": 103,
+      "name_jp": "ピンプク"
     },
     {
       "id": "pkm_s1_105",
@@ -4165,7 +4269,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 101,
-      "order": 104
+      "order": 104,
+      "name_jp": "ラッキー"
     },
     {
       "id": "pkm_s1_106",
@@ -4200,7 +4305,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 102,
-      "order": 105
+      "order": 105,
+      "name_jp": "ハピナス"
     },
     {
       "id": "pkm_s1_107",
@@ -4233,7 +4339,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 103,
-      "order": 106
+      "order": 106,
+      "name_jp": "エレキッド"
     },
     {
       "id": "pkm_s1_108",
@@ -4266,7 +4373,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 104,
-      "order": 107
+      "order": 107,
+      "name_jp": "エレブー"
     },
     {
       "id": "pkm_s1_109",
@@ -4301,7 +4409,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 105,
-      "order": 108
+      "order": 108,
+      "name_jp": "エレキブル"
     },
     {
       "id": "pkm_s1_110",
@@ -4334,7 +4443,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 106,
-      "order": 109
+      "order": 109,
+      "name_jp": "ラプラス"
     },
     {
       "id": "pkm_s1_111",
@@ -4367,7 +4477,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 107,
-      "order": 110
+      "order": 110,
+      "name_jp": "ゴンベ"
     },
     {
       "id": "pkm_s1_112",
@@ -4400,7 +4511,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 108,
-      "order": 111
+      "order": 111,
+      "name_jp": "カビゴン（こけむし）"
     },
     {
       "id": "pkm_s1_113",
@@ -4433,7 +4545,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 108,
-      "order": 112
+      "order": 112,
+      "name_jp": "カビゴン"
     },
     {
       "id": "pkm_s1_114",
@@ -4466,7 +4579,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 109,
-      "order": 113
+      "order": 113,
+      "name_jp": "イトマル"
     },
     {
       "id": "pkm_s1_115",
@@ -4499,7 +4613,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 110,
-      "order": 114
+      "order": 114,
+      "name_jp": "アリアドス"
     },
     {
       "id": "pkm_s1_116",
@@ -4534,7 +4649,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 111,
-      "order": 115
+      "order": 115,
+      "name_jp": "メリープ"
     },
     {
       "id": "pkm_s1_117",
@@ -4569,7 +4685,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 112,
-      "order": 116
+      "order": 116,
+      "name_jp": "モココ"
     },
     {
       "id": "pkm_s1_118",
@@ -4604,7 +4721,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 113,
-      "order": 117
+      "order": 117,
+      "name_jp": "デンリュウ"
     },
     {
       "id": "pkm_s1_119",
@@ -4639,7 +4757,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 114,
-      "order": 118
+      "order": 118,
+      "name_jp": "ルリリ"
     },
     {
       "id": "pkm_s1_120",
@@ -4674,7 +4793,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 115,
-      "order": 119
+      "order": 119,
+      "name_jp": "マリル"
     },
     {
       "id": "pkm_s1_121",
@@ -4709,7 +4829,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 116,
-      "order": 120
+      "order": 120,
+      "name_jp": "マリルリ"
     },
     {
       "id": "pkm_s1_122",
@@ -4742,7 +4863,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 117,
-      "order": 121
+      "order": 121,
+      "name_jp": "ウパー（パルデアのすがた）"
     },
     {
       "id": "pkm_s1_123",
@@ -4777,7 +4899,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 118,
-      "order": 122
+      "order": 122,
+      "name_jp": "ドオー"
     },
     {
       "id": "pkm_s1_124",
@@ -4810,7 +4933,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 119,
-      "order": 123
+      "order": 123,
+      "name_jp": "ドーブル"
     },
     {
       "id": "pkm_s1_125",
@@ -4843,7 +4967,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 120,
-      "order": 124
+      "order": 124,
+      "name_jp": "アチャモ"
     },
     {
       "id": "pkm_s1_126",
@@ -4878,7 +5003,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 121,
-      "order": 125
+      "order": 125,
+      "name_jp": "ワカシャモ"
     },
     {
       "id": "pkm_s1_127",
@@ -4913,7 +5039,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 122,
-      "order": 126
+      "order": 126,
+      "name_jp": "バシャーモ"
     },
     {
       "id": "pkm_s1_128",
@@ -4948,7 +5075,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 123,
-      "order": 127
+      "order": 127,
+      "name_jp": "キャモメ"
     },
     {
       "id": "pkm_s1_129",
@@ -4983,7 +5111,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 124,
-      "order": 128
+      "order": 128,
+      "name_jp": "ペリッパー"
     },
     {
       "id": "pkm_s1_130",
@@ -5018,7 +5147,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 125,
-      "order": 129
+      "order": 129,
+      "name_jp": "マクノシタ"
     },
     {
       "id": "pkm_s1_131",
@@ -5053,7 +5183,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 126,
-      "order": 130
+      "order": 130,
+      "name_jp": "ハリテヤマ"
     },
     {
       "id": "pkm_s1_132",
@@ -5086,7 +5217,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 127,
-      "order": 131
+      "order": 131,
+      "name_jp": "アブソル"
     },
     {
       "id": "pkm_s1_133",
@@ -5119,7 +5251,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 128,
-      "order": 132
+      "order": 132,
+      "name_jp": "ポッチャマ"
     },
     {
       "id": "pkm_s1_134",
@@ -5154,7 +5287,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 129,
-      "order": 133
+      "order": 133,
+      "name_jp": "ポッタイシ"
     },
     {
       "id": "pkm_s1_135",
@@ -5189,7 +5323,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 130,
-      "order": 134
+      "order": 134,
+      "name_jp": "エンペルト"
     },
     {
       "id": "pkm_s1_136",
@@ -5222,7 +5357,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 131,
-      "order": 135
+      "order": 135,
+      "name_jp": "タブンネ"
     },
     {
       "id": "pkm_s1_137",
@@ -5255,7 +5391,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 132,
-      "order": 136
+      "order": 136,
+      "name_jp": "ヤブクロン"
     },
     {
       "id": "pkm_s1_138",
@@ -5290,7 +5427,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 133,
-      "order": 137
+      "order": 137,
+      "name_jp": "ダストダス"
     },
     {
       "id": "pkm_s1_139",
@@ -5323,7 +5461,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 134,
-      "order": 138
+      "order": 138,
+      "name_jp": "ゾロア"
     },
     {
       "id": "pkm_s1_140",
@@ -5358,7 +5497,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 135,
-      "order": 139
+      "order": 139,
+      "name_jp": "ゾロアーク"
     },
     {
       "id": "pkm_s1_141",
@@ -5391,7 +5531,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 136,
-      "order": 140
+      "order": 140,
+      "name_jp": "チラーミィ"
     },
     {
       "id": "pkm_s1_142",
@@ -5426,7 +5567,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 137,
-      "order": 141
+      "order": 141,
+      "name_jp": "チラチーノ"
     },
     {
       "id": "pkm_s1_143",
@@ -5459,7 +5601,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 138,
-      "order": 142
+      "order": 142,
+      "name_jp": "アゴジムシ"
     },
     {
       "id": "pkm_s1_144",
@@ -5494,7 +5637,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 139,
-      "order": 143
+      "order": 143,
+      "name_jp": "デンヂムシ"
     },
     {
       "id": "pkm_s1_145",
@@ -5529,7 +5673,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 140,
-      "order": 144
+      "order": 144,
+      "name_jp": "クワガノン"
     },
     {
       "id": "pkm_s1_146",
@@ -5562,7 +5707,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 141,
-      "order": 145
+      "order": 145,
+      "name_jp": "ミミッキュ"
     },
     {
       "id": "pkm_s1_147",
@@ -5595,7 +5741,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 142,
-      "order": 146
+      "order": 146,
+      "name_jp": "パモ"
     },
     {
       "id": "pkm_s1_148",
@@ -5630,7 +5777,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 143,
-      "order": 147
+      "order": 147,
+      "name_jp": "パモット"
     },
     {
       "id": "pkm_s1_149",
@@ -5665,7 +5813,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 144,
-      "order": 148
+      "order": 148,
+      "name_jp": "パーモット"
     },
     {
       "id": "pkm_s1_150",
@@ -5694,11 +5843,12 @@ window.POKOPIA_DATA = {
         "交易"
       ],
       "habitat2_id": "",
-      "name_en": "上弓姿勢",
+      "name_en": "Tatsugiri (Curly)",
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 145,
-      "order": 149
+      "order": 149,
+      "name_jp": "シャリタツ（そったすがた）"
     },
     {
       "id": "pkm_s1_151",
@@ -5727,11 +5877,12 @@ window.POKOPIA_DATA = {
         "交易"
       ],
       "habitat2_id": "",
-      "name_en": "下垂姿勢",
+      "name_en": "Tatsugiri (Droopy)",
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 145,
-      "order": 150
+      "order": 150,
+      "name_jp": "シャリタツ（たれたすがた）"
     },
     {
       "id": "pkm_s1_152",
@@ -5760,11 +5911,12 @@ window.POKOPIA_DATA = {
       "specialties": [
         "交易"
       ],
-      "name_en": "平伸姿勢",
+      "name_en": "Tatsugiri (Stretchy)",
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 145,
-      "order": 151
+      "order": 151,
+      "name_jp": "シャリタツ（のびたすがた）"
     },
     {
       "id": "pkm_s1_153",
@@ -5797,7 +5949,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 146,
-      "order": 152
+      "order": 152,
+      "name_jp": "アーボ"
     },
     {
       "id": "pkm_s1_154",
@@ -5830,7 +5983,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 147,
-      "order": 153
+      "order": 153,
+      "name_jp": "アーボック"
     },
     {
       "id": "pkm_s1_155",
@@ -5863,7 +6017,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 148,
-      "order": 154
+      "order": 154,
+      "name_jp": "ピィ"
     },
     {
       "id": "pkm_s1_156",
@@ -5896,7 +6051,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 149,
-      "order": 155
+      "order": 155,
+      "name_jp": "ピッピ"
     },
     {
       "id": "pkm_s1_157",
@@ -5931,7 +6087,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 150,
-      "order": 156
+      "order": 156,
+      "name_jp": "ピクシー"
     },
     {
       "id": "pkm_s1_158",
@@ -5964,7 +6121,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 151,
-      "order": 157
+      "order": 157,
+      "name_jp": "ププリン"
     },
     {
       "id": "pkm_s1_159",
@@ -5997,7 +6155,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 152,
-      "order": 158
+      "order": 158,
+      "name_jp": "プリン"
     },
     {
       "id": "pkm_s1_160",
@@ -6032,7 +6191,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 153,
-      "order": 159
+      "order": 159,
+      "name_jp": "プクリン"
     },
     {
       "id": "pkm_s1_161",
@@ -6065,7 +6225,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 154,
-      "order": 160
+      "order": 160,
+      "name_jp": "ディグダ"
     },
     {
       "id": "pkm_s1_162",
@@ -6100,7 +6261,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 155,
-      "order": 161
+      "order": 161,
+      "name_jp": "ダグトリオ"
     },
     {
       "id": "pkm_s1_163",
@@ -6135,7 +6297,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 156,
-      "order": 162
+      "order": 162,
+      "name_jp": "ワンリキー"
     },
     {
       "id": "pkm_s1_164",
@@ -6170,7 +6333,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 157,
-      "order": 163
+      "order": 163,
+      "name_jp": "ゴーリキー"
     },
     {
       "id": "pkm_s1_165",
@@ -6205,7 +6369,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 158,
-      "order": 164
+      "order": 164,
+      "name_jp": "カイリキー"
     },
     {
       "id": "pkm_s1_166",
@@ -6238,7 +6403,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 159,
-      "order": 165
+      "order": 165,
+      "name_jp": "イシツブテ"
     },
     {
       "id": "pkm_s1_167",
@@ -6271,7 +6437,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 160,
-      "order": 166
+      "order": 166,
+      "name_jp": "ゴローン"
     },
     {
       "id": "pkm_s1_168",
@@ -6306,7 +6473,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 161,
-      "order": 167
+      "order": 167,
+      "name_jp": "ゴローニャ"
     },
     {
       "id": "pkm_s1_169",
@@ -6339,7 +6507,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 162,
-      "order": 168
+      "order": 168,
+      "name_jp": "ブビィ"
     },
     {
       "id": "pkm_s1_170",
@@ -6372,7 +6541,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 163,
-      "order": 169
+      "order": 169,
+      "name_jp": "ブーバー"
     },
     {
       "id": "pkm_s1_171",
@@ -6407,7 +6577,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 164,
-      "order": 170
+      "order": 170,
+      "name_jp": "ブーバーン"
     },
     {
       "id": "pkm_s1_172",
@@ -6440,7 +6611,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 165,
-      "order": 171
+      "order": 171,
+      "name_jp": "ウソハチ"
     },
     {
       "id": "pkm_s1_173",
@@ -6473,7 +6645,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 166,
-      "order": 172
+      "order": 172,
+      "name_jp": "ウソッキー"
     },
     {
       "id": "pkm_s1_174",
@@ -6508,7 +6681,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 167,
-      "order": 173
+      "order": 173,
+      "name_jp": "ヤミカラス"
     },
     {
       "id": "pkm_s1_175",
@@ -6543,7 +6717,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 168,
-      "order": 174
+      "order": 174,
+      "name_jp": "ドンカラス"
     },
     {
       "id": "pkm_s1_176",
@@ -6578,7 +6753,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 169,
-      "order": 175
+      "order": 175,
+      "name_jp": "ヨーギラス"
     },
     {
       "id": "pkm_s1_177",
@@ -6613,7 +6789,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 170,
-      "order": 176
+      "order": 176,
+      "name_jp": "サナギラス"
     },
     {
       "id": "pkm_s1_178",
@@ -6648,7 +6825,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 171,
-      "order": 177
+      "order": 177,
+      "name_jp": "バンギラス"
     },
     {
       "id": "pkm_s1_179",
@@ -6681,7 +6859,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 172,
-      "order": 178
+      "order": 178,
+      "name_jp": "ハスボー"
     },
     {
       "id": "pkm_s1_180",
@@ -6714,7 +6893,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 173,
-      "order": 179
+      "order": 179,
+      "name_jp": "ハスブレロ"
     },
     {
       "id": "pkm_s1_181",
@@ -6749,7 +6929,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 174,
-      "order": 180
+      "order": 180,
+      "name_jp": "ルンパッパ"
     },
     {
       "id": "pkm_s1_182",
@@ -6784,7 +6965,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 175,
-      "order": 181
+      "order": 181,
+      "name_jp": "クチート"
     },
     {
       "id": "pkm_s1_183",
@@ -6817,7 +6999,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 176,
-      "order": 182
+      "order": 182,
+      "name_jp": "コータス"
     },
     {
       "id": "pkm_s1_184",
@@ -6850,7 +7033,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 177,
-      "order": 183
+      "order": 183,
+      "name_jp": "コロボーシ"
     },
     {
       "id": "pkm_s1_185",
@@ -6883,7 +7067,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 178,
-      "order": 184
+      "order": 184,
+      "name_jp": "コロトック"
     },
     {
       "id": "pkm_s1_186",
@@ -6918,7 +7103,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 179,
-      "order": 185
+      "order": 185,
+      "name_jp": "ペラップ"
     },
     {
       "id": "pkm_s1_187",
@@ -6951,7 +7137,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 180,
-      "order": 186
+      "order": 186,
+      "name_jp": "リオル"
     },
     {
       "id": "pkm_s1_188",
@@ -6984,7 +7171,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 181,
-      "order": 187
+      "order": 187,
+      "name_jp": "ルカリオ"
     },
     {
       "id": "pkm_s1_189",
@@ -7013,11 +7201,12 @@ window.POKOPIA_DATA = {
       "specialties": [
         "DJ"
       ],
-      "name_en": "音響形態",
+      "name_en": "DJ Rotom",
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 182,
-      "order": 188
+      "order": 188,
+      "name_jp": "ロトム（ステレオロトム）"
     },
     {
       "id": "pkm_s1_190",
@@ -7052,7 +7241,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 183,
-      "order": 189
+      "order": 189,
+      "name_jp": "メラルバ"
     },
     {
       "id": "pkm_s1_191",
@@ -7087,7 +7277,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 184,
-      "order": 190
+      "order": 190,
+      "name_jp": "ウルガモス"
     },
     {
       "id": "pkm_s1_192",
@@ -7120,7 +7311,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 185,
-      "order": 191
+      "order": 191,
+      "name_jp": "モクロー"
     },
     {
       "id": "pkm_s1_193",
@@ -7155,7 +7347,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 186,
-      "order": 192
+      "order": 192,
+      "name_jp": "フクスロー"
     },
     {
       "id": "pkm_s1_194",
@@ -7190,7 +7383,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 187,
-      "order": 193
+      "order": 193,
+      "name_jp": "ジュナイパー"
     },
     {
       "id": "pkm_s1_195",
@@ -7223,7 +7417,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 188,
-      "order": 194
+      "order": 194,
+      "name_jp": "ヒバニー"
     },
     {
       "id": "pkm_s1_196",
@@ -7256,7 +7451,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 189,
-      "order": 195
+      "order": 195,
+      "name_jp": "ラビフット"
     },
     {
       "id": "pkm_s1_197",
@@ -7291,7 +7487,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 190,
-      "order": 196
+      "order": 196,
+      "name_jp": "エースバーン"
     },
     {
       "id": "pkm_s1_198",
@@ -7326,7 +7523,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 191,
-      "order": 197
+      "order": 197,
+      "name_jp": "ホシガリス"
     },
     {
       "id": "pkm_s1_199",
@@ -7359,7 +7557,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 192,
-      "order": 198
+      "order": 198,
+      "name_jp": "ヨクバリス"
     },
     {
       "id": "pkm_s1_200",
@@ -7394,7 +7593,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 193,
-      "order": 199
+      "order": 199,
+      "name_jp": "タンドン"
     },
     {
       "id": "pkm_s1_201",
@@ -7429,7 +7629,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 194,
-      "order": 200
+      "order": 200,
+      "name_jp": "トロッゴン"
     },
     {
       "id": "pkm_s1_202",
@@ -7464,7 +7665,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 195,
-      "order": 201
+      "order": 201,
+      "name_jp": "セキタンザン"
     },
     {
       "id": "pkm_s1_203",
@@ -7497,7 +7699,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 196,
-      "order": 202
+      "order": 202,
+      "name_jp": "エレズン"
     },
     {
       "id": "pkm_s1_204",
@@ -7528,11 +7731,12 @@ window.POKOPIA_DATA = {
         "帶動氣氛"
       ],
       "habitat2_id": "",
-      "name_en": "高調形態",
+      "name_en": "Toxtricity (Low Key)",
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 197,
-      "order": 203
+      "order": 203,
+      "name_jp": "ストリンダー（ローなすがた）"
     },
     {
       "id": "pkm_s1_205",
@@ -7563,11 +7767,12 @@ window.POKOPIA_DATA = {
         "發電",
         "帶動氣氛"
       ],
-      "name_en": "低調形態",
+      "name_en": "Toxtricity (Amped)",
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 197,
-      "order": 204
+      "order": 204,
+      "name_jp": "ストリンダー（ハイなすがた）"
     },
     {
       "id": "pkm_s1_206",
@@ -7600,7 +7805,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 198,
-      "order": 205
+      "order": 205,
+      "name_jp": "パピモッチ"
     },
     {
       "id": "pkm_s1_207",
@@ -7635,7 +7841,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 199,
-      "order": 206
+      "order": 206,
+      "name_jp": "バウッツェル"
     },
     {
       "id": "pkm_s1_208",
@@ -7668,7 +7875,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 200,
-      "order": 207
+      "order": 207,
+      "name_jp": "カルボウ"
     },
     {
       "id": "pkm_s1_209",
@@ -7703,7 +7911,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 201,
-      "order": 208
+      "order": 208,
+      "name_jp": "グレンアルマ"
     },
     {
       "id": "pkm_s1_210",
@@ -7738,7 +7947,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 202,
-      "order": 209
+      "order": 209,
+      "name_jp": "ソウブレイズ"
     },
     {
       "id": "pkm_s1_211",
@@ -7771,7 +7981,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 203,
-      "order": 210
+      "order": 210,
+      "name_jp": "キラーメ"
     },
     {
       "id": "pkm_s1_212",
@@ -7804,7 +8015,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 204,
-      "order": 211
+      "order": 211,
+      "name_jp": "キラフロル"
     },
     {
       "id": "pkm_s1_213",
@@ -7837,7 +8049,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 205,
-      "order": 212
+      "order": 212,
+      "name_jp": "コレクレー"
     },
     {
       "id": "pkm_s1_214",
@@ -7870,7 +8083,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 206,
-      "order": 213
+      "order": 213,
+      "name_jp": "サーフゴー"
     },
     {
       "id": "pkm_s1_215",
@@ -7903,7 +8117,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 207,
-      "order": 214
+      "order": 214,
+      "name_jp": "ロコン"
     },
     {
       "id": "pkm_s1_216",
@@ -7936,7 +8151,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 208,
-      "order": 215
+      "order": 215,
+      "name_jp": "キュウコン"
     },
     {
       "id": "pkm_s1_217",
@@ -7969,7 +8185,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 209,
-      "order": 216
+      "order": 216,
+      "name_jp": "ニョロモ"
     },
     {
       "id": "pkm_s1_218",
@@ -8002,7 +8219,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 210,
-      "order": 217
+      "order": 217,
+      "name_jp": "ニョロゾ"
     },
     {
       "id": "pkm_s1_219",
@@ -8037,7 +8255,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 211,
-      "order": 218
+      "order": 218,
+      "name_jp": "ニョロボン"
     },
     {
       "id": "pkm_s1_220",
@@ -8072,7 +8291,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 212,
-      "order": 219
+      "order": 219,
+      "name_jp": "ニョロトノ"
     },
     {
       "id": "pkm_s1_221",
@@ -8105,7 +8325,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 213,
-      "order": 220
+      "order": 220,
+      "name_jp": "ケーシィ"
     },
     {
       "id": "pkm_s1_222",
@@ -8138,7 +8359,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 214,
-      "order": 221
+      "order": 221,
+      "name_jp": "ユンゲラー"
     },
     {
       "id": "pkm_s1_223",
@@ -8173,7 +8395,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 215,
-      "order": 222
+      "order": 222,
+      "name_jp": "フーディン"
     },
     {
       "id": "pkm_s1_224",
@@ -8206,7 +8429,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 216,
-      "order": 223
+      "order": 223,
+      "name_jp": "マネネ"
     },
     {
       "id": "pkm_s1_225",
@@ -8241,7 +8465,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 217,
-      "order": 224
+      "order": 224,
+      "name_jp": "バリヤード"
     },
     {
       "id": "pkm_s1_226",
@@ -8274,7 +8499,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 218,
-      "order": 225
+      "order": 225,
+      "name_jp": "ポリゴン"
     },
     {
       "id": "pkm_s1_227",
@@ -8307,7 +8533,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 219,
-      "order": 226
+      "order": 226,
+      "name_jp": "ポリゴン２"
     },
     {
       "id": "pkm_s1_228",
@@ -8340,7 +8567,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 220,
-      "order": 227
+      "order": 227,
+      "name_jp": "ポリゴンＺ"
     },
     {
       "id": "pkm_s1_229",
@@ -8373,7 +8601,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 221,
-      "order": 228
+      "order": 228,
+      "name_jp": "ミニリュウ"
     },
     {
       "id": "pkm_s1_230",
@@ -8406,7 +8635,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 222,
-      "order": 229
+      "order": 229,
+      "name_jp": "ハクリュー"
     },
     {
       "id": "pkm_s1_231",
@@ -8441,7 +8671,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 223,
-      "order": 230
+      "order": 230,
+      "name_jp": "カイリュー"
     },
     {
       "id": "pkm_s1_232",
@@ -8474,7 +8705,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 224,
-      "order": 231
+      "order": 231,
+      "name_jp": "ヒノアラシ"
     },
     {
       "id": "pkm_s1_233",
@@ -8507,7 +8739,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 225,
-      "order": 232
+      "order": 232,
+      "name_jp": "マグマラシ"
     },
     {
       "id": "pkm_s1_234",
@@ -8542,7 +8775,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 226,
-      "order": 233
+      "order": 233,
+      "name_jp": "バクフーン"
     },
     {
       "id": "pkm_s1_235",
@@ -8575,7 +8809,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 227,
-      "order": 234
+      "order": 234,
+      "name_jp": "ムウマ"
     },
     {
       "id": "pkm_s1_236",
@@ -8610,7 +8845,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 228,
-      "order": 235
+      "order": 235,
+      "name_jp": "ムウマージ"
     },
     {
       "id": "pkm_s1_237",
@@ -8643,7 +8879,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 229,
-      "order": 236
+      "order": 236,
+      "name_jp": "キリンリキ"
     },
     {
       "id": "pkm_s1_238",
@@ -8678,7 +8915,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 230,
-      "order": 237
+      "order": 237,
+      "name_jp": "リキキリン"
     },
     {
       "id": "pkm_s1_239",
@@ -8711,7 +8949,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 231,
-      "order": 238
+      "order": 238,
+      "name_jp": "ラルトス"
     },
     {
       "id": "pkm_s1_240",
@@ -8744,7 +8983,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 232,
-      "order": 239
+      "order": 239,
+      "name_jp": "キルリア"
     },
     {
       "id": "pkm_s1_241",
@@ -8779,7 +9019,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 233,
-      "order": 240
+      "order": 240,
+      "name_jp": "サーナイト"
     },
     {
       "id": "pkm_s1_242",
@@ -8814,7 +9055,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 234,
-      "order": 241
+      "order": 241,
+      "name_jp": "エルレイド"
     },
     {
       "id": "pkm_s1_243",
@@ -8847,7 +9089,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 235,
-      "order": 242
+      "order": 242,
+      "name_jp": "プラスル"
     },
     {
       "id": "pkm_s1_244",
@@ -8880,7 +9123,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 236,
-      "order": 243
+      "order": 243,
+      "name_jp": "マイナン"
     },
     {
       "id": "pkm_s1_245",
@@ -8915,7 +9159,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 237,
-      "order": 244
+      "order": 244,
+      "name_jp": "ナックラー"
     },
     {
       "id": "pkm_s1_246",
@@ -8950,7 +9195,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 238,
-      "order": 245
+      "order": 245,
+      "name_jp": "ビブラーバ"
     },
     {
       "id": "pkm_s1_247",
@@ -8985,7 +9231,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 239,
-      "order": 246
+      "order": 246,
+      "name_jp": "フライゴン"
     },
     {
       "id": "pkm_s1_248",
@@ -9018,7 +9265,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 240,
-      "order": 247
+      "order": 247,
+      "name_jp": "チルット"
     },
     {
       "id": "pkm_s1_249",
@@ -9053,7 +9301,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 241,
-      "order": 248
+      "order": 248,
+      "name_jp": "チルタリス"
     },
     {
       "id": "pkm_s1_250",
@@ -9086,7 +9335,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 242,
-      "order": 249
+      "order": 249,
+      "name_jp": "ヨマワル"
     },
     {
       "id": "pkm_s1_251",
@@ -9119,7 +9369,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 243,
-      "order": 250
+      "order": 250,
+      "name_jp": "サマヨール"
     },
     {
       "id": "pkm_s1_252",
@@ -9154,7 +9405,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 244,
-      "order": 251
+      "order": 251,
+      "name_jp": "ヨノワール"
     },
     {
       "id": "pkm_s1_253",
@@ -9187,7 +9439,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 245,
-      "order": 252
+      "order": 252,
+      "name_jp": "ダンバル"
     },
     {
       "id": "pkm_s1_254",
@@ -9220,7 +9473,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 246,
-      "order": 253
+      "order": 253,
+      "name_jp": "メタング"
     },
     {
       "id": "pkm_s1_255",
@@ -9255,7 +9509,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 247,
-      "order": 254
+      "order": 254,
+      "name_jp": "メタグロス"
     },
     {
       "id": "pkm_s1_256",
@@ -9290,7 +9545,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 248,
-      "order": 255
+      "order": 255,
+      "name_jp": "ツタージャ"
     },
     {
       "id": "pkm_s1_257",
@@ -9325,7 +9581,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 249,
-      "order": 256
+      "order": 256,
+      "name_jp": "ジャノビー"
     },
     {
       "id": "pkm_s1_258",
@@ -9360,7 +9617,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 250,
-      "order": 257
+      "order": 257,
+      "name_jp": "ジャローダ"
     },
     {
       "id": "pkm_s1_259",
@@ -9393,7 +9651,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 251,
-      "order": 258
+      "order": 258,
+      "name_jp": "ケロマツ"
     },
     {
       "id": "pkm_s1_260",
@@ -9426,7 +9685,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 252,
-      "order": 259
+      "order": 259,
+      "name_jp": "ゲコガシラ"
     },
     {
       "id": "pkm_s1_261",
@@ -9461,7 +9721,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 253,
-      "order": 260
+      "order": 260,
+      "name_jp": "ゲッコウガ"
     },
     {
       "id": "pkm_s1_262",
@@ -9494,7 +9755,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 254,
-      "order": 261
+      "order": 261,
+      "name_jp": "デデンネ"
     },
     {
       "id": "pkm_s1_263",
@@ -9527,7 +9789,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 255,
-      "order": 262
+      "order": 262,
+      "name_jp": "オンバット"
     },
     {
       "id": "pkm_s1_264",
@@ -9562,7 +9825,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 256,
-      "order": 263
+      "order": 263,
+      "name_jp": "オンバーン"
     },
     {
       "id": "pkm_s1_265",
@@ -9595,7 +9859,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 257,
-      "order": 264
+      "order": 264,
+      "name_jp": "ココガラ"
     },
     {
       "id": "pkm_s1_266",
@@ -9628,7 +9893,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 258,
-      "order": 265
+      "order": 265,
+      "name_jp": "アオガラス"
     },
     {
       "id": "pkm_s1_267",
@@ -9663,7 +9929,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 259,
-      "order": 266
+      "order": 266,
+      "name_jp": "アーマーガア"
     },
     {
       "id": "pkm_s1_268",
@@ -9698,7 +9965,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 260,
-      "order": 267
+      "order": 267,
+      "name_jp": "ドラメシヤ"
     },
     {
       "id": "pkm_s1_269",
@@ -9733,7 +10001,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 261,
-      "order": 268
+      "order": 268,
+      "name_jp": "ドロンチ"
     },
     {
       "id": "pkm_s1_270",
@@ -9768,7 +10037,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 262,
-      "order": 269
+      "order": 269,
+      "name_jp": "ドラパルト"
     },
     {
       "id": "pkm_s1_271",
@@ -9801,7 +10071,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 263,
-      "order": 270
+      "order": 270,
+      "name_jp": "ニャオハ"
     },
     {
       "id": "pkm_s1_272",
@@ -9834,7 +10105,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 264,
-      "order": 271
+      "order": 271,
+      "name_jp": "ニャローテ"
     },
     {
       "id": "pkm_s1_273",
@@ -9869,7 +10141,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 265,
-      "order": 272
+      "order": 272,
+      "name_jp": "マスカーニャ"
     },
     {
       "id": "pkm_s1_274",
@@ -9902,7 +10175,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 266,
-      "order": 273
+      "order": 273,
+      "name_jp": "カイデン"
     },
     {
       "id": "pkm_s1_275",
@@ -9937,7 +10211,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 267,
-      "order": 274
+      "order": 274,
+      "name_jp": "タイカイデン"
     },
     {
       "id": "pkm_s1_276",
@@ -9970,7 +10245,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 268,
-      "order": 275
+      "order": 275,
+      "name_jp": "カヌチャン"
     },
     {
       "id": "pkm_s1_277",
@@ -10003,7 +10279,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 269,
-      "order": 276
+      "order": 276,
+      "name_jp": "ナカヌチャン"
     },
     {
       "id": "pkm_s1_278",
@@ -10036,7 +10313,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 270,
-      "order": 277
+      "order": 277,
+      "name_jp": "デカヌチャン"
     },
     {
       "id": "pkm_s1_279",
@@ -10069,7 +10347,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 271,
-      "order": 278
+      "order": 278,
+      "name_jp": "プテラ"
     },
     {
       "id": "pkm_s1_280",
@@ -10102,7 +10381,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 272,
-      "order": 279
+      "order": 279,
+      "name_jp": "ズガイドス"
     },
     {
       "id": "pkm_s1_281",
@@ -10137,7 +10417,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 273,
-      "order": 280
+      "order": 280,
+      "name_jp": "ラムパルド"
     },
     {
       "id": "pkm_s1_282",
@@ -10170,7 +10451,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 274,
-      "order": 281
+      "order": 281,
+      "name_jp": "タテトプス"
     },
     {
       "id": "pkm_s1_283",
@@ -10205,7 +10487,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 275,
-      "order": 282
+      "order": 282,
+      "name_jp": "トリデプス"
     },
     {
       "id": "pkm_s1_284",
@@ -10238,7 +10521,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 276,
-      "order": 283
+      "order": 283,
+      "name_jp": "チゴラス"
     },
     {
       "id": "pkm_s1_285",
@@ -10273,7 +10557,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 277,
-      "order": 284
+      "order": 284,
+      "name_jp": "ガチゴラス"
     },
     {
       "id": "pkm_s1_286",
@@ -10306,7 +10591,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 278,
-      "order": 285
+      "order": 285,
+      "name_jp": "アマルス"
     },
     {
       "id": "pkm_s1_287",
@@ -10341,7 +10627,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 279,
-      "order": 286
+      "order": 286,
+      "name_jp": "アマルルガ"
     },
     {
       "id": "pkm_s1_288",
@@ -10374,7 +10661,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 280,
-      "order": 287
+      "order": 287,
+      "name_jp": "イーブイ"
     },
     {
       "id": "pkm_s1_289",
@@ -10407,7 +10695,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 281,
-      "order": 288
+      "order": 288,
+      "name_jp": "シャワーズ"
     },
     {
       "id": "pkm_s1_290",
@@ -10440,7 +10729,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 282,
-      "order": 289
+      "order": 289,
+      "name_jp": "サンダース"
     },
     {
       "id": "pkm_s1_291",
@@ -10473,7 +10763,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 283,
-      "order": 290
+      "order": 290,
+      "name_jp": "ブースター"
     },
     {
       "id": "pkm_s1_292",
@@ -10506,7 +10797,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 284,
-      "order": 291
+      "order": 291,
+      "name_jp": "エーフィ"
     },
     {
       "id": "pkm_s1_293",
@@ -10539,7 +10831,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 285,
-      "order": 292
+      "order": 292,
+      "name_jp": "ブラッキー"
     },
     {
       "id": "pkm_s1_294",
@@ -10572,7 +10865,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 286,
-      "order": 293
+      "order": 293,
+      "name_jp": "リーフィア"
     },
     {
       "id": "pkm_s1_295",
@@ -10605,7 +10899,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 287,
-      "order": 294
+      "order": 294,
+      "name_jp": "グレイシア"
     },
     {
       "id": "pkm_s1_296",
@@ -10638,7 +10933,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 288,
-      "order": 295
+      "order": 295,
+      "name_jp": "ニンフィア"
     },
     {
       "id": "pkm_s1_297",
@@ -10671,7 +10967,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 289,
-      "order": 296
+      "order": 296,
+      "name_jp": "カイオーガ"
     },
     {
       "id": "pkm_s1_298",
@@ -10704,7 +11001,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 290,
-      "order": 297
+      "order": 297,
+      "name_jp": "ライコウ"
     },
     {
       "id": "pkm_s1_299",
@@ -10737,7 +11035,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 291,
-      "order": 298
+      "order": 298,
+      "name_jp": "エンテイ"
     },
     {
       "id": "pkm_s1_300",
@@ -10770,7 +11069,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 292,
-      "order": 299
+      "order": 299,
+      "name_jp": "スイクン"
     },
     {
       "id": "pkm_s1_301",
@@ -10803,7 +11103,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 293,
-      "order": 300
+      "order": 300,
+      "name_jp": "ボルケニオン"
     },
     {
       "id": "pkm_s1_302",
@@ -10836,7 +11137,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 294,
-      "order": 301
+      "order": 301,
+      "name_jp": "フリーザー"
     },
     {
       "id": "pkm_s1_303",
@@ -10869,7 +11171,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 295,
-      "order": 302
+      "order": 302,
+      "name_jp": "サンダー"
     },
     {
       "id": "pkm_s1_304",
@@ -10902,7 +11205,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 296,
-      "order": 303
+      "order": 303,
+      "name_jp": "ファイヤー"
     },
     {
       "id": "pkm_s1_305",
@@ -10935,7 +11239,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 297,
-      "order": 304
+      "order": 304,
+      "name_jp": "ルギア"
     },
     {
       "id": "pkm_s1_306",
@@ -10968,7 +11273,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 298,
-      "order": 305
+      "order": 305,
+      "name_jp": "ホウオウ"
     },
     {
       "id": "pkm_s1_307",
@@ -11001,7 +11307,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 299,
-      "order": 306
+      "order": 306,
+      "name_jp": "ミュウツー"
     },
     {
       "id": "pkm_s1_308",
@@ -11034,7 +11341,8 @@ window.POKOPIA_DATA = {
       "category": "main",
       "categoryName": "主圖鑑",
       "raw_number": 300,
-      "order": 307
+      "order": 307,
+      "name_jp": "ミュウ"
     },
     {
       "id": "pkm_s1_309",
@@ -11063,11 +11371,12 @@ window.POKOPIA_DATA = {
       "specialties": [
         "栽培"
       ],
-      "name_en": "Hopip",
+      "name_en": "Hoppip",
       "category": "event",
       "categoryName": "活動",
       "raw_number": 1,
-      "order": 308
+      "order": 308,
+      "name_jp": "ハネッコ"
     },
     {
       "id": "pkm_s1_310",
@@ -11100,7 +11409,8 @@ window.POKOPIA_DATA = {
       "category": "event",
       "categoryName": "活動",
       "raw_number": 2,
-      "order": 309
+      "order": 309,
+      "name_jp": "ポポッコ"
     },
     {
       "id": "pkm_s1_311",
@@ -11135,7 +11445,8 @@ window.POKOPIA_DATA = {
       "category": "event",
       "categoryName": "活動",
       "raw_number": 3,
-      "order": 310
+      "order": 310,
+      "name_jp": "ワタッコ"
     },
     {
       "id": "pkm_s1_312",
@@ -11168,7 +11479,8 @@ window.POKOPIA_DATA = {
       "category": "event",
       "categoryName": "活動",
       "raw_number": 4,
-      "order": 311
+      "order": 311,
+      "name_jp": "ヤミラミ"
     },
     {
       "id": "pkm_s1_313",
@@ -11201,7 +11513,8 @@ window.POKOPIA_DATA = {
       "category": "event",
       "categoryName": "活動",
       "raw_number": 5,
-      "order": 312
+      "order": 312,
+      "name_jp": "ジラーチ"
     },
     {
       "id": "pkm_s1_314",
@@ -11234,7 +11547,8 @@ window.POKOPIA_DATA = {
       "habitat1_img": "assets/habitats/hab_e006.webp",
       "habitat2": "無特別需求",
       "habitat2_id": "",
-      "habitat2_img": ""
+      "habitat2_img": "",
+      "name_jp": "ヒンバス"
     },
     {
       "id": "pkm_s1_315",
@@ -11269,7 +11583,8 @@ window.POKOPIA_DATA = {
       "habitat1_img": "assets/habitats/hab_e007.webp",
       "habitat2": "無特別需求",
       "habitat2_id": "",
-      "habitat2_img": ""
+      "habitat2_img": "",
+      "name_jp": "ミロカロス"
     },
     {
       "id": "pkm_s1_316",
@@ -11302,7 +11617,8 @@ window.POKOPIA_DATA = {
       "habitat1_img": "assets/habitats/hab_e008.webp",
       "habitat2": "無特別需求",
       "habitat2_id": "",
-      "habitat2_img": ""
+      "habitat2_img": "",
+      "name_jp": "バケッチャ"
     },
     {
       "id": "pkm_s1_317",
@@ -11337,7 +11653,8 @@ window.POKOPIA_DATA = {
       "habitat1_img": "assets/habitats/hab_e009.webp",
       "habitat2": "無特別需求",
       "habitat2_id": "",
-      "habitat2_img": ""
+      "habitat2_img": "",
+      "name_jp": "パンプジン"
     },
     {
       "id": "pkm_s1_318",
@@ -11370,7 +11687,8 @@ window.POKOPIA_DATA = {
       "habitat1_img": "assets/habitats/hab_e010.webp",
       "habitat2": "香甜蘋果派 - 蘋果派 x 1 桌子（任意） x 1 椅子（任意） x 1",
       "habitat2_id": "hab_e011",
-      "habitat2_img": "assets/habitats/hab_e011.webp"
+      "habitat2_img": "assets/habitats/hab_e011.webp",
+      "name_jp": "カジッチュ"
     },
     {
       "id": "pkm_s1_319",
@@ -11405,7 +11723,8 @@ window.POKOPIA_DATA = {
       "habitat1_img": "assets/habitats/hab_e012.webp",
       "habitat2": "無特別需求",
       "habitat2_id": "",
-      "habitat2_img": ""
+      "habitat2_img": "",
+      "name_jp": "アップリュー"
     },
     {
       "id": "pkm_s1_320",
@@ -11440,7 +11759,8 @@ window.POKOPIA_DATA = {
       "habitat1_img": "assets/habitats/hab_e011.webp",
       "habitat2": "無特別需求",
       "habitat2_id": "",
-      "habitat2_img": ""
+      "habitat2_img": "",
+      "name_jp": "タルップル"
     },
     {
       "id": "pkm_s1_321",
@@ -11475,7 +11795,8 @@ window.POKOPIA_DATA = {
       "habitat1_img": "assets/habitats/hab_e010.webp",
       "habitat2": "無特別需求",
       "habitat2_id": "",
-      "habitat2_img": ""
+      "habitat2_img": "",
+      "name_jp": "カミッチュ"
     },
     {
       "id": "pkm_s1_322",
@@ -11510,7 +11831,8 @@ window.POKOPIA_DATA = {
       "habitat1_img": "assets/habitats/hab_e010.webp",
       "habitat2": "無特別需求",
       "habitat2_id": "",
-      "habitat2_img": ""
+      "habitat2_img": "",
+      "name_jp": "カミツオロチ"
     },
     {
       "id": "pkm_s1_323",
@@ -11543,7 +11865,8 @@ window.POKOPIA_DATA = {
       "habitat1_img": "assets/habitats/hab_e013.webp",
       "habitat2": "無特別需求",
       "habitat2_id": "",
-      "habitat2_img": ""
+      "habitat2_img": "",
+      "name_jp": "デリバード"
     },
     {
       "id": "pkm_s2_1",
@@ -11578,7 +11901,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 1,
-      "order": 315
+      "order": 315,
+      "name_jp": "シェルダー"
     },
     {
       "id": "pkm_s2_2",
@@ -11613,7 +11937,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 2,
-      "order": 316
+      "order": 316,
+      "name_jp": "パルシェン"
     },
     {
       "id": "pkm_s2_3",
@@ -11646,7 +11971,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 3,
-      "order": 317
+      "order": 317,
+      "name_jp": "タッツー"
     },
     {
       "id": "pkm_s2_4",
@@ -11681,7 +12007,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 4,
-      "order": 318
+      "order": 318,
+      "name_jp": "シードラ"
     },
     {
       "id": "pkm_s2_5",
@@ -11716,7 +12043,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 5,
-      "order": 319
+      "order": 319,
+      "name_jp": "キングドラ"
     },
     {
       "id": "pkm_s2_6",
@@ -11749,7 +12077,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 6,
-      "order": 320
+      "order": 320,
+      "name_jp": "ヒトデマン"
     },
     {
       "id": "pkm_s2_7",
@@ -11784,7 +12113,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 7,
-      "order": 321
+      "order": 321,
+      "name_jp": "スターミー"
     },
     {
       "id": "pkm_s2_8",
@@ -11817,7 +12147,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 8,
-      "order": 322
+      "order": 322,
+      "name_jp": "ワニノコ"
     },
     {
       "id": "pkm_s2_9",
@@ -11852,7 +12183,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 9,
-      "order": 323
+      "order": 323,
+      "name_jp": "アリゲイツ"
     },
     {
       "id": "pkm_s2_10",
@@ -11887,7 +12219,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 10,
-      "order": 324
+      "order": 324,
+      "name_jp": "オーダイル"
     },
     {
       "id": "pkm_s2_11",
@@ -11920,7 +12253,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 11,
-      "order": 325
+      "order": 325,
+      "name_jp": "チョンチー"
     },
     {
       "id": "pkm_s2_12",
@@ -11955,7 +12289,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 12,
-      "order": 326
+      "order": 326,
+      "name_jp": "ランターン"
     },
     {
       "id": "pkm_s2_13",
@@ -11988,7 +12323,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 13,
-      "order": 327
+      "order": 327,
+      "name_jp": "サニーゴ"
     },
     {
       "id": "pkm_s2_14",
@@ -12021,7 +12357,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 14,
-      "order": 328
+      "order": 328,
+      "name_jp": "ミズゴロウ"
     },
     {
       "id": "pkm_s2_15",
@@ -12056,7 +12393,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 15,
-      "order": 329
+      "order": 329,
+      "name_jp": "ヌマクロー"
     },
     {
       "id": "pkm_s2_16",
@@ -12091,7 +12429,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 16,
-      "order": 330
+      "order": 330,
+      "name_jp": "ラグラージ"
     },
     {
       "id": "pkm_s2_17",
@@ -12124,7 +12463,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 17,
-      "order": 331
+      "order": 331,
+      "name_jp": "キバニア"
     },
     {
       "id": "pkm_s2_18",
@@ -12159,7 +12499,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 18,
-      "order": 332
+      "order": 332,
+      "name_jp": "サメハダー"
     },
     {
       "id": "pkm_s2_19",
@@ -12192,7 +12533,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 19,
-      "order": 333
+      "order": 333,
+      "name_jp": "ドジョッチ"
     },
     {
       "id": "pkm_s2_20",
@@ -12227,7 +12569,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 20,
-      "order": 334
+      "order": 334,
+      "name_jp": "ナマズン"
     },
     {
       "id": "pkm_s2_21",
@@ -12260,7 +12603,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 21,
-      "order": 335
+      "order": 335,
+      "name_jp": "ヘイガニ"
     },
     {
       "id": "pkm_s2_22",
@@ -12295,7 +12639,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 22,
-      "order": 336
+      "order": 336,
+      "name_jp": "シザリガー"
     },
     {
       "id": "pkm_s2_23",
@@ -12328,7 +12673,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 23,
-      "order": 337
+      "order": 337,
+      "name_jp": "ラブカス"
     },
     {
       "id": "pkm_s2_24",
@@ -12363,7 +12709,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 24,
-      "order": 338
+      "order": 338,
+      "name_jp": "ブイゼル"
     },
     {
       "id": "pkm_s2_25",
@@ -12398,7 +12745,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 25,
-      "order": 339
+      "order": 339,
+      "name_jp": "フローゼル"
     },
     {
       "id": "pkm_s2_26",
@@ -12431,7 +12779,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 26,
-      "order": 340
+      "order": 340,
+      "name_jp": "ケイコウオ"
     },
     {
       "id": "pkm_s2_27",
@@ -12466,7 +12815,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 27,
-      "order": 341
+      "order": 341,
+      "name_jp": "ネオラント"
     },
     {
       "id": "pkm_s2_28",
@@ -12497,11 +12847,12 @@ window.POKOPIA_DATA = {
         "找東西",
         "點火"
       ],
-      "name_en": "雄性",
+      "name_en": "Frillish (Male)",
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 28,
-      "order": 342
+      "order": 342,
+      "name_jp": "プルリル（オスのすがた）"
     },
     {
       "id": "pkm_s2_29",
@@ -12532,11 +12883,12 @@ window.POKOPIA_DATA = {
         "找東西",
         "點火"
       ],
-      "name_en": "雌性",
+      "name_en": "Frillish (Female)",
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 28,
-      "order": 343
+      "order": 343,
+      "name_jp": "プルリル（メスのすがた）"
     },
     {
       "id": "pkm_s2_30",
@@ -12567,11 +12919,12 @@ window.POKOPIA_DATA = {
         "點火"
       ],
       "habitat2_id": "",
-      "name_en": "雄性",
+      "name_en": "Jellicent (Male)",
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 29,
-      "order": 344
+      "order": 344,
+      "name_jp": "ブルンゲル（オスのすがた）"
     },
     {
       "id": "pkm_s2_31",
@@ -12602,11 +12955,12 @@ window.POKOPIA_DATA = {
         "找東西",
         "點火"
       ],
-      "name_en": "雌性",
+      "name_en": "Jellicent (Female)",
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 29,
-      "order": 345
+      "order": 345,
+      "name_jp": "ブルンゲル（メスのすがた）"
     },
     {
       "id": "pkm_s2_32",
@@ -12641,7 +12995,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 30,
-      "order": 346
+      "order": 346,
+      "name_jp": "ママンボウ"
     },
     {
       "id": "pkm_s2_33",
@@ -12676,7 +13031,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 31,
-      "order": 347
+      "order": 347,
+      "name_jp": "マッギョ"
     },
     {
       "id": "pkm_s2_34",
@@ -12711,7 +13067,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 32,
-      "order": 348
+      "order": 348,
+      "name_jp": "マーイーカ"
     },
     {
       "id": "pkm_s2_35",
@@ -12746,7 +13103,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 33,
-      "order": 349
+      "order": 349,
+      "name_jp": "カラマネロ"
     },
     {
       "id": "pkm_s2_36",
@@ -12781,7 +13139,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 34,
-      "order": 350
+      "order": 350,
+      "name_jp": "アシマリ"
     },
     {
       "id": "pkm_s2_37",
@@ -12816,7 +13175,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 35,
-      "order": 351
+      "order": 351,
+      "name_jp": "オシャマリ"
     },
     {
       "id": "pkm_s2_38",
@@ -12851,7 +13211,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 36,
-      "order": 352
+      "order": 352,
+      "name_jp": "アシレーヌ"
     },
     {
       "id": "pkm_s2_39",
@@ -12884,7 +13245,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 37,
-      "order": 353
+      "order": 353,
+      "name_jp": "ヒドイデ"
     },
     {
       "id": "pkm_s2_40",
@@ -12919,7 +13281,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 38,
-      "order": 354
+      "order": 354,
+      "name_jp": "ドヒドイデ"
     },
     {
       "id": "pkm_s2_41",
@@ -12952,7 +13315,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 39,
-      "order": 355
+      "order": 355,
+      "name_jp": "コソクムシ"
     },
     {
       "id": "pkm_s2_42",
@@ -12987,7 +13351,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 40,
-      "order": 356
+      "order": 356,
+      "name_jp": "グソクムシャ"
     },
     {
       "id": "pkm_s2_43",
@@ -13022,7 +13387,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 41,
-      "order": 357
+      "order": 357,
+      "name_jp": "ハギギシリ"
     },
     {
       "id": "pkm_s2_44",
@@ -13057,7 +13423,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 42,
-      "order": 358
+      "order": 358,
+      "name_jp": "ダダリン"
     },
     {
       "id": "pkm_s2_45",
@@ -13090,7 +13457,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 43,
-      "order": 359
+      "order": 359,
+      "name_jp": "カムカメ"
     },
     {
       "id": "pkm_s2_46",
@@ -13125,7 +13493,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 44,
-      "order": 360
+      "order": 360,
+      "name_jp": "カジリガメ"
     },
     {
       "id": "pkm_s2_47",
@@ -13158,7 +13527,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 45,
-      "order": 361
+      "order": 361,
+      "name_jp": "バチンウニ"
     },
     {
       "id": "pkm_s2_48",
@@ -13191,7 +13561,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 46,
-      "order": 362
+      "order": 362,
+      "name_jp": "ウミディグダ"
     },
     {
       "id": "pkm_s2_49",
@@ -13226,7 +13597,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 47,
-      "order": 363
+      "order": 363,
+      "name_jp": "ウミトリオ"
     },
     {
       "id": "pkm_s2_50",
@@ -13261,7 +13633,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 48,
-      "order": 364
+      "order": 364,
+      "name_jp": "ミガルーサ"
     },
     {
       "id": "pkm_s2_51",
@@ -13294,7 +13667,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 49,
-      "order": 365
+      "order": 365,
+      "name_jp": "フィオネ"
     },
     {
       "id": "pkm_s2_52",
@@ -13329,7 +13703,8 @@ window.POKOPIA_DATA = {
       "category": "underwater",
       "categoryName": "海底",
       "raw_number": 50,
-      "order": 366
+      "order": 366,
+      "name_jp": "マナフィ"
     },
     {
       "id": "pkm_s3_1",
@@ -13362,7 +13737,8 @@ window.POKOPIA_DATA = {
       "habitat1_img": "assets/habitats/hab_d001.webp",
       "habitat2": "無特別需求",
       "habitat2_id": "",
-      "habitat2_img": ""
+      "habitat2_img": "",
+      "name_jp": "キャタピー"
     },
     {
       "id": "pkm_s3_2",
@@ -13395,7 +13771,8 @@ window.POKOPIA_DATA = {
       "habitat1_img": "assets/habitats/hab_d002.webp",
       "habitat2": "無特別需求",
       "habitat2_id": "",
-      "habitat2_img": ""
+      "habitat2_img": "",
+      "name_jp": "トランセル"
     },
     {
       "id": "pkm_s3_3",
@@ -13428,7 +13805,8 @@ window.POKOPIA_DATA = {
       "habitat1_img": "assets/habitats/hab_d004.webp",
       "habitat2": "無特別需求",
       "habitat2_id": "",
-      "habitat2_img": ""
+      "habitat2_img": "",
+      "name_jp": "バタフリー"
     },
     {
       "id": "pkm_s3_4",
@@ -13461,7 +13839,8 @@ window.POKOPIA_DATA = {
       "habitat1_img": "assets/habitats/hab_d013.webp",
       "habitat2": "無特別需求",
       "habitat2_id": "",
-      "habitat2_img": ""
+      "habitat2_img": "",
+      "name_jp": "ドードー"
     },
     {
       "id": "pkm_s3_5",
@@ -13496,7 +13875,8 @@ window.POKOPIA_DATA = {
       "habitat1_img": "assets/habitats/hab_d014.webp",
       "habitat2": "無特別需求",
       "habitat2_id": "",
-      "habitat2_img": ""
+      "habitat2_img": "",
+      "name_jp": "ドードリオ"
     },
     {
       "id": "pkm_s3_6",
@@ -13529,7 +13909,8 @@ window.POKOPIA_DATA = {
       "habitat1_img": "assets/habitats/hab_d005.webp",
       "habitat2": "無特別需求",
       "habitat2_id": "",
-      "habitat2_img": ""
+      "habitat2_img": "",
+      "name_jp": "ブルー"
     },
     {
       "id": "pkm_s3_7",
@@ -13564,7 +13945,8 @@ window.POKOPIA_DATA = {
       "habitat1_img": "assets/habitats/hab_d006.webp",
       "habitat2": "無特別需求",
       "habitat2_id": "",
-      "habitat2_img": ""
+      "habitat2_img": "",
+      "name_jp": "グランブル"
     },
     {
       "id": "pkm_s3_8",
@@ -13597,7 +13979,8 @@ window.POKOPIA_DATA = {
       "habitat1_img": "assets/habitats/hab_d010.webp",
       "habitat2": "無特別需求",
       "habitat2_id": "",
-      "habitat2_img": ""
+      "habitat2_img": "",
+      "name_jp": "エネコ"
     },
     {
       "id": "pkm_s3_9",
@@ -13632,7 +14015,8 @@ window.POKOPIA_DATA = {
       "habitat1_img": "assets/habitats/hab_d012.webp",
       "habitat2": "無特別需求",
       "habitat2_id": "",
-      "habitat2_img": ""
+      "habitat2_img": "",
+      "name_jp": "エネコロロ"
     },
     {
       "id": "pkm_s3_10",
@@ -13665,7 +14049,8 @@ window.POKOPIA_DATA = {
       "habitat1_img": "assets/habitats/hab_d001.webp",
       "habitat2": "無特別需求",
       "habitat2_id": "",
-      "habitat2_img": ""
+      "habitat2_img": "",
+      "name_jp": "ナエトル"
     },
     {
       "id": "pkm_s3_11",
@@ -13700,7 +14085,8 @@ window.POKOPIA_DATA = {
       "habitat1_img": "assets/habitats/hab_d003.webp",
       "habitat2": "無特別需求",
       "habitat2_id": "",
-      "habitat2_img": ""
+      "habitat2_img": "",
+      "name_jp": "ハヤシガメ"
     },
     {
       "id": "pkm_s3_12",
@@ -13735,7 +14121,8 @@ window.POKOPIA_DATA = {
       "habitat1_img": "assets/habitats/hab_d016.webp",
       "habitat2": "無特別需求",
       "habitat2_id": "",
-      "habitat2_img": ""
+      "habitat2_img": "",
+      "name_jp": "ドダイトス"
     },
     {
       "id": "pkm_s3_13",
@@ -13768,7 +14155,8 @@ window.POKOPIA_DATA = {
       "habitat1_img": "assets/habitats/hab_d011.webp",
       "habitat2": "無特別需求",
       "habitat2_id": "",
-      "habitat2_img": ""
+      "habitat2_img": "",
+      "name_jp": "チュリネ"
     },
     {
       "id": "pkm_s3_14",
@@ -13803,7 +14191,8 @@ window.POKOPIA_DATA = {
       "habitat1_img": "assets/habitats/hab_d009.webp",
       "habitat2": "無特別需求",
       "habitat2_id": "",
-      "habitat2_img": ""
+      "habitat2_img": "",
+      "name_jp": "ドレディア"
     },
     {
       "id": "pkm_s3_15",
@@ -13836,7 +14225,8 @@ window.POKOPIA_DATA = {
       "habitat1_img": "assets/habitats/hab_d008.webp",
       "habitat2": "無特別需求",
       "habitat2_id": "",
-      "habitat2_img": ""
+      "habitat2_img": "",
+      "name_jp": "フォッコ"
     },
     {
       "id": "pkm_s3_16",
@@ -13871,7 +14261,8 @@ window.POKOPIA_DATA = {
       "habitat1_img": "assets/habitats/hab_d009.webp",
       "habitat2": "無特別需求",
       "habitat2_id": "",
-      "habitat2_img": ""
+      "habitat2_img": "",
+      "name_jp": "テールナー"
     },
     {
       "id": "pkm_s3_17",
@@ -13906,7 +14297,8 @@ window.POKOPIA_DATA = {
       "habitat1_img": "assets/habitats/hab_d015.webp",
       "habitat2": "無特別需求",
       "habitat2_id": "",
-      "habitat2_img": ""
+      "habitat2_img": "",
+      "name_jp": "マフォクシー"
     },
     {
       "id": "pkm_s3_18",
@@ -13939,7 +14331,8 @@ window.POKOPIA_DATA = {
       "habitat1_img": "assets/habitats/hab_d017.webp",
       "habitat2": "無特別需求",
       "habitat2_id": "",
-      "habitat2_img": ""
+      "habitat2_img": "",
+      "name_jp": "マホミル"
     },
     {
       "id": "pkm_s3_19",
@@ -13972,7 +14365,8 @@ window.POKOPIA_DATA = {
       "habitat1_img": "assets/habitats/hab_d007.webp",
       "habitat2": "無特別需求",
       "habitat2_id": "",
-      "habitat2_img": ""
+      "habitat2_img": "",
+      "name_jp": "マホイップ"
     },
     {
       "id": "pkm_s3_20",
@@ -14007,7 +14401,8 @@ window.POKOPIA_DATA = {
       "habitat1_img": "",
       "habitat2": "無特別需求",
       "habitat2_id": "",
-      "habitat2_img": ""
+      "habitat2_img": "",
+      "name_jp": "クレセリア"
     }
   ],
   "habitats": [

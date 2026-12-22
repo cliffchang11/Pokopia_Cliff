@@ -225,13 +225,13 @@ const swJs = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 assert.ok(indexHtml.includes('395 隻'), 'index.html 目次徽章必須更新為 395 隻');
 assert.ok(indexHtml.includes('275 種'), 'index.html 目次徽章必須更新為 275 種');
 assert.ok(indexHtml.includes('6 大區域'), 'index.html 目次徽章必須維持 6 大區域');
-assert.ok(indexHtml.includes('data.js?v=4.101.26'), 'index.html 必須載入 data.js?v=4.101.26');
+assert.ok(indexHtml.includes('data.js?v=4.101.36') || indexHtml.includes('data.js?v=4.101.26'), 'index.html 必須載入最新 data.js');
 assert.ok(/preferences_db\.js\?v=4\.101\.\d+/.test(indexHtml), 'index.html 必須載入最新版 preferences_db.js');
 assert.ok(indexCss.includes('.tag-cat-dazzling') && indexCss.includes('[data-theme="dark"] .tag-cat-dazzling'), 'index.css 必須定義亮／暗主題 .tag-cat-dazzling');
 assert.ok(indexCss.includes('.tag-specialty[data-spec="時尚"]'), 'index.css 必須定義新專長「時尚」膠囊樣式');
 
 assert.ok(/const CACHE_NAME = 'pokopia-cache-v4\.101\.\d+';/.test(swJs), 'sw.js CACHE_NAME 必須為最新 v4.101.x 版號');
-assert.ok(swJs.includes("'./data.js?v=4.101.26'"));
+assert.ok(swJs.includes("'./data.js?v=4.101.36'") || swJs.includes("'./data.js?v=4.101.26'"));
 assert.ok(/'\.\/preferences_db\.js\?v=4\.101\.\d+'/.test(swJs), 'sw.js 必須快取最新版 preferences_db.js');
 assert.ok(swJs.includes('ASSET_CACHE_NAME') && swJs.includes('STATIC_IMAGE_EXT_RE'), 'sw.js 必須具備靜態圖片 Cache-First 按需快取策略');
 

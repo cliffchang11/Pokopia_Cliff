@@ -716,6 +716,7 @@
     pkmDetailAvatar: document.getElementById('pkmDetailAvatar'),
     pkmDetailNumber: document.getElementById('pkmDetailNumber'),
     pkmDetailName: document.getElementById('pkmDetailName'),
+    pkmDetailAltNames: document.getElementById('pkmDetailAltNames'),
     pkmDetailCategory: document.getElementById('pkmDetailCategory'),
     pkmDetailForm: document.getElementById('pkmDetailForm'),
     pkmDetailBody: document.getElementById('pkmDetailBody'),
@@ -3493,6 +3494,7 @@
         (pkm.number || '') + ' ' + 
         (pkm.name || '') + ' ' + 
         (pkm.categoryName || '') + ' ' + 
+        (pkm.name_jp || '') + ' ' + 
         (pkm.name_en || '') + ' ' + 
         specs.join(' ') + ' ' + 
         (pkm.environment || '') + ' ' + 
@@ -5936,6 +5938,20 @@
 
     if (DOM.pkmDetailName) {
       DOM.pkmDetailName.textContent = baseName;
+    }
+    if (DOM.pkmDetailAltNames) {
+      const jpName = (pkm.name_jp || '').trim();
+      const enName = (pkm.name_en || '').trim();
+      if (jpName || enName) {
+        const parts = [];
+        if (jpName) parts.push(`<span class="pkm-detail-alt-jp" lang="ja">${escapeHTML(jpName)}</span>`);
+        if (enName) parts.push(`<span class="pkm-detail-alt-en" lang="en">${escapeHTML(enName)}</span>`);
+        DOM.pkmDetailAltNames.innerHTML = parts.join('<span class="pkm-detail-alt-sep" aria-hidden="true">·</span>');
+        DOM.pkmDetailAltNames.classList.remove('hidden');
+      } else {
+        DOM.pkmDetailAltNames.innerHTML = '';
+        DOM.pkmDetailAltNames.classList.add('hidden');
+      }
     }
     if (DOM.pkmDetailCategory) {
       DOM.pkmDetailCategory.textContent = pkm.categoryName || '主圖鑑';
