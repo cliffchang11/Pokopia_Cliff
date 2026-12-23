@@ -57,11 +57,17 @@ assert.ok(indexCss.includes('@media (max-width: 640px)') && indexCss.includes('a
 assert.strictEqual(indexCss.includes('#unlockFilterGroup {\n    grid-column: 1 / -1 !important;'), false, '手機端應移除 #unlockFilterGroup 強制跨兩欄，使 6 個篩選器對齊 2x3 網格');
 assert.ok(indexCss.includes('[data-theme="dark"] .pkm-built-btn.is-built') && indexCss.includes('[data-theme="dark"] .build-select-mode-btn'), '必須完整支援暗色主題');
 
-// 版本號對齊 v4.101.37
-assert.ok(indexHtml.includes('index.css?v=4.101.37') && indexHtml.includes('firebase.js?v=4.101.37') && indexHtml.includes('app.js?v=4.101.37'), 'index.html 必須同步升版至 v4.101.37');
-assert.ok(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.37';") && swJs.includes("'./firebase.js?v=4.101.37'") && swJs.includes("'./app.js?v=4.101.37'") && swJs.includes("'./index.css?v=4.101.37'"), 'sw.js 必須推進快取至 v4.101.37');
+// 零 GPU 濾鏡驗證：.pkm-built-btn 嚴禁使用 filter: grayscale，必須採純色 SVG
+const builtBtnCssMatch = indexCss.match(/\.pkm-built-btn\s*\{[\s\S]*?\}\s*\.pkm-built-svg\s*\{[\s\S]*?\}/);
+assert.ok(builtBtnCssMatch, 'index.css 必須定義 .pkm-built-btn 與 .pkm-built-svg 純色圖示樣式');
+assert.strictEqual(builtBtnCssMatch[0].includes('filter:'), false, '.pkm-built-btn 不得使用 CSS filter 以免造成 395 個合成層卡頓');
+assert.ok(appJs.includes('const HOUSE_ICON_SVG =') && appJs.includes('class="pkm-built-svg"'), 'app.js 必須使用純色輕量 SVG 小房子圖示');
+
+// 版本號對齊 v4.101.38
+assert.ok(indexHtml.includes('index.css?v=4.101.38') && indexHtml.includes('firebase.js?v=4.101.37') && indexHtml.includes('app.js?v=4.101.38'), 'index.html 必須同步升版至 v4.101.38');
+assert.ok(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.38';") && swJs.includes("'./firebase.js?v=4.101.37'") && swJs.includes("'./app.js?v=4.101.38'") && swJs.includes("'./index.css?v=4.101.38'"), 'sw.js 必須推進快取至 v4.101.38');
 assert.ok(swJs.includes("const ASSET_CACHE_NAME = 'pokopia-assets-v4.101.34';"), 'sw.js 應保留圖片快取池避免重清');
-console.log('  ✓ PASS: 1.1 HTML 9 欄守恆、桌面／iPad／手機三端 RWD 與 SW v4.101.37 全部通過');
+console.log('  ✓ PASS: 1.1 HTML 9 欄守恆、零 GPU 濾鏡 SVG、桌面／iPad／手機三端 RWD 與 SW v4.101.38 全部通過');
 
 // ─────────────────────────────────────────────────────────────
 // 測試組 2：Firebase 雲端聯集合併 pkmBuilt 與 buildQueue 本機隔離
@@ -148,6 +154,24 @@ const savedCloudCalls = [];
 let habitatRenderCount = 0;
 let statsRenderCount = 0;
 
+const fakeCards = {};
+function getOrMakeFakeNode(id) {
+  if (!fakeCards[id]) {
+    const badges = [];
+    const badgeHost = {
+      querySelector: (sel) => (sel === '.pkm-build-selected-pill' ? badges[0] || null : null),
+      appendChild: (node) => { badges.push(node); }
+    };
+    const btn = makeEl();
+    const card = makeEl();
+    card.querySelector = () => badgeHost;
+    const row = makeEl();
+    row.querySelector = () => badgeHost;
+    fakeCards[id] = { card, row, btn, badges };
+  }
+  return fakeCards[id];
+}
+
 const simSandbox = {
   window: {
     POKOPIA_DATA: { pokemons },
@@ -162,8 +186,26 @@ const simSandbox = {
     getItem(k) { return localStore[k] || null; }
   },
   document: {
-    querySelectorAll: () => [],
-    querySelector: () => null
+    createElement: () => ({
+      className: '',
+      textContent: '',
+      remove() {
+        Object.values(fakeCards).forEach(fc => {
+          const i = fc.badges.indexOf(this);
+          if (i >= 0) fc.badges.splice(i, 1);
+        });
+      }
+    }),
+    querySelectorAll: (sel) => {
+      const m = sel.match(/data-id="([^"]+)"/);
+      return m ? [getOrMakeFakeNode(m[1]).btn] : [];
+    },
+    querySelector: (sel) => {
+      const m = sel.match(/data-id="([^"]+)"/);
+      if (!m) return null;
+      const fc = getOrMakeFakeNode(m[1]);
+      return sel.includes('.item-card') ? fc.card : fc.row;
+    }
   },
   state: {
     currentTab: 'habitat',
@@ -176,7 +218,7 @@ const simSandbox = {
   getPokemonCurrentRegion: (id) => (id === 'pkm_s1_1' ? { regionId: 'withered_wastelands', regionName: '乾巴巴' } : null),
   saveProgress: (k, v) => savedCloudCalls.push({ key: k, value: JSON.parse(JSON.stringify(v)) }),
   renderStats: () => { statsRenderCount++; },
-  renderHabitat: () => { habitatRenderCount++; simSandbox._renderBar(); }
+  renderHabitat: () => { habitatRenderCount++; }
 };
 
 vm.runInNewContext(
@@ -239,11 +281,14 @@ assert.ok(mockDOM.buildPlanSubtitle.textContent.includes('已打造 3 / 3'), '�
 api.toggleBuilt('pkm_s1_1');
 assert.strictEqual(simSandbox.state.pkmBuilt.pkm_s1_1, undefined, '再次點擊 🏠 應取消該寶可夢已打造標記');
 
-// 3.6 關閉挑選模式並清空清單 → 浮動列自動隱藏
+// 3.6 關閉挑選模式並清空清單 → 浮動列自動隱藏，且全程零整表重繪 (renderHabitat === 0)
 api.setSelectMode(false);
 api.clearQueue();
 assert.strictEqual(mockDOM.buildQueueBar.classList.contains('hidden'), true, '非挑選模式且清單為空時應隱藏底部浮動列');
-console.log('  ✓ PASS: 3.1 挑選建房、共同喜好計算、就地展開傢俱與一鍵標記已打造 100% 通過');
+assert.strictEqual(habitatRenderCount, 0, `挑選、全部標記已打造與清空清單全程不得呼叫 renderHabitat()（實際: ${habitatRenderCount} 次）`);
+assert.strictEqual(fakeCards.pkm_s1_1.card.classList.contains('is-build-selected'), false, '清空清單後原地 DOM 必須移除 is-build-selected');
+assert.strictEqual(fakeCards.pkm_s1_13.btn.classList.contains('is-built'), true, '一鍵全部標記後原地 DOM 按鈕必須保持 is-built');
+console.log('  ✓ PASS: 3.1 挑選建房、共同喜好計算、就地展開傢俱、一鍵標記與 0 次整表重繪 100% 通過');
 
 // ─────────────────────────────────────────────────────────────
 // 測試組 4：房子篩選（全部／已打造／未打造）與重設驗證

@@ -3821,7 +3821,7 @@
                 <input type="checkbox" class="pkm-checkbox" data-id="${pkm.id}" ${isChecked ? 'checked' : ''}>
                 <span class="custom-checkbox"></span>
               </label>
-              <button type="button" class="pkm-built-btn ${isBuilt ? 'is-built' : ''}" data-id="${pkm.id}" aria-pressed="${isBuilt ? 'true' : 'false'}" title="${isBuilt ? '已打造房子（點擊取消）' : '標記為已打造房子'}">🏠</button>
+              <button type="button" class="pkm-built-btn ${isBuilt ? 'is-built' : ''}" data-id="${pkm.id}" aria-pressed="${isBuilt ? 'true' : 'false'}" title="${isBuilt ? '已打造房子（點擊取消）' : '標記為已打造房子'}">${HOUSE_ICON_SVG}</button>
             </div>
           </div>
           <div class="pokemon-meta">
@@ -3931,7 +3931,7 @@
                 <input type="checkbox" class="pkm-checkbox" data-id="${pkm.id}" ${isChecked ? 'checked' : ''}>
                 <span class="custom-checkbox"></span>
               </label>
-              <button type="button" class="pkm-built-btn ${isBuilt ? 'is-built' : ''}" data-id="${pkm.id}" aria-pressed="${isBuilt ? 'true' : 'false'}" title="${isBuilt ? '已打造房子（點擊取消）' : '標記為已打造房子'}">🏠</button>
+              <button type="button" class="pkm-built-btn ${isBuilt ? 'is-built' : ''}" data-id="${pkm.id}" aria-pressed="${isBuilt ? 'true' : 'false'}" title="${isBuilt ? '已打造房子（點擊取消）' : '標記為已打造房子'}">${HOUSE_ICON_SVG}</button>
             </div>
           </td>
           <td class="pkm-col-identity" title="點擊查看 ${escapeHTML(pkm.name)} 完整百科與喜好">
@@ -4175,12 +4175,61 @@
   }
 
   // ==========================================================================
-  // 寶可夢「🏠 已打造房子」進度與「📐 挑選建房」批次喜好總覽 (v4.101.37)
+  // 寶可夢「🏠 已打造房子」進度與「📐 挑選建房」批次喜好總覽 (v4.101.38 零重繪優化)
   // ==========================================================================
+  const HOUSE_ICON_SVG = '<svg class="pkm-built-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1v-9.5z"/></svg>';
+  let _pkmByIdCache = null;
+  let _pkmByIdSource = null;
+
+  function getPkmByIdMap() {
+    const allPkms = (window.POKOPIA_DATA && window.POKOPIA_DATA.pokemons) || [];
+    if (_pkmByIdCache && _pkmByIdSource === allPkms) return _pkmByIdCache;
+    _pkmByIdSource = allPkms;
+    _pkmByIdCache = new Map(allPkms.map(p => [p.id, p]));
+    return _pkmByIdCache;
+  }
+
   function saveBuildQueueLocal() {
     try {
       localStorage.setItem(STORAGE_KEY_BUILD_QUEUE, JSON.stringify(state.buildQueue || []));
     } catch (e) {}
+  }
+
+  function syncBuiltStatusDOM(pkmId, isBuilt) {
+    document.querySelectorAll(`.pkm-built-btn[data-id="${pkmId}"]`).forEach(btn => {
+      btn.classList.toggle('is-built', isBuilt);
+      btn.setAttribute('aria-pressed', isBuilt ? 'true' : 'false');
+      btn.setAttribute('title', isBuilt ? '已打造房子（點擊取消）' : '標記為已打造房子');
+    });
+    const card = document.querySelector(`.card-grid .item-card[data-id="${pkmId}"]`);
+    if (card) card.classList.toggle('is-built', isBuilt);
+    const row = document.querySelector(`.data-table tr[data-id="${pkmId}"]`);
+    if (row) row.classList.toggle('is-built', isBuilt);
+  }
+
+  function syncBuildSelectedDOM(pkmId, isSelected) {
+    const updateBadge = (container) => {
+      if (!container || typeof container.querySelector !== 'function') return;
+      const existing = container.querySelector('.pkm-build-selected-pill');
+      if (isSelected && !existing && typeof document.createElement === 'function') {
+        const pill = document.createElement('span');
+        pill.className = 'pkm-build-selected-pill';
+        pill.textContent = '✓ 已選';
+        container.appendChild(pill);
+      } else if (!isSelected && existing && typeof existing.remove === 'function') {
+        existing.remove();
+      }
+    };
+    const card = document.querySelector(`.card-grid .item-card[data-id="${pkmId}"]`);
+    if (card) {
+      card.classList.toggle('is-build-selected', isSelected);
+      updateBadge(card.querySelector('.card-number-group'));
+    }
+    const row = document.querySelector(`.data-table tr[data-id="${pkmId}"]`);
+    if (row) {
+      row.classList.toggle('is-build-selected', isSelected);
+      updateBadge(row.querySelector('.pkm-cell-identity'));
+    }
   }
 
   function togglePokemonBuilt(pkmId, forceVal) {
@@ -4194,16 +4243,7 @@
     }
     saveProgress(STORAGE_KEY_PKM_BUILT, state.pkmBuilt);
     renderStats();
-
-    document.querySelectorAll(`.pkm-built-btn[data-id="${pkmId}"]`).forEach(btn => {
-      btn.classList.toggle('is-built', nextBuilt);
-      btn.setAttribute('aria-pressed', nextBuilt ? 'true' : 'false');
-      btn.setAttribute('title', nextBuilt ? '已打造房子（點擊取消）' : '標記為已打造房子');
-    });
-    const card = document.querySelector(`.card-grid .item-card[data-id="${pkmId}"]`);
-    if (card) card.classList.toggle('is-built', nextBuilt);
-    const row = document.querySelector(`.data-table tr[data-id="${pkmId}"]`);
-    if (row) row.classList.toggle('is-built', nextBuilt);
+    syncBuiltStatusDOM(pkmId, nextBuilt);
   }
 
   function setBuildSelectMode(enabled) {
@@ -4222,28 +4262,26 @@
     if (!pkmId) return;
     if (!Array.isArray(state.buildQueue)) state.buildQueue = [];
     const idx = state.buildQueue.indexOf(pkmId);
+    let isSelected = false;
     if (idx >= 0) {
       state.buildQueue.splice(idx, 1);
+      isSelected = false;
     } else {
       state.buildQueue.push(pkmId);
+      isSelected = true;
     }
     saveBuildQueueLocal();
-    if (state.currentTab === 'habitat') {
-      renderHabitat();
-    } else {
-      renderBuildQueueBar();
-    }
+    syncBuildSelectedDOM(pkmId, isSelected);
+    renderBuildQueueBar();
   }
 
   function clearBuildQueue() {
+    const prevIds = Array.isArray(state.buildQueue) ? state.buildQueue.slice() : [];
     state.buildQueue = [];
     state.activeBuildPref = null;
     saveBuildQueueLocal();
-    if (state.currentTab === 'habitat') {
-      renderHabitat();
-    } else {
-      renderBuildQueueBar();
-    }
+    prevIds.forEach(id => syncBuildSelectedDOM(id, false));
+    renderBuildQueueBar();
   }
 
   function markAllBuildQueueBuilt() {
@@ -4253,9 +4291,7 @@
     queue.forEach(id => { state.pkmBuilt[id] = true; });
     saveProgress(STORAGE_KEY_PKM_BUILT, state.pkmBuilt);
     renderStats();
-    if (state.currentTab === 'habitat') {
-      renderHabitat();
-    }
+    queue.forEach(id => syncBuiltStatusDOM(id, true));
     if (DOM.buildPlanModal && !DOM.buildPlanModal.classList.contains('hidden')) {
       renderBuildPlanModalBody();
     }
@@ -4295,8 +4331,7 @@
     }
 
     if (DOM.buildQueueAvatars) {
-      const allPkms = (window.POKOPIA_DATA && window.POKOPIA_DATA.pokemons) || [];
-      const pkmMap = new Map(allPkms.map(p => [p.id, p]));
+      const pkmMap = getPkmByIdMap();
       const previewLimit = 6;
       const shown = queue.slice(0, previewLimit).map(id => pkmMap.get(id)).filter(Boolean);
       const rest = Math.max(0, queue.length - shown.length);
@@ -4365,8 +4400,7 @@
 
   function renderBuildPlanModalBody() {
     if (!DOM.buildPlanBody) return;
-    const allPkms = (window.POKOPIA_DATA && window.POKOPIA_DATA.pokemons) || [];
-    const pkmMap = new Map(allPkms.map(p => [p.id, p]));
+    const pkmMap = getPkmByIdMap();
     const selected = (state.buildQueue || []).map(id => pkmMap.get(id)).filter(Boolean);
     const db = (typeof window !== 'undefined' && window.POKOPIA_PREFERENCES_DB) || {};
     const tasteNames = new Set((db.tastes || []).map(t => t.name));
@@ -4478,7 +4512,7 @@
               </div>
             </div>
             <div class="build-pkm-card-btns">
-              <button type="button" class="pkm-built-btn ${isBuilt ? 'is-built' : ''}" data-id="${escapeHTML(pkm.id)}" aria-pressed="${isBuilt ? 'true' : 'false'}" title="${isBuilt ? '已打造房子（點擊取消）' : '標記為已打造房子'}">🏠</button>
+              <button type="button" class="pkm-built-btn ${isBuilt ? 'is-built' : ''}" data-id="${escapeHTML(pkm.id)}" aria-pressed="${isBuilt ? 'true' : 'false'}" title="${isBuilt ? '已打造房子（點擊取消）' : '標記為已打造房子'}">${HOUSE_ICON_SVG}</button>
               <button type="button" class="build-pkm-remove-btn" data-build-remove="${escapeHTML(pkm.id)}" title="從本次建房清單移除">✕</button>
             </div>
           </div>

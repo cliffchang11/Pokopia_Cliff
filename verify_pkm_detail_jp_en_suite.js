@@ -83,9 +83,9 @@ const swJs = fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8');
 
 assert.ok(indexHtml.includes('class="pkm-detail-name-row"'), 'index.html 必須具備 .pkm-detail-name-row 並排容器');
 assert.ok(indexHtml.includes('id="pkmDetailAltNames"'), 'index.html 必須具備 #pkmDetailAltNames 元素');
-assert.ok(indexHtml.includes('index.css?v=4.101.37') || indexHtml.includes('index.css?v=4.101.36'), 'index.html 必須對齊最新 index.css');
+assert.ok(indexHtml.includes('index.css?v=4.101.38') || indexHtml.includes('index.css?v=4.101.37') || indexHtml.includes('index.css?v=4.101.36'), 'index.html 必須對齊最新 index.css');
 assert.ok(indexHtml.includes('data.js?v=4.101.36'), 'index.html 必須載入最新 data.js');
-assert.ok(indexHtml.includes('app.js?v=4.101.37') || indexHtml.includes('app.js?v=4.101.36'), 'index.html 必須對齊最新 app.js');
+assert.ok(indexHtml.includes('app.js?v=4.101.38') || indexHtml.includes('app.js?v=4.101.37') || indexHtml.includes('app.js?v=4.101.36'), 'index.html 必須對齊最新 app.js');
 
 assert.ok(indexCss.includes('.pkm-detail-name-row') && indexCss.includes('flex-wrap: wrap'), 'index.css 必須支援窄螢幕自動換行');
 assert.ok(indexCss.includes('.pkm-detail-alt-names') && indexCss.includes('[data-theme="dark"] .pkm-detail-alt-names'), 'index.css 必須定義日英文副標亮／暗色樣式');
@@ -93,8 +93,8 @@ assert.ok(indexCss.includes('.pkm-detail-alt-names') && indexCss.includes('[data
 assert.ok(appJs.includes("pkmDetailAltNames: document.getElementById('pkmDetailAltNames')"), 'app.js 必須快取 DOM.pkmDetailAltNames');
 assert.ok(appJs.includes("(pkm.name_jp || '') + ' ' +"), 'app.js 圖鑑搜尋必須納入 pkm.name_jp');
 
-assert.ok(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.37';") || swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.36';"), 'sw.js CACHE_NAME 必須推進至 v4.101.36 或更新版');
-assert.ok(swJs.includes("'./data.js?v=4.101.36'") && (swJs.includes("'./app.js?v=4.101.37'") || swJs.includes("'./app.js?v=4.101.36'")) && (swJs.includes("'./index.css?v=4.101.37'") || swJs.includes("'./index.css?v=4.101.36'")), 'sw.js STATIC_ASSETS 必須快取最新核心檔案');
+assert.ok(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.38';") || swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.37';") || swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.36';"), 'sw.js CACHE_NAME 必須推進至 v4.101.36 或更新版');
+assert.ok(swJs.includes("'./data.js?v=4.101.36'") && (swJs.includes("'./app.js?v=4.101.38'") || swJs.includes("'./app.js?v=4.101.37'") || swJs.includes("'./app.js?v=4.101.36'")) && (swJs.includes("'./index.css?v=4.101.38'") || swJs.includes("'./index.css?v=4.101.37'") || swJs.includes("'./index.css?v=4.101.36'")), 'sw.js STATIC_ASSETS 必須快取最新核心檔案');
 assert.ok(swJs.includes("const ASSET_CACHE_NAME = 'pokopia-assets-v4.101.34';"), 'sw.js 應保留 ASSET_CACHE_NAME 不重清圖片快取');
 console.log('  ✓ PASS: 2.1 HTML / CSS / app.js / SW v4.101.36 全部整合通過');
 

@@ -15597,44 +15597,69 @@ body.has-floating-back .scroll-top-btn {
   padding: 0;
   border-radius: 0.45rem;
   border: 1.5px solid rgba(148, 163, 184, 0.45);
-  background: rgba(148, 163, 184, 0.08);
-  font-size: 0.82rem;
+  background: transparent;
+  color: #94a3b8;
   line-height: 1;
   cursor: pointer;
-  filter: grayscale(1);
-  opacity: 0.52;
-  transition: transform 0.14s ease, opacity 0.14s ease, background 0.14s ease, border-color 0.14s ease, filter 0.14s ease;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
   user-select: none;
 }
 
+.pkm-built-svg {
+  width: 0.96rem;
+  height: 0.96rem;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
 .pkm-built-btn:hover {
-  opacity: 0.92;
+  color: #10b981;
   border-color: #10b981;
-  transform: scale(1.08);
+  background: rgba(16, 185, 129, 0.08);
 }
 
 .pkm-built-btn.is-built {
-  filter: none;
-  opacity: 1;
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(245, 158, 11, 0.18));
+  color: #059669;
+  background: rgba(16, 185, 129, 0.16);
   border-color: #10b981;
-  box-shadow: 0 2px 6px rgba(16, 185, 129, 0.24);
+}
+
+.pkm-built-btn.is-built .pkm-built-svg {
+  fill: currentColor;
+  stroke-width: 1.5;
 }
 
 [data-theme="dark"] .pkm-built-btn {
-  border-color: rgba(148, 163, 184, 0.38);
-  background: rgba(30, 41, 59, 0.65);
+  color: #64748b;
+  border-color: rgba(148, 163, 184, 0.34);
+  background: transparent;
+}
+
+[data-theme="dark"] .pkm-built-btn:hover {
+  color: #34d399;
+  border-color: #34d399;
+  background: rgba(16, 185, 129, 0.12);
 }
 
 [data-theme="dark"] .pkm-built-btn.is-built {
-  background: linear-gradient(135deg, rgba(16, 185, 129, 0.32), rgba(245, 158, 11, 0.24));
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.24);
   border-color: #34d399;
 }
 
 .pkm-table-status-stack .pkm-built-btn {
   width: 1.4rem;
   height: 1.4rem;
-  font-size: 0.76rem;
+}
+
+.pkm-table-status-stack .pkm-built-svg {
+  width: 0.86rem;
+  height: 0.86rem;
 }
 
 /* 頂部篩選列「📐 挑選建房」模式開關 */
