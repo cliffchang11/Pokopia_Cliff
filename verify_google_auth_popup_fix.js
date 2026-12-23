@@ -187,10 +187,10 @@ async function runBehaviorSimulation() {
   // ─────────────────────────────────────────────────────────────
   console.log('\n【測試組 3：版本號 v4.101.35 對齊、圖片快取池保留與排除範圍零污染】');
 
-  assert.ok(indexHtml.includes('firebase.js?v=4.101.35'), 'index.html 必須載入 firebase.js?v=4.101.35');
-  assert.ok(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.36';") || swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.35';"), 'sw.js CACHE_NAME 必須推進至 pokopia-cache-v4.101.35 或更新版');
+  assert.ok(indexHtml.includes('firebase.js?v=4.101.37') || indexHtml.includes('firebase.js?v=4.101.35'), 'index.html 必須載入最新 firebase.js');
+  assert.ok(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.37';") || swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.36';") || swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.35';"), 'sw.js CACHE_NAME 必須推進至 pokopia-cache-v4.101.35 或更新版');
   assert.ok(swJs.includes("const ASSET_CACHE_NAME = 'pokopia-assets-v4.101.34';"), 'sw.js ASSET_CACHE_NAME 應保留 pokopia-assets-v4.101.34 避免重清圖片');
-  assert.ok(swJs.includes("'./firebase.js?v=4.101.35',"), 'sw.js STATIC_ASSETS 必須同步 ./firebase.js?v=4.101.35');
+  assert.ok(swJs.includes("'./firebase.js?v=4.101.37',") || swJs.includes("'./firebase.js?v=4.101.35',"), 'sw.js STATIC_ASSETS 必須同步最新 firebase.js');
 
   const m = swJs.match(/const STATIC_ASSETS = \[([\s\S]*?)\];/);
   const assets = [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]);

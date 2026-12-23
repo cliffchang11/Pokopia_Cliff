@@ -142,14 +142,14 @@ assert(indexHtml.includes('buzz_balloon_voxel_data.js'), 'index.html 必須載�
 assert(distHtml.includes('buzz_balloon_voxel_data.js'), 'dist_offline/index.html 必須載入 buzz_balloon_voxel_data.js');
 
 // 檢查 sw.js 快取與版號
-assert(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.36'") || swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.35'") || swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.34'") || swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.33'") || swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.32'"), 'sw.js 必須升級快取版號至 v4.101.32 或更新版');
+assert(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.37'") || swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.36'") || swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.35'") || swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.34'") || swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.33'") || swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.32'"), 'sw.js 必須升級快取版號至 v4.101.32 或更新版');
 assert(swJs.includes('buzz_balloon_voxel_data.js?v=4.101.18'), 'sw.js 必須快取 buzz_balloon_voxel_data.js?v=4.101.18');
-assert(swJs.includes('app.js?v=4.101.36') || swJs.includes('app.js?v=4.101.34') || swJs.includes('app.js?v=4.101.33') || swJs.includes('app.js?v=4.101.32'), 'sw.js 必須快取最新 app.js');
+assert(swJs.includes('app.js?v=4.101.37') || swJs.includes('app.js?v=4.101.36') || swJs.includes('app.js?v=4.101.34') || swJs.includes('app.js?v=4.101.33') || swJs.includes('app.js?v=4.101.32'), 'sw.js 必須快取最新 app.js');
 assert(swJs.includes('voxel_editor.js?v=4.101.27'), 'sw.js 必須快取 voxel_editor.js?v=4.101.27');
 
 // 檢查 index.html 腳本標籤版號
 assert(indexHtml.includes('buzz_balloon_voxel_data.js?v=4.101.18'), 'index.html 必須載入 buzz_balloon_voxel_data.js?v=4.101.18');
-assert(indexHtml.includes('app.js?v=4.101.36') || indexHtml.includes('app.js?v=4.101.34') || indexHtml.includes('app.js?v=4.101.33') || indexHtml.includes('app.js?v=4.101.32'), 'index.html 必須載入最新 app.js');
+assert(indexHtml.includes('app.js?v=4.101.37') || indexHtml.includes('app.js?v=4.101.36') || indexHtml.includes('app.js?v=4.101.34') || indexHtml.includes('app.js?v=4.101.33') || indexHtml.includes('app.js?v=4.101.32'), 'index.html 必須載入最新 app.js');
 assert(indexHtml.includes('voxel_editor.js?v=4.101.27'), 'index.html 必須載入 voxel_editor.js?v=4.101.27');
 
 // 檢查 GEMINI.md 規範表

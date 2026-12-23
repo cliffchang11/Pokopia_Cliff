@@ -9,6 +9,8 @@
   // LocalStorage Keys
   const STORAGE_KEY_CAT = 'pokopia_cat_checked_v1';
   const STORAGE_KEY_PKM = 'pokopia_pkm_checked_v1';
+  const STORAGE_KEY_PKM_BUILT = 'pokopia_pkm_built_v1';
+  const STORAGE_KEY_BUILD_QUEUE = 'pokopia_build_queue_v1';
   const STORAGE_KEY_HAB = 'pokopia_hab_checked_v1';
   const STORAGE_KEY_BENCH = 'pokopia_bench_overrides_v1';
   const STORAGE_KEY_AUTOFARM = 'pokopia_autofarm_checked_v1';
@@ -177,11 +179,18 @@
     selectedEnvFilter: 'env-all',
     selectedSpecialtyFilter: 'all',
     selectedUnlockFilter: 'all',
+    selectedBuiltFilter: 'all',   // 'all' | 'built' | 'unbuilt'
     selectedRegionFilter: 'all',
+    buildSelectMode: false,
+    buildQueue: (function() {
+      const saved = loadProgress(STORAGE_KEY_BUILD_QUEUE, null);
+      return Array.isArray(saved) ? saved.filter(id => typeof id === 'string' && id.trim()) : [];
+    })(),
     selectedPkmCategory: 'all',   // 'all' | 'main' | 'event' | 'underwater' | 'dazzling'
     selectedHabCategory: 'all',   // 'all' | 'main' | 'event' | 'underwater' | 'dazzling'
     catChecked: loadProgress(STORAGE_KEY_CAT),
     pkmChecked: loadProgress(STORAGE_KEY_PKM),
+    pkmBuilt: loadProgress(STORAGE_KEY_PKM_BUILT) || {},
     habChecked: loadProgress(STORAGE_KEY_HAB),
     benchOverrides: loadProgress(STORAGE_KEY_BENCH),
     autoFarmChecked: loadProgress(STORAGE_KEY_AUTOFARM) || {},
@@ -649,6 +658,24 @@
     specialtyFilter: document.getElementById('specialtyFilter'),
     unlockFilterGroup: document.getElementById('unlockFilterGroup'),
     unlockFilter: document.getElementById('unlockFilter'),
+    builtFilterGroup: document.getElementById('builtFilterGroup'),
+    builtFilter: document.getElementById('builtFilter'),
+    buildSelectModeGroup: document.getElementById('buildSelectModeGroup'),
+    btnBuildSelectMode: document.getElementById('btnBuildSelectMode'),
+    buildModeBadge: document.getElementById('buildModeBadge'),
+    buildQueueBar: document.getElementById('buildQueueBar'),
+    buildQueueCount: document.getElementById('buildQueueCount'),
+    buildQueueAvatars: document.getElementById('buildQueueAvatars'),
+    btnOpenBuildPlan: document.getElementById('btnOpenBuildPlan'),
+    btnClearBuildQueue: document.getElementById('btnClearBuildQueue'),
+    btnExitBuildMode: document.getElementById('btnExitBuildMode'),
+    buildPlanBackdrop: document.getElementById('buildPlanBackdrop'),
+    buildPlanModal: document.getElementById('buildPlanModal'),
+    buildPlanSubtitle: document.getElementById('buildPlanSubtitle'),
+    btnCloseBuildPlan: document.getElementById('btnCloseBuildPlan'),
+    buildPlanBody: document.getElementById('buildPlanBody'),
+    btnBuildPlanClear: document.getElementById('btnBuildPlanClear'),
+    btnBuildPlanMarkAll: document.getElementById('btnBuildPlanMarkAll'),
     regionFilterGroup: document.getElementById('regionFilterGroup'),
     regionFilter: document.getElementById('regionFilter'),
     filterResultGroup: document.getElementById('filterResultGroup'),
@@ -951,6 +978,7 @@
         const snapshot = {
           catChecked:        state.catChecked        || {},
           pkmChecked:        state.pkmChecked        || {},
+          pkmBuilt:          state.pkmBuilt          || {},
           habChecked:        state.habChecked        || {},
           benchOverrides:    state.benchOverrides    || {},
           autoFarmChecked:   state.autoFarmChecked   || {},
@@ -1272,6 +1300,7 @@
           const localSnapshot = {
             catChecked:        state.catChecked        || {},
             pkmChecked:        state.pkmChecked        || {},
+            pkmBuilt:          state.pkmBuilt          || {},
             habChecked:        state.habChecked        || {},
             benchOverrides:    state.benchOverrides    || {},
             autoFarmChecked:   state.autoFarmChecked   || {},
@@ -1303,6 +1332,7 @@
 
           state.catChecked      = merged.catChecked      || {};
           state.pkmChecked      = merged.pkmChecked      || {};
+          state.pkmBuilt        = merged.pkmBuilt        || {};
           state.habChecked      = merged.habChecked      || {};
           state.benchOverrides  = merged.benchOverrides  || {};
           state.autoFarmChecked = merged.autoFarmChecked || {};
@@ -1402,6 +1432,7 @@
           }
           saveProgress(STORAGE_KEY_CAT,            state.catChecked);
           saveProgress(STORAGE_KEY_PKM,            state.pkmChecked);
+          saveProgress(STORAGE_KEY_PKM_BUILT,      state.pkmBuilt);
           saveProgress(STORAGE_KEY_HAB,            state.habChecked);
           saveProgress(STORAGE_KEY_BENCH,          state.benchOverrides);
           saveProgress(STORAGE_KEY_AUTOFARM,       state.autoFarmChecked);
@@ -1428,6 +1459,7 @@
             const currentSnap = {
               catChecked:        state.catChecked        || {},
               pkmChecked:        state.pkmChecked        || {},
+              pkmBuilt:          state.pkmBuilt          || {},
               habChecked:        state.habChecked        || {},
               benchOverrides:    state.benchOverrides    || {},
               autoFarmChecked:   state.autoFarmChecked   || {},
@@ -1455,6 +1487,7 @@
             };
             const updated = fb.mergeProgressUnion(currentSnap, remoteData);
             const isChanged = JSON.stringify(state.pkmChecked) !== JSON.stringify(updated.pkmChecked) ||
+                              JSON.stringify(state.pkmBuilt) !== JSON.stringify(updated.pkmBuilt) ||
                               JSON.stringify(state.catChecked) !== JSON.stringify(updated.catChecked) ||
                               JSON.stringify(state.habChecked) !== JSON.stringify(updated.habChecked) ||
                               JSON.stringify(state.autoFarmChecked) !== JSON.stringify(updated.autoFarmChecked) ||
@@ -1470,6 +1503,7 @@
             if (isChanged) {
               state.catChecked      = updated.catChecked      || {};
               state.pkmChecked      = updated.pkmChecked      || {};
+              state.pkmBuilt        = updated.pkmBuilt        || {};
               state.habChecked      = updated.habChecked      || {};
               state.benchOverrides  = updated.benchOverrides  || {};
               state.autoFarmChecked = updated.autoFarmChecked || {};
@@ -1560,6 +1594,7 @@
               try {
                 localStorage.setItem(STORAGE_KEY_CAT,            JSON.stringify(state.catChecked));
                 localStorage.setItem(STORAGE_KEY_PKM,            JSON.stringify(state.pkmChecked));
+                localStorage.setItem(STORAGE_KEY_PKM_BUILT,      JSON.stringify(state.pkmBuilt));
                 localStorage.setItem(STORAGE_KEY_HAB,            JSON.stringify(state.habChecked));
                 localStorage.setItem(STORAGE_KEY_BENCH,          JSON.stringify(state.benchOverrides));
                 localStorage.setItem(STORAGE_KEY_AUTOFARM,       JSON.stringify(state.autoFarmChecked));
@@ -1784,11 +1819,13 @@
         state.selectedEnvFilter = 'env-all';
         state.selectedSpecialtyFilter = 'all';
         state.selectedUnlockFilter = 'all';
+        state.selectedBuiltFilter = 'all';
         state.selectedRegionFilter = 'all';
         if (DOM.categoryFilter) DOM.categoryFilter.value = 'all';
         if (DOM.envFilter) DOM.envFilter.value = 'env-all';
         if (DOM.specialtyFilter) DOM.specialtyFilter.value = 'all';
         if (DOM.unlockFilter) DOM.unlockFilter.value = 'all';
+        if (DOM.builtFilter) DOM.builtFilter.value = 'all';
         if (DOM.regionFilter) DOM.regionFilter.value = 'all';
 
         // 2. 切換至首頁（寶可夢圖鑑 + 表格視窗）
@@ -2571,6 +2608,95 @@
       });
     }
 
+    if (DOM.builtFilter) {
+      DOM.builtFilter.addEventListener('change', (e) => {
+        state.isStaggerAnim = true;
+        state.selectedBuiltFilter = e.target.value;
+        renderAll();
+      });
+    }
+
+    if (DOM.btnBuildSelectMode) {
+      DOM.btnBuildSelectMode.addEventListener('click', () => {
+        toggleBuildSelectMode();
+      });
+    }
+    if (DOM.btnOpenBuildPlan) {
+      DOM.btnOpenBuildPlan.addEventListener('click', () => {
+        openBuildPlanModal();
+      });
+    }
+    if (DOM.btnClearBuildQueue) {
+      DOM.btnClearBuildQueue.addEventListener('click', () => {
+        clearBuildQueue();
+      });
+    }
+    if (DOM.btnExitBuildMode) {
+      DOM.btnExitBuildMode.addEventListener('click', () => {
+        setBuildSelectMode(false);
+      });
+    }
+    if (DOM.btnCloseBuildPlan) {
+      DOM.btnCloseBuildPlan.addEventListener('click', closeBuildPlanModal);
+    }
+    if (DOM.buildPlanBackdrop) {
+      DOM.buildPlanBackdrop.addEventListener('click', closeBuildPlanModal);
+    }
+    if (DOM.btnBuildPlanClear) {
+      DOM.btnBuildPlanClear.addEventListener('click', () => {
+        clearBuildQueue();
+        closeBuildPlanModal();
+      });
+    }
+    if (DOM.btnBuildPlanMarkAll) {
+      DOM.btnBuildPlanMarkAll.addEventListener('click', () => {
+        markAllBuildQueueBuilt();
+      });
+    }
+    if (DOM.buildPlanBody) {
+      DOM.buildPlanBody.addEventListener('click', (e) => {
+        const closeDrawerBtn = e.target.closest('[data-build-drawer-close]');
+        if (closeDrawerBtn) {
+          state.activeBuildPref = null;
+          renderBuildPlanModalBody();
+          return;
+        }
+        const prefChip = e.target.closest('[data-build-pref]');
+        if (prefChip) {
+          const prefKey = prefChip.getAttribute('data-build-pref') || '';
+          const prefKind = prefChip.getAttribute('data-build-pref-kind') || 'thing';
+          if (state.activeBuildPref && state.activeBuildPref.key === prefKey && state.activeBuildPref.kind === prefKind) {
+            state.activeBuildPref = null;
+          } else {
+            state.activeBuildPref = { key: prefKey, kind: prefKind };
+          }
+          renderBuildPlanModalBody();
+          return;
+        }
+        const removeBtn = e.target.closest('[data-build-remove]');
+        if (removeBtn) {
+          const id = removeBtn.getAttribute('data-build-remove');
+          if (id) {
+            toggleBuildQueuePokemon(id);
+            if (!state.buildQueue || state.buildQueue.length === 0) {
+              closeBuildPlanModal();
+            } else {
+              renderBuildPlanModalBody();
+            }
+          }
+          return;
+        }
+        const builtBtn = e.target.closest('.pkm-built-btn[data-id]');
+        if (builtBtn) {
+          const id = builtBtn.getAttribute('data-id');
+          if (id) {
+            togglePokemonBuilt(id);
+            renderBuildPlanModalBody();
+          }
+        }
+      });
+    }
+
     if (DOM.regionFilter) {
       DOM.regionFilter.addEventListener('change', (e) => {
         state.isStaggerAnim = true;
@@ -2761,12 +2887,29 @@
         closeLightbox();
         closePrefDrawer();
         closePkmDetailModal();
+        closeBuildPlanModal();
       }
     });
 
-    // 點擊表格列名稱或頭像喚起寶可夢個人百科卡 (完全防衝突)
+    // 點擊表格列名稱或頭像喚起寶可夢個人百科卡 (挑選建房模式下改為快速選取；點擊 🏠 切換已打造)
     if (DOM.habitatTableBody) {
       DOM.habitatTableBody.addEventListener('click', (e) => {
+        const builtBtn = e.target.closest('.pkm-built-btn[data-id]');
+        if (builtBtn) {
+          e.stopPropagation();
+          togglePokemonBuilt(builtBtn.dataset.id);
+          return;
+        }
+        if (state.buildSelectMode) {
+          if (e.target.closest('.checkbox-container, input, select, a, button, .pkm-location-chip, .tag-specialty, .pref-pill-btn, .pkm-table-hab-thumb, .pkm-hab-arrow-btn')) {
+            return;
+          }
+          const row = e.target.closest('tr[data-id]');
+          if (row && row.dataset.id) {
+            toggleBuildQueuePokemon(row.dataset.id);
+          }
+          return;
+        }
         const trigger = e.target.closest('.pkm-cell-identity, .pkm-avatar-cell, .pkm-col-identity, .pkm-col-avatar');
         if (trigger) {
           const row = trigger.closest('tr');
@@ -2777,9 +2920,25 @@
       });
     }
 
-    // 點擊卡片視圖頭像或標題喚起寶可夢個人百科卡
+    // 點擊卡片視圖頭像或標題喚起寶可夢個人百科卡 (挑選建房模式下改為快速選取；點擊 🏠 切換已打造)
     if (DOM.habitatCardGrid) {
       DOM.habitatCardGrid.addEventListener('click', (e) => {
+        const builtBtn = e.target.closest('.pkm-built-btn[data-id]');
+        if (builtBtn) {
+          e.stopPropagation();
+          togglePokemonBuilt(builtBtn.dataset.id);
+          return;
+        }
+        if (state.buildSelectMode) {
+          if (e.target.closest('.checkbox-container, input, select, a, button, .pkm-location-chip, .tag-specialty, .pref-pill-btn, .pkm-card-hab-thumb')) {
+            return;
+          }
+          const card = e.target.closest('.item-card[data-id]');
+          if (card && card.dataset.id) {
+            toggleBuildQueuePokemon(card.dataset.id);
+          }
+          return;
+        }
         const trigger = e.target.closest('.card-title-group, .pkm-avatar-box, .card-name');
         if (trigger) {
           const card = trigger.closest('.item-card');
@@ -2844,6 +3003,21 @@
       <option value="locked">未解鎖 (${locked})</option>
     `;
     DOM.unlockFilter.value = currentVal;
+  }
+
+  function updateBuiltFilterOptions() {
+    if (!DOM.builtFilter) return;
+    const currentVal = state.selectedBuiltFilter || 'all';
+    const pokemons = (window.POKOPIA_DATA && window.POKOPIA_DATA.pokemons) || [];
+    const total = pokemons.length;
+    const built = Object.values(state.pkmBuilt || {}).filter(Boolean).length;
+    const unbuilt = Math.max(0, total - built);
+    DOM.builtFilter.innerHTML = `
+      <option value="all">全部 (${total})</option>
+      <option value="built">🏠 已打造 (${built})</option>
+      <option value="unbuilt">未打造 (${unbuilt})</option>
+    `;
+    DOM.builtFilter.value = currentVal;
   }
 
   // 全域分頁滾動高度記憶池 (Tab Scroll Restoration Cache)
@@ -2934,6 +3108,12 @@
       DOM.buzz3dSection.classList.add('hidden-section');
       DOM.buzz3dSection.classList.remove('active-section');
     }
+    if (tab !== 'habitat') {
+      if (DOM.builtFilterGroup) DOM.builtFilterGroup.classList.add('hidden');
+      if (DOM.buildSelectModeGroup) DOM.buildSelectModeGroup.classList.add('hidden');
+      if (DOM.buildQueueBar) DOM.buildQueueBar.classList.add('hidden');
+      closeBuildPlanModal();
+    }
 
     if (tab === 'storage') {
       DOM.tabStorage.classList.add('active');
@@ -2959,9 +3139,10 @@
       if (DOM.catalogProgressBadge) DOM.catalogProgressBadge.classList.remove('hidden');
       if (DOM.catalogBadgeIcon) DOM.catalogBadgeIcon.textContent = '✨';
       if (DOM.catalogBadgeText) {
-        DOM.catalogBadgeText.innerHTML = '已解鎖 <strong id="catalogDoneCount">0</strong> / <span id="catalogTotalCount">0</span>';
+        DOM.catalogBadgeText.innerHTML = '已解鎖 <strong id="catalogDoneCount">0</strong> / <span id="catalogTotalCount">0</span> · 🏠 <strong id="catalogBuiltCount">0</strong>';
         DOM.catalogDoneCount = document.getElementById('catalogDoneCount');
         DOM.catalogTotalCount = document.getElementById('catalogTotalCount');
+        DOM.catalogBuiltCount = document.getElementById('catalogBuiltCount');
       }
       if (DOM.searchRow) DOM.searchRow.classList.remove('hidden');
       if (DOM.viewToggleGroup) DOM.viewToggleGroup.classList.remove('hidden');
@@ -2970,8 +3151,12 @@
       if (DOM.specialtyFilterGroup) DOM.specialtyFilterGroup.classList.remove('hidden');
       if (DOM.regionFilterGroup) DOM.regionFilterGroup.classList.remove('hidden');
       if (DOM.unlockFilterGroup) DOM.unlockFilterGroup.classList.remove('hidden');
+      if (DOM.builtFilterGroup) DOM.builtFilterGroup.classList.remove('hidden');
+      if (DOM.buildSelectModeGroup) DOM.buildSelectModeGroup.classList.remove('hidden');
       updateCategoryFilterOptions();
       updateUnlockFilterOptions();
+      updateBuiltFilterOptions();
+      renderBuildQueueBar();
     } else if (tab === 'habitatCatalog') {
       DOM.tabHabitatCatalog.classList.add('active');
       DOM.habitatCatalogSection.classList.remove('hidden-section');
@@ -3289,6 +3474,8 @@
         if (state.currentTab === 'habitat') {
           DOM.catalogDoneCount.textContent = donePkm;
           DOM.catalogTotalCount.textContent = totalPkm;
+          const doneBuilt = Object.values(state.pkmBuilt || {}).filter(Boolean).length;
+          if (DOM.catalogBuiltCount) DOM.catalogBuiltCount.textContent = doneBuilt;
         } else if (state.currentTab === 'habitatCatalog') {
           DOM.catalogDoneCount.textContent = doneHab;
           DOM.catalogTotalCount.textContent = totalHab;
@@ -3302,6 +3489,7 @@
       }
     }
     updateUnlockFilterOptions();
+    updateBuiltFilterOptions();
   }
 
   // Render Storage Categories (Card View & Table View)
@@ -3435,11 +3623,13 @@
     state.selectedEnvFilter = 'env-all';
     state.selectedSpecialtyFilter = 'all';
     state.selectedUnlockFilter = 'all';
+    state.selectedBuiltFilter = 'all';
     state.selectedRegionFilter = 'all';
     state.searchQuery = '';
     if (DOM.envFilter) DOM.envFilter.value = 'env-all';
     if (DOM.specialtyFilter) DOM.specialtyFilter.value = 'all';
     if (DOM.unlockFilter) DOM.unlockFilter.value = 'all';
+    if (DOM.builtFilter) DOM.builtFilter.value = 'all';
     if (DOM.regionFilter) DOM.regionFilter.value = 'all';
     if (DOM.searchInput) DOM.searchInput.value = '';
     if (DOM.clearSearchBtn) DOM.clearSearchBtn.classList.add('hidden');
@@ -3476,6 +3666,13 @@
         return false;
       }
       if (state.selectedUnlockFilter === 'locked' && state.pkmChecked[pkm.id]) {
+        return false;
+      }
+      // Built house filter (all / built / unbuilt)
+      if (state.selectedBuiltFilter === 'built' && !(state.pkmBuilt && state.pkmBuilt[pkm.id])) {
+        return false;
+      }
+      if (state.selectedBuiltFilter === 'unbuilt' && state.pkmBuilt && state.pkmBuilt[pkm.id]) {
         return false;
       }
       // Region filter (all / specific regionId / unassigned)
@@ -3516,9 +3713,14 @@
       filterEnv !== 'env-all' ||
       filterSpec !== 'all' ||
       state.selectedUnlockFilter !== 'all' ||
+      state.selectedBuiltFilter !== 'all' ||
       (state.selectedRegionFilter && state.selectedRegionFilter !== 'all')
     );
     updateFilterResultBadge(pokemons.length, categoryTotalCount, isFiltered);
+    if (DOM.habitatSection) {
+      DOM.habitatSection.classList.toggle('is-build-select-mode', !!state.buildSelectMode);
+    }
+    const buildQueueSet = new Set(state.buildQueue || []);
 
     let hasResults = pokemons.length > 0;
     const isCardView = state.currentView === 'card';
@@ -3531,6 +3733,8 @@
       // Render Cards
       DOM.habitatCardGrid.innerHTML = pokemons.map((pkm, index) => {
       const isChecked = !!state.pkmChecked[pkm.id];
+      const isBuilt = !!(state.pkmBuilt && state.pkmBuilt[pkm.id]);
+      const isSelectedForBuild = buildQueueSet.has(pkm.id);
       const specs = pkm.specialties || pkm.abilities || [];
       const specialtiesHTML = specs.map(s => {
         const icon = SPECIALTY_ICONS[s] || '⚡';
@@ -3597,7 +3801,7 @@
       const staggerStyle = isStagger ? `style="--stagger-i: ${index};"` : '';
 
       return `
-        <div class="item-card ${staggerClass} ${isChecked ? 'completed' : ''}" ${staggerStyle} data-id="${pkm.id}">
+        <div class="item-card ${staggerClass} ${isChecked ? 'completed' : ''} ${isBuilt ? 'is-built' : ''} ${isSelectedForBuild ? 'is-build-selected' : ''}" ${staggerStyle} data-id="${pkm.id}">
           <div class="card-header">
             <div class="card-title-group">
               <div class="pkm-avatar-box is-loading">
@@ -3607,14 +3811,18 @@
                 <div class="card-number-group">
                   <span class="card-number">${escapeHTML(pkm.number)}</span>
                   <span class="tag-badge tag-cat-${escapeHTML(pkm.category || 'main')}">${escapeHTML(pkm.categoryName || '主圖鑑')}</span>
+                  ${isSelectedForBuild ? '<span class="pkm-build-selected-pill">✓ 已選</span>' : ''}
                 </div>
                 <div class="card-title">${escapeHTML(pkm.name)}</div>
               </div>
             </div>
-            <label class="checkbox-container" title="標記為已成功吸引/已解鎖">
-              <input type="checkbox" class="pkm-checkbox" data-id="${pkm.id}" ${isChecked ? 'checked' : ''}>
-              <span class="custom-checkbox"></span>
-            </label>
+            <div class="pkm-card-actions">
+              <label class="checkbox-container" title="標記為已成功吸引/已解鎖">
+                <input type="checkbox" class="pkm-checkbox" data-id="${pkm.id}" ${isChecked ? 'checked' : ''}>
+                <span class="custom-checkbox"></span>
+              </label>
+              <button type="button" class="pkm-built-btn ${isBuilt ? 'is-built' : ''}" data-id="${pkm.id}" aria-pressed="${isBuilt ? 'true' : 'false'}" title="${isBuilt ? '已打造房子（點擊取消）' : '標記為已打造房子'}">🏠</button>
+            </div>
           </div>
           <div class="pokemon-meta">
             <span class="tag-badge tag-env" data-env="${escapeHTML(pkm.environment)}" title="點擊在喜好百科查看「${escapeHTML(pkm.environment)}」營造家具與說明">${escapeHTML(pkm.environment)}</span>
@@ -3636,6 +3844,8 @@
       // Render Table Rows
       DOM.habitatTableBody.innerHTML = pokemons.map(pkm => {
       const isChecked = !!state.pkmChecked[pkm.id];
+      const isBuilt = !!(state.pkmBuilt && state.pkmBuilt[pkm.id]);
+      const isSelectedForBuild = buildQueueSet.has(pkm.id);
       const specs = pkm.specialties || pkm.abilities || [];
       const currentReg = getPokemonCurrentRegion(pkm.id);
       const locationChipHTML = currentReg ? `
@@ -3714,12 +3924,15 @@
       const formName = formMatch ? formMatch[2].trim() : '';
 
       return `
-        <tr class="${isChecked ? 'completed' : ''}" data-id="${pkm.id}">
+        <tr class="${isChecked ? 'completed' : ''} ${isBuilt ? 'is-built' : ''} ${isSelectedForBuild ? 'is-build-selected' : ''}" data-id="${pkm.id}">
           <td>
-            <label class="checkbox-container">
-              <input type="checkbox" class="pkm-checkbox" data-id="${pkm.id}" ${isChecked ? 'checked' : ''}>
-              <span class="custom-checkbox"></span>
-            </label>
+            <div class="pkm-table-status-stack">
+              <label class="checkbox-container" title="標記為已解鎖">
+                <input type="checkbox" class="pkm-checkbox" data-id="${pkm.id}" ${isChecked ? 'checked' : ''}>
+                <span class="custom-checkbox"></span>
+              </label>
+              <button type="button" class="pkm-built-btn ${isBuilt ? 'is-built' : ''}" data-id="${pkm.id}" aria-pressed="${isBuilt ? 'true' : 'false'}" title="${isBuilt ? '已打造房子（點擊取消）' : '標記為已打造房子'}">🏠</button>
+            </div>
           </td>
           <td class="pkm-col-identity" title="點擊查看 ${escapeHTML(pkm.name)} 完整百科與喜好">
             <div class="pkm-cell-identity">
@@ -3727,6 +3940,7 @@
               <strong class="pkm-table-name">${escapeHTML(baseName)}</strong>
               ${formName ? `<span class="pkm-form-badge">${escapeHTML(formName)}</span>` : ''}
               <span class="tag-badge tag-cat-${escapeHTML(pkm.category || 'main')}">${escapeHTML(pkm.categoryName || '主圖鑑')}</span>
+              ${isSelectedForBuild ? '<span class="pkm-build-selected-pill">✓ 已選</span>' : ''}
               <div class="pkm-name-region-wrap">
                 ${tableLocationSelectHTML}
               </div>
@@ -3956,8 +4170,368 @@
       });
     });
 
+    renderBuildQueueBar();
     return hasResults;
   }
+
+  // ==========================================================================
+  // 寶可夢「🏠 已打造房子」進度與「📐 挑選建房」批次喜好總覽 (v4.101.37)
+  // ==========================================================================
+  function saveBuildQueueLocal() {
+    try {
+      localStorage.setItem(STORAGE_KEY_BUILD_QUEUE, JSON.stringify(state.buildQueue || []));
+    } catch (e) {}
+  }
+
+  function togglePokemonBuilt(pkmId, forceVal) {
+    if (!pkmId) return;
+    if (!state.pkmBuilt || typeof state.pkmBuilt !== 'object') state.pkmBuilt = {};
+    const nextBuilt = typeof forceVal === 'boolean' ? forceVal : !state.pkmBuilt[pkmId];
+    if (nextBuilt) {
+      state.pkmBuilt[pkmId] = true;
+    } else {
+      delete state.pkmBuilt[pkmId];
+    }
+    saveProgress(STORAGE_KEY_PKM_BUILT, state.pkmBuilt);
+    renderStats();
+
+    document.querySelectorAll(`.pkm-built-btn[data-id="${pkmId}"]`).forEach(btn => {
+      btn.classList.toggle('is-built', nextBuilt);
+      btn.setAttribute('aria-pressed', nextBuilt ? 'true' : 'false');
+      btn.setAttribute('title', nextBuilt ? '已打造房子（點擊取消）' : '標記為已打造房子');
+    });
+    const card = document.querySelector(`.card-grid .item-card[data-id="${pkmId}"]`);
+    if (card) card.classList.toggle('is-built', nextBuilt);
+    const row = document.querySelector(`.data-table tr[data-id="${pkmId}"]`);
+    if (row) row.classList.toggle('is-built', nextBuilt);
+  }
+
+  function setBuildSelectMode(enabled) {
+    state.buildSelectMode = !!enabled;
+    if (DOM.habitatSection) {
+      DOM.habitatSection.classList.toggle('is-build-select-mode', state.buildSelectMode);
+    }
+    renderBuildQueueBar();
+  }
+
+  function toggleBuildSelectMode() {
+    setBuildSelectMode(!state.buildSelectMode);
+  }
+
+  function toggleBuildQueuePokemon(pkmId) {
+    if (!pkmId) return;
+    if (!Array.isArray(state.buildQueue)) state.buildQueue = [];
+    const idx = state.buildQueue.indexOf(pkmId);
+    if (idx >= 0) {
+      state.buildQueue.splice(idx, 1);
+    } else {
+      state.buildQueue.push(pkmId);
+    }
+    saveBuildQueueLocal();
+    if (state.currentTab === 'habitat') {
+      renderHabitat();
+    } else {
+      renderBuildQueueBar();
+    }
+  }
+
+  function clearBuildQueue() {
+    state.buildQueue = [];
+    state.activeBuildPref = null;
+    saveBuildQueueLocal();
+    if (state.currentTab === 'habitat') {
+      renderHabitat();
+    } else {
+      renderBuildQueueBar();
+    }
+  }
+
+  function markAllBuildQueueBuilt() {
+    const queue = Array.isArray(state.buildQueue) ? state.buildQueue : [];
+    if (queue.length === 0) return;
+    if (!state.pkmBuilt || typeof state.pkmBuilt !== 'object') state.pkmBuilt = {};
+    queue.forEach(id => { state.pkmBuilt[id] = true; });
+    saveProgress(STORAGE_KEY_PKM_BUILT, state.pkmBuilt);
+    renderStats();
+    if (state.currentTab === 'habitat') {
+      renderHabitat();
+    }
+    if (DOM.buildPlanModal && !DOM.buildPlanModal.classList.contains('hidden')) {
+      renderBuildPlanModalBody();
+    }
+  }
+
+  function renderBuildQueueBar() {
+    const queue = Array.isArray(state.buildQueue) ? state.buildQueue : [];
+    const count = queue.length;
+
+    if (DOM.btnBuildSelectMode) {
+      DOM.btnBuildSelectMode.classList.toggle('active', !!state.buildSelectMode);
+      DOM.btnBuildSelectMode.setAttribute('aria-pressed', state.buildSelectMode ? 'true' : 'false');
+    }
+    if (DOM.buildModeBadge) {
+      DOM.buildModeBadge.textContent = String(count);
+      DOM.buildModeBadge.classList.toggle('hidden', count === 0);
+    }
+
+    if (!DOM.buildQueueBar) return;
+    const shouldShow = state.currentTab === 'habitat' && (state.buildSelectMode || count > 0);
+    if (!shouldShow) {
+      DOM.buildQueueBar.classList.add('hidden');
+      return;
+    }
+
+    DOM.buildQueueBar.classList.remove('hidden');
+    if (DOM.buildQueueCount) DOM.buildQueueCount.textContent = String(count);
+    if (DOM.btnOpenBuildPlan) {
+      DOM.btnOpenBuildPlan.disabled = count === 0;
+      DOM.btnOpenBuildPlan.textContent = count > 0 ? `查看喜好總覽 (${count})` : '請點選寶可夢';
+    }
+    if (DOM.btnClearBuildQueue) {
+      DOM.btnClearBuildQueue.classList.toggle('hidden', count === 0);
+    }
+    if (DOM.btnExitBuildMode) {
+      DOM.btnExitBuildMode.classList.toggle('hidden', !state.buildSelectMode);
+    }
+
+    if (DOM.buildQueueAvatars) {
+      const allPkms = (window.POKOPIA_DATA && window.POKOPIA_DATA.pokemons) || [];
+      const pkmMap = new Map(allPkms.map(p => [p.id, p]));
+      const previewLimit = 6;
+      const shown = queue.slice(0, previewLimit).map(id => pkmMap.get(id)).filter(Boolean);
+      const rest = Math.max(0, queue.length - shown.length);
+      DOM.buildQueueAvatars.innerHTML = shown.map(p => `
+        <span class="build-queue-avatar-chip" title="${escapeHTML(p.name)}">
+          <img decoding="async" src="${p.sprite || FALLBACK_SPRITE}" alt="${escapeHTML(p.name)}">
+        </span>
+      `).join('') + (rest > 0 ? `<span class="build-queue-more-chip">+${rest}</span>` : '');
+    }
+  }
+
+  function resolvePreferenceItemsForBuild(prefKey, prefKind) {
+    const db = (typeof window !== 'undefined' && window.POKOPIA_PREFERENCES_DB) || {};
+    const icons = db.itemIcons || {};
+    if (prefKind === 'env') {
+      const clean = String(prefKey || '').replace(/[☀️🔥💧🌵❄️🌙【】維度：]/g, '').trim();
+      const envObj = (db.environments || []).find(e => clean && (e.name === clean || clean.includes(e.name) || e.name.includes(clean)));
+      return {
+        title: `環境營造傢俱：${prefKey}`,
+        items: (envObj && envObj.items ? envObj.items : []).map(n => ({ name: n, icon: icons[n] || '' }))
+      };
+    }
+    if (prefKind === 'taste') {
+      const tObj = (db.tastes || []).find(t => t.name === prefKey);
+      return {
+        title: `喜歡口味食物：${prefKey}`,
+        items: (tObj && tObj.foods ? tObj.foods : []).map(n => ({ name: n, icon: icons[n] || '' }))
+      };
+    }
+    const thObj = (db.things || []).find(th => th.name === prefKey);
+    return {
+      title: `喜歡風格傢俱／物品：${prefKey}`,
+      items: (thObj && thObj.items ? thObj.items : []).map(n => ({ name: n, icon: icons[n] || '' }))
+    };
+  }
+
+  function computeBatchPreferencesSummary(selectedPokemons) {
+    const db = (typeof window !== 'undefined' && window.POKOPIA_PREFERENCES_DB) || {};
+    const tasteNames = new Set((db.tastes || []).map(t => t.name));
+    const total = selectedPokemons.length;
+    const freqMap = new Map();
+
+    selectedPokemons.forEach(pkm => {
+      if (pkm.environment) {
+        const k = `env::${pkm.environment}`;
+        if (!freqMap.has(k)) freqMap.set(k, { key: pkm.environment, kind: 'env', count: 0 });
+        freqMap.get(k).count += 1;
+      }
+      const seenFav = new Set();
+      (pkm.favorites || []).forEach(fav => {
+        if (!fav || seenFav.has(fav)) return;
+        seenFav.add(fav);
+        const kind = tasteNames.has(fav) ? 'taste' : 'thing';
+        const k = `${kind}::${fav}`;
+        if (!freqMap.has(k)) freqMap.set(k, { key: fav, kind, count: 0 });
+        freqMap.get(k).count += 1;
+      });
+    });
+
+    const overlaps = Array.from(freqMap.values())
+      .filter(entry => entry.count >= 2)
+      .sort((a, b) => b.count - a.count || a.key.localeCompare(b.key, 'zh-Hant'));
+
+    return { total, overlaps };
+  }
+
+  function renderBuildPlanModalBody() {
+    if (!DOM.buildPlanBody) return;
+    const allPkms = (window.POKOPIA_DATA && window.POKOPIA_DATA.pokemons) || [];
+    const pkmMap = new Map(allPkms.map(p => [p.id, p]));
+    const selected = (state.buildQueue || []).map(id => pkmMap.get(id)).filter(Boolean);
+    const db = (typeof window !== 'undefined' && window.POKOPIA_PREFERENCES_DB) || {};
+    const tasteNames = new Set((db.tastes || []).map(t => t.name));
+
+    const builtInSelected = selected.filter(p => state.pkmBuilt && state.pkmBuilt[p.id]).length;
+    if (DOM.buildPlanSubtitle) {
+      DOM.buildPlanSubtitle.textContent = `共選取 ${selected.length} 隻寶可夢（已打造 ${builtInSelected} / ${selected.length}）`;
+    }
+    if (DOM.btnBuildPlanMarkAll) {
+      DOM.btnBuildPlanMarkAll.disabled = selected.length === 0;
+    }
+
+    if (selected.length === 0) {
+      DOM.buildPlanBody.innerHTML = `<div style="text-align:center; padding:2rem 1rem; color:var(--text-muted);">尚未選取寶可夢，請在圖鑑開啟「📐 挑選建房」後點選想要打造房子的寶可夢。</div>`;
+      return;
+    }
+
+    // 1. 共同喜好亮點區（選 >= 2 隻時自動顯示）
+    let commonHTML = '';
+    if (selected.length >= 2) {
+      const { overlaps } = computeBatchPreferencesSummary(selected);
+      if (overlaps.length > 0) {
+        const pillsHTML = overlaps.map(o => {
+          const isActive = state.activeBuildPref && state.activeBuildPref.key === o.key && state.activeBuildPref.kind === o.kind;
+          return `
+            <button type="button" class="build-pref-chip ${isActive ? 'active' : ''}" data-build-pref="${escapeHTML(o.key)}" data-build-pref-kind="${escapeHTML(o.kind)}" title="點擊展開「${escapeHTML(o.key)}」對應的傢俱／物品清單">
+              <span>${escapeHTML(o.key)}</span>
+              <span class="build-pref-chip-ratio">${o.count}/${selected.length}</span>
+            </button>
+          `;
+        }).join('');
+        commonHTML = `
+          <div class="build-common-box">
+            <div class="build-common-title">
+              <span>✨ 共同喜好亮點（重複出現）</span>
+              <span class="build-common-hint">點擊標籤可直接展開推薦傢俱</span>
+            </div>
+            <div class="build-common-pills">${pillsHTML}</div>
+          </div>
+        `;
+      } else {
+        commonHTML = `
+          <div class="build-common-box">
+            <div class="build-common-title">
+              <span>✨ 共同喜好亮點</span>
+              <span class="build-common-hint">這批寶可夢偏好各自獨立，可點擊下方任一喜好膠囊查看對應傢俱</span>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // 2. 點擊喜好膠囊就地展開的推薦傢俱抽屜
+    let drawerHTML = '';
+    if (state.activeBuildPref && state.activeBuildPref.key) {
+      const resolved = resolvePreferenceItemsForBuild(state.activeBuildPref.key, state.activeBuildPref.kind);
+      const itemsHTML = resolved.items.length > 0
+        ? resolved.items.slice(0, 24).map(it => `
+            <div class="pkm-pref-item-badge" title="${escapeHTML(it.name)}">
+              ${it.icon ? `<img decoding="async" src="${it.icon}" alt="${escapeHTML(it.name)}" loading="lazy">` : ''}
+              <span>${escapeHTML(it.name)}</span>
+            </div>
+          `).join('')
+        : '<span style="font-size:0.78rem; color:var(--text-muted);">目前無收錄對應代表物品</span>';
+      drawerHTML = `
+        <div class="build-furniture-drawer">
+          <div class="build-furniture-drawer-head">
+            <span>🛋️ ${escapeHTML(resolved.title)}（共 ${resolved.items.length} 項）</span>
+            <button type="button" class="build-furniture-close-btn" data-build-drawer-close="1" title="收合清單">✕</button>
+          </div>
+          <div class="build-furniture-grid">${itemsHTML}</div>
+        </div>
+      `;
+    }
+
+    // 3. 各隻寶可夢精簡喜好卡片
+    const cardsHTML = selected.map(pkm => {
+      const isBuilt = !!(state.pkmBuilt && state.pkmBuilt[pkm.id]);
+      const curReg = getPokemonCurrentRegion(pkm.id);
+      const regText = curReg ? `📍 ${curReg.regionName}` : '📍 未安置';
+      const tastes = [];
+      const things = [];
+      (pkm.favorites || []).forEach(fav => {
+        if (tasteNames.has(fav)) tastes.push(fav);
+        else things.push(fav);
+      });
+
+      const envActive = state.activeBuildPref && state.activeBuildPref.kind === 'env' && state.activeBuildPref.key === pkm.environment;
+      const thingsHTML = things.map(th => {
+        const act = state.activeBuildPref && state.activeBuildPref.kind === 'thing' && state.activeBuildPref.key === th;
+        return `<button type="button" class="build-mini-pill ${act ? 'active' : ''}" data-build-pref="${escapeHTML(th)}" data-build-pref-kind="thing" title="點擊查看「${escapeHTML(th)}」對應傢俱">${escapeHTML(th)}</button>`;
+      }).join('');
+      const tastesHTML = tastes.map(t => {
+        const act = state.activeBuildPref && state.activeBuildPref.kind === 'taste' && state.activeBuildPref.key === t;
+        return `<button type="button" class="build-mini-pill is-taste ${act ? 'active' : ''}" data-build-pref="${escapeHTML(t)}" data-build-pref-kind="taste" title="點擊查看「${escapeHTML(t)}」食物">${escapeHTML(t)}</button>`;
+      }).join('');
+
+      return `
+        <article class="build-pkm-card ${isBuilt ? 'is-built' : ''}" data-build-pkm-id="${escapeHTML(pkm.id)}">
+          <div class="build-pkm-card-head">
+            <div class="build-pkm-card-identity">
+              <img decoding="async" class="build-pkm-card-avatar" src="${pkm.sprite || FALLBACK_SPRITE}" alt="${escapeHTML(pkm.name)}">
+              <div class="build-pkm-card-name-col">
+                <div class="build-pkm-card-name">${escapeHTML(pkm.name)}</div>
+                <div class="build-pkm-card-meta">
+                  <span>${escapeHTML(pkm.number)}</span>
+                  <span>${escapeHTML(regText)}</span>
+                </div>
+              </div>
+            </div>
+            <div class="build-pkm-card-btns">
+              <button type="button" class="pkm-built-btn ${isBuilt ? 'is-built' : ''}" data-id="${escapeHTML(pkm.id)}" aria-pressed="${isBuilt ? 'true' : 'false'}" title="${isBuilt ? '已打造房子（點擊取消）' : '標記為已打造房子'}">🏠</button>
+              <button type="button" class="build-pkm-remove-btn" data-build-remove="${escapeHTML(pkm.id)}" title="從本次建房清單移除">✕</button>
+            </div>
+          </div>
+          <div class="build-pkm-pref-row">
+            <span class="build-pkm-pref-label">環境：</span>
+            <div class="build-pkm-pref-pills">
+              <button type="button" class="build-mini-pill ${envActive ? 'active' : ''}" data-build-pref="${escapeHTML(pkm.environment || '')}" data-build-pref-kind="env" title="點擊查看環境營造傢俱">${escapeHTML(pkm.environment || '—')}</button>
+            </div>
+          </div>
+          <div class="build-pkm-pref-row">
+            <span class="build-pkm-pref-label">喜歡：</span>
+            <div class="build-pkm-pref-pills">${thingsHTML || '<span style="color:var(--text-muted);">—</span>'}</div>
+          </div>
+          ${tastesHTML ? `
+          <div class="build-pkm-pref-row">
+            <span class="build-pkm-pref-label">口味：</span>
+            <div class="build-pkm-pref-pills">${tastesHTML}</div>
+          </div>
+          ` : ''}
+        </article>
+      `;
+    }).join('');
+
+    DOM.buildPlanBody.innerHTML = `${commonHTML}${drawerHTML}<div class="build-pkm-grid">${cardsHTML}</div>`;
+  }
+
+  function openBuildPlanModal() {
+    if (!DOM.buildPlanModal || !state.buildQueue || state.buildQueue.length === 0) return;
+    renderBuildPlanModalBody();
+    if (DOM.buildPlanBackdrop) DOM.buildPlanBackdrop.classList.remove('hidden');
+    DOM.buildPlanModal.classList.remove('hidden');
+  }
+
+  function closeBuildPlanModal() {
+    if (DOM.buildPlanBackdrop) DOM.buildPlanBackdrop.classList.add('hidden');
+    if (DOM.buildPlanModal) DOM.buildPlanModal.classList.add('hidden');
+  }
+
+  window.PokopiaHouseBuilder = {
+    toggleBuilt: togglePokemonBuilt,
+    setSelectMode: setBuildSelectMode,
+    toggleQueue: toggleBuildQueuePokemon,
+    clearQueue: clearBuildQueue,
+    markAllBuilt: markAllBuildQueueBuilt,
+    openPlan: openBuildPlanModal,
+    closePlan: closeBuildPlanModal,
+    computeSummary: computeBatchPreferencesSummary,
+    getState: () => ({
+      pkmBuilt: state.pkmBuilt || {},
+      buildQueue: state.buildQueue || [],
+      buildSelectMode: !!state.buildSelectMode
+    })
+  };
 
   // Render Habitat Catalog (New Tab 3: Habitat-first View)
   function renderHabitatCatalog() {
@@ -7021,6 +7595,7 @@
         const snapshot = {
           catChecked:        state.catChecked        || {},
           pkmChecked:        state.pkmChecked        || {},
+          pkmBuilt:          state.pkmBuilt          || {},
           habChecked:        state.habChecked        || {},
           benchOverrides:    state.benchOverrides    || {},
           autoFarmChecked:   state.autoFarmChecked   || {},
@@ -8775,6 +9350,8 @@
             const keys = [
               'pokopia_cat_checked',
               'pokopia_pkm_checked',
+              'pokopia_pkm_built_v1',
+              'pokopia_build_queue_v1',
               'pokopia_hab_checked',
               'pokopia_custom_storage',
               'pokopia_autofarm_checked',
