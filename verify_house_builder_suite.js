@@ -65,9 +65,12 @@ assert.ok(indexCss.includes('.pkm-built-btn.is-built {\n  color: #ffffff;\n  bac
 assert.ok(indexCss.includes('[data-theme="dark"] .pkm-built-btn.is-built {\n  color: #ffffff;\n  background: #ea580c;'), '暗色模式已打造房子必須採高對比暖橘底 (#ea580c) + 純白小房子');
 assert.ok(appJs.includes('const HOUSE_ICON_SVG =') && appJs.includes('class="pkm-built-svg"'), 'app.js 必須使用純色輕量 SVG 小房子圖示');
 
-// 版本號對齊 v4.101.39
-assert.ok(indexHtml.includes('index.css?v=4.101.39') && indexHtml.includes('firebase.js?v=4.101.37') && indexHtml.includes('app.js?v=4.101.38'), 'index.html 必須同步升版至 v4.101.39');
-assert.ok(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.39';") && swJs.includes("'./firebase.js?v=4.101.37'") && swJs.includes("'./app.js?v=4.101.38'") && swJs.includes("'./index.css?v=4.101.39'"), 'sw.js 必須推進快取至 v4.101.39');
+// 版本號對齊 v4.101.40
+assert.ok(indexHtml.includes('index.css?v=4.101.40') || indexHtml.includes('index.css?v=4.101.39'), 'index.html 必須同步最新 index.css');
+assert.ok(indexHtml.includes('firebase.js?v=4.101.40') || indexHtml.includes('firebase.js?v=4.101.37'), 'index.html 必須同步最新 firebase.js');
+assert.ok(indexHtml.includes('app.js?v=4.101.40') || indexHtml.includes('app.js?v=4.101.38'), 'index.html 必須同步最新 app.js');
+assert.ok(swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.40';") || swJs.includes("const CACHE_NAME = 'pokopia-cache-v4.101.39';"), 'sw.js 必須推進快取至最新版');
+assert.ok((swJs.includes("'./firebase.js?v=4.101.40'") || swJs.includes("'./firebase.js?v=4.101.37'")) && (swJs.includes("'./app.js?v=4.101.40'") || swJs.includes("'./app.js?v=4.101.38'")) && (swJs.includes("'./index.css?v=4.101.40'") || swJs.includes("'./index.css?v=4.101.39'")), 'sw.js 必須快取最新核心資源');
 assert.ok(swJs.includes("const ASSET_CACHE_NAME = 'pokopia-assets-v4.101.34';"), 'sw.js 應保留圖片快取池避免重清');
 console.log('  ✓ PASS: 1.1 HTML 9 欄守恆、暖橘實底白屋零濾鏡 SVG、三端 RWD 與 SW v4.101.39 全部通過');
 

@@ -15,6 +15,7 @@
   const STORAGE_KEY_BENCH = 'pokopia_bench_overrides_v1';
   const STORAGE_KEY_AUTOFARM = 'pokopia_autofarm_checked_v1';
   const STORAGE_KEY_HUMAN_RECORDS = 'pokopia_human_records_checked_v1';
+  const STORAGE_KEY_MATCHMAKER_GROUPS = 'pokopia_matchmaker_groups_v1';
   const STORAGE_KEY_NAV_TAB = 'pokopia_active_tab_v2';
   const STORAGE_KEY_NAV_VIEW = 'pokopia_active_view_v2';
   const STORAGE_KEY_THEME = 'pokopia_theme_v1';
@@ -195,6 +196,20 @@
     benchOverrides: loadProgress(STORAGE_KEY_BENCH),
     autoFarmChecked: loadProgress(STORAGE_KEY_AUTOFARM) || {},
     humanRecordsChecked: loadProgress(STORAGE_KEY_HUMAN_RECORDS) || {},
+    matchmakerGroups: (function() {
+      const saved = loadProgress(STORAGE_KEY_MATCHMAKER_GROUPS, null);
+      return Array.isArray(saved) ? saved.filter(g => g && g.id && Array.isArray(g.memberIds)) : [];
+    })(),
+    mmPreferEvo: true,
+    mmScope: 'all',          // 'all' | 'unbuilt' | 'unlocked'
+    mmEnvFilter: 'all',
+    mmSpecFilter: 'all',
+    mmVisibleLimit: 24,
+    mmExpandedItems: {},
+    mmActivePickerGroupId: null,
+    mmPickerQuery: '',
+    mmMyGroupsCollapsed: false,
+    mmSuggestedCollapsed: false,
     customBoxes: (function() {
       const saved = loadProgress(STORAGE_KEY_CUSTOM_STORAGE, null);
       return (Array.isArray(saved) && saved.length > 0) ? saved : JSON.parse(JSON.stringify(DEFAULT_CUSTOM_BOXES));
@@ -308,6 +323,7 @@
     tabStorage: document.getElementById('tabStorage'),
     tabHabitat: document.getElementById('tabHabitat'),
     tabHabitatCatalog: document.getElementById('tabHabitatCatalog'),
+    tabMatchmaker: document.getElementById('tabMatchmaker'),
     tabLitter: document.getElementById('tabLitter'),
     tabHumanRecords: document.getElementById('tabHumanRecords'),
     tabRecipe: document.getElementById('tabRecipe'),
@@ -713,6 +729,23 @@
     hrCardGrid: document.getElementById('hrCardGrid'),
     hrTableWrap: document.getElementById('hrTableWrap'),
     hrTableBody: document.getElementById('hrTableBody'),
+    matchmakerSection: document.getElementById('matchmakerSection'),
+    chkMmPreferEvo: document.getElementById('chkMmPreferEvo'),
+    mmScopeSeg: document.getElementById('mmScopeSeg'),
+    mmEnvFilter: document.getElementById('mmEnvFilter'),
+    mmSpecFilter: document.getElementById('mmSpecFilter'),
+    mmMyGroupsBadge: document.getElementById('mmMyGroupsBadge'),
+    btnMmAddGroup: document.getElementById('btnMmAddGroup'),
+    btnMmToggleMyGroups: document.getElementById('btnMmToggleMyGroups'),
+    mmMyGroupsBody: document.getElementById('mmMyGroupsBody'),
+    mmMyGroupsList: document.getElementById('mmMyGroupsList'),
+    mmSuggestedBadge: document.getElementById('mmSuggestedBadge'),
+    mmSuggestedMeta: document.getElementById('mmSuggestedMeta'),
+    btnMmToggleSuggested: document.getElementById('btnMmToggleSuggested'),
+    mmSuggestedBody: document.getElementById('mmSuggestedBody'),
+    mmSuggestedList: document.getElementById('mmSuggestedList'),
+    mmLoadMoreWrap: document.getElementById('mmLoadMoreWrap'),
+    btnMmLoadMore: document.getElementById('btnMmLoadMore'),
     storageCardGrid: document.getElementById('storageCardGrid'),
     storageTableContainer: document.getElementById('storageTableContainer'),
     storageTableBody: document.getElementById('storageTableBody'),
@@ -807,7 +840,7 @@
 
   // Navigation State Persistence (URL Hash 絕對第一優先權 + LocalStorage 回退)
   function getInitialNavState() {
-    const validTabs = ['storage', 'habitat', 'habitatCatalog', 'litter', 'humanRecords', 'recipe', 'preferences', 'autofarm', 'customStorage', 'regionMap', 'video', 'buzz3d'];
+    const validTabs = ['storage', 'habitat', 'habitatCatalog', 'matchmaker', 'litter', 'humanRecords', 'recipe', 'preferences', 'autofarm', 'customStorage', 'regionMap', 'video', 'buzz3d'];
     const validViews = ['card', 'table'];
     const valid3DChars = ['buzz', 'bulba', 'bulba28', 'bulba28_v2', 'ivysaur', 'ivysaur40', 'ivysaur43', 'venusaur80', 'venusaur80_v2', 'venusaur', 'buzz_balloon'];
 
@@ -983,6 +1016,7 @@
           benchOverrides:    state.benchOverrides    || {},
           autoFarmChecked:   state.autoFarmChecked   || {},
           humanRecordsChecked: state.humanRecordsChecked || {},
+          matchmakerGroups:  state.matchmakerGroups  || [],
           customBoxes:       state.customBoxes       || [],
           customVideos:      state.customVideos      || [],
           customVideoTags:   state.customVideoTags   || [],
@@ -1305,6 +1339,7 @@
             benchOverrides:    state.benchOverrides    || {},
             autoFarmChecked:   state.autoFarmChecked   || {},
             humanRecordsChecked: state.humanRecordsChecked || {},
+            matchmakerGroups:  state.matchmakerGroups  || [],
             customBoxes:       state.customBoxes       || [],
             customVideos:      state.customVideos      || [],
             customVideoTags:   state.customVideoTags   || [],
@@ -1337,6 +1372,9 @@
           state.benchOverrides  = merged.benchOverrides  || {};
           state.autoFarmChecked = merged.autoFarmChecked || {};
           state.humanRecordsChecked = merged.humanRecordsChecked || {};
+          if (merged.matchmakerGroups && Array.isArray(merged.matchmakerGroups)) {
+            state.matchmakerGroups = merged.matchmakerGroups;
+          }
           if (merged.customBoxes && Array.isArray(merged.customBoxes)) {
             state.customBoxes   = merged.customBoxes;
           }
@@ -1437,6 +1475,7 @@
           saveProgress(STORAGE_KEY_BENCH,          state.benchOverrides);
           saveProgress(STORAGE_KEY_AUTOFARM,       state.autoFarmChecked);
           saveProgress(STORAGE_KEY_HUMAN_RECORDS,  state.humanRecordsChecked);
+          saveProgress(STORAGE_KEY_MATCHMAKER_GROUPS, state.matchmakerGroups);
           saveProgress(STORAGE_KEY_CUSTOM_STORAGE, state.customBoxes);
           saveProgress(STORAGE_KEY_CUSTOM_VIDEOS,  state.customVideos);
           saveProgress(STORAGE_KEY_CUSTOM_VIDEO_TAGS, state.customVideoTags);
@@ -1464,6 +1503,7 @@
               benchOverrides:    state.benchOverrides    || {},
               autoFarmChecked:   state.autoFarmChecked   || {},
               humanRecordsChecked: state.humanRecordsChecked || {},
+              matchmakerGroups:  state.matchmakerGroups  || [],
               customBoxes:       state.customBoxes       || [],
               customVideos:      state.customVideos      || [],
               customVideoTags:   state.customVideoTags   || [],
@@ -1492,6 +1532,7 @@
                               JSON.stringify(state.habChecked) !== JSON.stringify(updated.habChecked) ||
                               JSON.stringify(state.autoFarmChecked) !== JSON.stringify(updated.autoFarmChecked) ||
                               JSON.stringify(state.humanRecordsChecked) !== JSON.stringify(updated.humanRecordsChecked) ||
+                              JSON.stringify(state.matchmakerGroups) !== JSON.stringify(updated.matchmakerGroups) ||
                               JSON.stringify(state.customBoxes) !== JSON.stringify(updated.customBoxes) ||
                               !areVideoListsEqual(state.customVideos, updated.customVideos) ||
                               JSON.stringify(state.customVideoTags) !== JSON.stringify(updated.customVideoTags) ||
@@ -1508,6 +1549,9 @@
               state.benchOverrides  = updated.benchOverrides  || {};
               state.autoFarmChecked = updated.autoFarmChecked || {};
               state.humanRecordsChecked = updated.humanRecordsChecked || {};
+              if (updated.matchmakerGroups && Array.isArray(updated.matchmakerGroups)) {
+                state.matchmakerGroups = updated.matchmakerGroups;
+              }
               if (updated.customBoxes && Array.isArray(updated.customBoxes)) {
                 state.customBoxes   = updated.customBoxes;
               }
@@ -1599,6 +1643,7 @@
                 localStorage.setItem(STORAGE_KEY_BENCH,          JSON.stringify(state.benchOverrides));
                 localStorage.setItem(STORAGE_KEY_AUTOFARM,       JSON.stringify(state.autoFarmChecked));
                 localStorage.setItem(STORAGE_KEY_HUMAN_RECORDS,  JSON.stringify(state.humanRecordsChecked));
+                localStorage.setItem(STORAGE_KEY_MATCHMAKER_GROUPS, JSON.stringify(state.matchmakerGroups));
                 localStorage.setItem(STORAGE_KEY_CUSTOM_STORAGE, JSON.stringify(state.customBoxes));
                 localStorage.setItem(STORAGE_KEY_CUSTOM_VIDEOS,  JSON.stringify(state.customVideos));
                 localStorage.setItem(STORAGE_KEY_CUSTOM_VIDEO_TAGS, JSON.stringify(state.customVideoTags));
@@ -1868,6 +1913,154 @@
       pushNavHistory({ tab: 'habitatCatalog' });
       hideFloatingBackBtn();
     });
+
+    if (DOM.tabMatchmaker) {
+      DOM.tabMatchmaker.addEventListener('click', () => {
+        closeTocDropdown();
+        switchTab('matchmaker', true);
+        pushNavHistory({ tab: 'matchmaker' });
+        hideFloatingBackBtn();
+      });
+    }
+
+    if (DOM.chkMmPreferEvo) {
+      DOM.chkMmPreferEvo.addEventListener('change', (e) => {
+        state.mmPreferEvo = !!e.target.checked;
+        state.mmVisibleLimit = 24;
+        renderMatchmaker();
+      });
+    }
+    if (DOM.mmScopeSeg) {
+      DOM.mmScopeSeg.addEventListener('click', (e) => {
+        const btn = e.target.closest('.mm-scope-btn[data-mm-scope]');
+        if (!btn) return;
+        state.mmScope = btn.getAttribute('data-mm-scope') || 'all';
+        state.mmVisibleLimit = 24;
+        renderMatchmaker();
+      });
+    }
+    if (DOM.mmEnvFilter) {
+      DOM.mmEnvFilter.addEventListener('change', (e) => {
+        state.mmEnvFilter = e.target.value || 'all';
+        state.mmVisibleLimit = 24;
+        renderMatchmaker();
+      });
+    }
+    if (DOM.mmSpecFilter) {
+      DOM.mmSpecFilter.addEventListener('change', (e) => {
+        state.mmSpecFilter = e.target.value || 'all';
+        state.mmVisibleLimit = 24;
+        renderMatchmaker();
+      });
+    }
+    if (DOM.btnMmAddGroup) {
+      DOM.btnMmAddGroup.addEventListener('click', () => {
+        addMyMatchmakerGroup();
+      });
+    }
+    if (DOM.btnMmToggleMyGroups) {
+      DOM.btnMmToggleMyGroups.addEventListener('click', () => {
+        state.mmMyGroupsCollapsed = !state.mmMyGroupsCollapsed;
+        renderMatchmaker();
+      });
+    }
+    if (DOM.btnMmToggleSuggested) {
+      DOM.btnMmToggleSuggested.addEventListener('click', () => {
+        state.mmSuggestedCollapsed = !state.mmSuggestedCollapsed;
+        renderMatchmaker();
+      });
+    }
+    if (DOM.btnMmLoadMore) {
+      DOM.btnMmLoadMore.addEventListener('click', () => {
+        state.mmVisibleLimit = (state.mmVisibleLimit || 24) + 24;
+        renderMatchmaker();
+      });
+    }
+    const handleMatchmakerClick = (e) => {
+      const pkmTrigger = e.target.closest('.mm-member-trigger[data-pkm-id]');
+      if (pkmTrigger) {
+        const pid = pkmTrigger.getAttribute('data-pkm-id');
+        if (pid) openPkmDetailModal(pid);
+        return;
+      }
+      const adoptBtn = e.target.closest('[data-mm-adopt]');
+      if (adoptBtn) {
+        const idsRaw = adoptBtn.getAttribute('data-mm-adopt') || '';
+        const nameHint = adoptBtn.getAttribute('data-mm-adopt-name') || '';
+        const ids = idsRaw.split(',').filter(Boolean);
+        if (ids.length > 0) adoptSuggestedMatchmakerGroup(ids, nameHint);
+        return;
+      }
+      const markBuiltBtn = e.target.closest('[data-mm-mark-built]');
+      if (markBuiltBtn) {
+        const idsRaw = markBuiltBtn.getAttribute('data-mm-mark-built') || '';
+        const ids = idsRaw.split(',').filter(Boolean);
+        if (ids.length > 0) markMatchmakerGroupBuilt(ids);
+        return;
+      }
+      const expandItemsBtn = e.target.closest('[data-mm-expand-items]');
+      if (expandItemsBtn) {
+        const key = expandItemsBtn.getAttribute('data-mm-expand-items');
+        if (key) {
+          state.mmExpandedItems[key] = !state.mmExpandedItems[key];
+          renderMatchmaker();
+        }
+        return;
+      }
+      const openPickerBtn = e.target.closest('[data-mm-open-picker]');
+      if (openPickerBtn) {
+        const gid = openPickerBtn.getAttribute('data-mm-open-picker');
+        state.mmActivePickerGroupId = (state.mmActivePickerGroupId === gid) ? null : gid;
+        state.mmPickerQuery = '';
+        renderMatchmaker();
+        return;
+      }
+      const pickOptBtn = e.target.closest('[data-mm-pick-pkm]');
+      if (pickOptBtn) {
+        const gid = pickOptBtn.getAttribute('data-mm-pick-group');
+        const pid = pickOptBtn.getAttribute('data-mm-pick-pkm');
+        if (gid && pid) addMemberToMyMatchmakerGroup(gid, pid);
+        return;
+      }
+      const removeMemberBtn = e.target.closest('[data-mm-remove-member]');
+      if (removeMemberBtn) {
+        const gid = removeMemberBtn.getAttribute('data-mm-group-id');
+        const pid = removeMemberBtn.getAttribute('data-mm-remove-member');
+        if (gid && pid) removeMemberFromMyMatchmakerGroup(gid, pid);
+        return;
+      }
+      const delGroupBtn = e.target.closest('[data-mm-delete-group]');
+      if (delGroupBtn) {
+        const gid = delGroupBtn.getAttribute('data-mm-delete-group');
+        if (gid) deleteMyMatchmakerGroup(gid);
+        return;
+      }
+    };
+    if (DOM.mmMyGroupsList) {
+      DOM.mmMyGroupsList.addEventListener('click', handleMatchmakerClick);
+      DOM.mmMyGroupsList.addEventListener('change', (e) => {
+        const nameInput = e.target.closest('.mm-group-name-input[data-mm-rename]');
+        if (nameInput) {
+          const gid = nameInput.getAttribute('data-mm-rename');
+          const grp = (state.matchmakerGroups || []).find(g => g.id === gid);
+          if (grp) {
+            grp.name = nameInput.value.trim() || '我的房屋';
+            saveProgress(STORAGE_KEY_MATCHMAKER_GROUPS, state.matchmakerGroups);
+          }
+        }
+      });
+      DOM.mmMyGroupsList.addEventListener('input', (e) => {
+        const searchInp = e.target.closest('.mm-picker-search[data-mm-picker-search]');
+        if (searchInp) {
+          state.mmPickerQuery = searchInp.value || '';
+          const gid = searchInp.getAttribute('data-mm-picker-search');
+          renderMatchmakerPickerGrid(gid);
+        }
+      });
+    }
+    if (DOM.mmSuggestedList) {
+      DOM.mmSuggestedList.addEventListener('click', handleMatchmakerClick);
+    }
 
     if (DOM.tabLitter) {
       DOM.tabLitter.addEventListener('click', () => {
@@ -3051,6 +3244,7 @@
     DOM.tabStorage.classList.remove('active');
     DOM.tabHabitat.classList.remove('active');
     DOM.tabHabitatCatalog.classList.remove('active');
+    if (DOM.tabMatchmaker) DOM.tabMatchmaker.classList.remove('active');
     if (DOM.tabLitter) DOM.tabLitter.classList.remove('active');
     if (DOM.tabHumanRecords) DOM.tabHumanRecords.classList.remove('active');
     if (DOM.tabRecipe) DOM.tabRecipe.classList.remove('active');
@@ -3072,6 +3266,10 @@
     DOM.habitatSection.classList.remove('active-section');
     DOM.habitatCatalogSection.classList.add('hidden-section');
     DOM.habitatCatalogSection.classList.remove('active-section');
+    if (DOM.matchmakerSection) {
+      DOM.matchmakerSection.classList.add('hidden-section');
+      DOM.matchmakerSection.classList.remove('active-section');
+    }
     if (DOM.litterSection) {
       DOM.litterSection.classList.add('hidden-section');
       DOM.litterSection.classList.remove('active-section');
@@ -3180,6 +3378,32 @@
       if (DOM.unlockFilterGroup) DOM.unlockFilterGroup.classList.remove('hidden');
       updateCategoryFilterOptions();
       updateUnlockFilterOptions();
+    } else if (tab === 'matchmaker') {
+      if (DOM.tabMatchmaker) DOM.tabMatchmaker.classList.add('active');
+      if (DOM.matchmakerSection) {
+        DOM.matchmakerSection.classList.remove('hidden-section');
+        DOM.matchmakerSection.classList.add('active-section');
+      }
+      if (DOM.toolbarContainer) DOM.toolbarContainer.classList.remove('hidden');
+      if (DOM.toolbarHeaderRow) DOM.toolbarHeaderRow.classList.remove('hidden');
+      if (DOM.toolbarTitle) DOM.toolbarTitle.textContent = '室友配對';
+      if (DOM.catalogProgressBadge) DOM.catalogProgressBadge.classList.remove('hidden');
+      if (DOM.catalogBadgeIcon) DOM.catalogBadgeIcon.textContent = '🏡';
+      if (DOM.catalogBadgeText) {
+        DOM.catalogBadgeText.innerHTML = '我的房屋 <strong id="catalogDoneCount">0</strong> 棟 · 🟠 已有家 <span id="catalogTotalCount">0</span> 隻';
+        DOM.catalogDoneCount = document.getElementById('catalogDoneCount');
+        DOM.catalogTotalCount = document.getElementById('catalogTotalCount');
+      }
+      if (DOM.searchRow) DOM.searchRow.classList.remove('hidden');
+      if (DOM.searchInput) DOM.searchInput.placeholder = '搜尋寶可夢（中／英／日）或推薦傢俱名稱（如：無畏小子、妙蛙種子、編織套組）...';
+      if (DOM.viewToggleGroup) DOM.viewToggleGroup.classList.add('hidden');
+      if (DOM.filterToolbar) DOM.filterToolbar.classList.add('hidden');
+      if (DOM.filterResultGroup) DOM.filterResultGroup.classList.add('hidden');
+      if (DOM.categoryFilterGroup) DOM.categoryFilterGroup.classList.add('hidden');
+      if (DOM.envFilterGroup) DOM.envFilterGroup.classList.add('hidden');
+      if (DOM.specialtyFilterGroup) DOM.specialtyFilterGroup.classList.add('hidden');
+      if (DOM.regionFilterGroup) DOM.regionFilterGroup.classList.add('hidden');
+      if (DOM.unlockFilterGroup) DOM.unlockFilterGroup.classList.add('hidden');
     } else if (tab === 'litter') {
       if (DOM.tabLitter) DOM.tabLitter.classList.add('active');
       if (DOM.litterSection) {
@@ -3485,6 +3709,11 @@
           const doneHr = Object.values(state.humanRecordsChecked || {}).filter(Boolean).length;
           DOM.catalogDoneCount.textContent = doneHr;
           DOM.catalogTotalCount.textContent = totalHr;
+        } else if (state.currentTab === 'matchmaker') {
+          const myCnt = (state.matchmakerGroups || []).length;
+          const builtCnt = Object.values(state.pkmBuilt || {}).filter(Boolean).length;
+          DOM.catalogDoneCount.textContent = myCnt;
+          DOM.catalogTotalCount.textContent = builtCnt;
         }
       }
     }
@@ -5197,6 +5426,479 @@
     getChecked: () => state.humanRecordsChecked || {}
   };
 
+  // ==========================================================================
+  // 室友配對（合住規劃）專頁控制器 (v4.101.40)
+  // ==========================================================================
+  function getAllMyGroupMemberIds() {
+    const set = new Set();
+    (state.matchmakerGroups || []).forEach(g => {
+      (g.memberIds || []).forEach(id => set.add(id));
+    });
+    return set;
+  }
+
+  function addMyMatchmakerGroup() {
+    if (!Array.isArray(state.matchmakerGroups)) state.matchmakerGroups = [];
+    const nextNum = state.matchmakerGroups.length + 1;
+    const newGroup = {
+      id: `mm_grp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      name: `我的房屋 #${nextNum}`,
+      memberIds: []
+    };
+    state.matchmakerGroups.unshift(newGroup);
+    state.mmMyGroupsCollapsed = false;
+    state.mmActivePickerGroupId = newGroup.id;
+    state.mmPickerQuery = '';
+    saveProgress(STORAGE_KEY_MATCHMAKER_GROUPS, state.matchmakerGroups);
+    renderStats();
+    renderMatchmaker();
+    return newGroup;
+  }
+
+  function adoptSuggestedMatchmakerGroup(memberIds, nameHint) {
+    if (!Array.isArray(memberIds) || memberIds.length === 0) return null;
+    if (!Array.isArray(state.matchmakerGroups)) state.matchmakerGroups = [];
+    const used = getAllMyGroupMemberIds();
+    const cleanIds = memberIds.filter(id => id && !used.has(id)).slice(0, 4);
+    if (cleanIds.length === 0) return null;
+    const nextNum = state.matchmakerGroups.length + 1;
+    const newGroup = {
+      id: `mm_grp_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      name: nameHint || `合住房屋 #${nextNum}`,
+      memberIds: cleanIds
+    };
+    state.matchmakerGroups.unshift(newGroup);
+    state.mmMyGroupsCollapsed = false;
+    saveProgress(STORAGE_KEY_MATCHMAKER_GROUPS, state.matchmakerGroups);
+    renderStats();
+    renderMatchmaker();
+    return newGroup;
+  }
+
+  function addMemberToMyMatchmakerGroup(groupId, pkmId) {
+    const grp = (state.matchmakerGroups || []).find(g => g.id === groupId);
+    if (!grp || !pkmId) return;
+    if (!Array.isArray(grp.memberIds)) grp.memberIds = [];
+    if (grp.memberIds.length >= 4 || grp.memberIds.includes(pkmId)) return;
+    // 確保每隻寶可夢僅住一棟（若原本在別棟則先移出）
+    (state.matchmakerGroups || []).forEach(other => {
+      if (other.id !== groupId && Array.isArray(other.memberIds)) {
+        const i = other.memberIds.indexOf(pkmId);
+        if (i >= 0) other.memberIds.splice(i, 1);
+      }
+    });
+    grp.memberIds.push(pkmId);
+    if (grp.memberIds.length >= 4) {
+      state.mmActivePickerGroupId = null;
+      state.mmPickerQuery = '';
+    }
+    saveProgress(STORAGE_KEY_MATCHMAKER_GROUPS, state.matchmakerGroups);
+    renderStats();
+    renderMatchmaker();
+  }
+
+  function removeMemberFromMyMatchmakerGroup(groupId, pkmId) {
+    const grp = (state.matchmakerGroups || []).find(g => g.id === groupId);
+    if (!grp || !Array.isArray(grp.memberIds)) return;
+    const idx = grp.memberIds.indexOf(pkmId);
+    if (idx >= 0) {
+      grp.memberIds.splice(idx, 1);
+      saveProgress(STORAGE_KEY_MATCHMAKER_GROUPS, state.matchmakerGroups);
+      renderStats();
+      renderMatchmaker();
+    }
+  }
+
+  function deleteMyMatchmakerGroup(groupId) {
+    if (!Array.isArray(state.matchmakerGroups)) return;
+    state.matchmakerGroups = state.matchmakerGroups.filter(g => g.id !== groupId);
+    if (state.mmActivePickerGroupId === groupId) {
+      state.mmActivePickerGroupId = null;
+      state.mmPickerQuery = '';
+    }
+    saveProgress(STORAGE_KEY_MATCHMAKER_GROUPS, state.matchmakerGroups);
+    renderStats();
+    renderMatchmaker();
+  }
+
+  function markMatchmakerGroupBuilt(memberIds) {
+    if (!Array.isArray(memberIds) || memberIds.length === 0) return;
+    if (!state.pkmBuilt || typeof state.pkmBuilt !== 'object') state.pkmBuilt = {};
+    const allBuilt = memberIds.every(id => !!state.pkmBuilt[id]);
+    memberIds.forEach(id => {
+      if (allBuilt) delete state.pkmBuilt[id];
+      else state.pkmBuilt[id] = true;
+    });
+    saveProgress(STORAGE_KEY_PKM_BUILT, state.pkmBuilt);
+    renderStats();
+    renderMatchmaker();
+  }
+
+  function renderMatchmakerPickerGrid(groupId) {
+    const container = document.querySelector(`.mm-picker-grid[data-mm-picker-grid="${groupId}"]`);
+    if (!container) return;
+    const mm = window.PokopiaMatchmaker;
+    const prefDb = window.POKOPIA_PREFERENCES_DB || {};
+    const allPkms = (window.POKOPIA_DATA && window.POKOPIA_DATA.pokemons) || [];
+    const pkmMap = getPkmByIdMap();
+    const grp = (state.matchmakerGroups || []).find(g => g.id === groupId);
+    if (!mm || !grp) return;
+
+    const curMembers = (grp.memberIds || []).map(id => pkmMap.get(id)).filter(Boolean);
+    const usedElsewhere = getAllMyGroupMemberIds();
+    const candidates = allPkms.filter(p => !usedElsewhere.has(p.id));
+    const recs = mm.suggestRoommatesForGroup(curMembers, candidates, prefDb, {
+      preferEvolution: state.mmPreferEvo,
+      query: state.mmPickerQuery || '',
+      limit: 12
+    });
+
+    if (recs.length === 0) {
+      container.innerHTML = `<div style="font-size:0.78rem; color:var(--text-muted); padding:0.4rem;">找不到符合條件的候選室友</div>`;
+      return;
+    }
+
+    container.innerHTML = recs.map(r => {
+      const p = r.pokemon;
+      const badge = r.sameEvo ? '🧬 同進化鏈' : (r.sameEnv ? `相容 ${r.nextPct}%` : '⚠️ 不同環境');
+      return `
+        <button type="button" class="mm-picker-option" data-mm-pick-group="${escapeHTML(groupId)}" data-mm-pick-pkm="${escapeHTML(p.id)}" title="點擊將 ${escapeHTML(p.name)} 加入此房屋">
+          <img decoding="async" src="${p.sprite || FALLBACK_SPRITE}" alt="${escapeHTML(p.name)}">
+          <div class="mm-picker-opt-info">
+            <div class="mm-picker-opt-name">${escapeHTML(p.name)}</div>
+            <div class="mm-picker-opt-meta">${escapeHTML(p.environment || '')} · ${badge}</div>
+          </div>
+        </button>
+      `;
+    }).join('');
+  }
+
+  function renderMatchmakerGroupCardHTML(groupObj, isMyGroup, prefDb, tasteSet) {
+    const mm = window.PokopiaMatchmaker;
+    const members = groupObj.members || [];
+    const n = members.length;
+    const memberIdsStr = members.map(m => m.id).join(',');
+    const allBuilt = n > 0 && members.every(m => !!(state.pkmBuilt && state.pkmBuilt[m.id]));
+    const cardKey = `${isMyGroup ? 'my' : 'sg'}_${groupObj.id}`;
+    const isExpanded = !!(state.mmExpandedItems && state.mmExpandedItems[cardKey]);
+
+    // 共同專長膠囊
+    const headSpecsHTML = (groupObj.sharedSpecialties || []).slice(0, 3).map(s => {
+      const icon = SPECIALTY_ICONS[s.name] || '⚡';
+      return `<span class="mm-head-spec-pill">${icon} ${escapeHTML(s.name)}</span>`;
+    }).join('');
+
+    // 標題左側
+    const headTitleHTML = isMyGroup
+      ? `<input type="text" class="mm-group-name-input" data-mm-rename="${escapeHTML(groupObj.id)}" value="${escapeHTML(groupObj.name || '我的房屋')}" aria-label="房屋名稱">`
+      : `<span class="mm-group-name">推薦房屋 #${groupObj.index}</span>`;
+
+    // 標題右側動作
+    const scoreText = n >= 2 ? `相容 ${groupObj.score}/${groupObj.maxScore} · ${groupObj.pct}%` : (n === 1 ? '1 隻入住' : '尚無室友');
+    const adoptName = members.length > 0 ? `${members[0].name}的家` : '我的房屋';
+    const rightActionsHTML = isMyGroup
+      ? `
+        ${n > 0 ? `<button type="button" class="mm-head-action-btn ${allBuilt ? 'is-all-built' : ''}" data-mm-mark-built="${escapeHTML(memberIdsStr)}" title="${allBuilt ? '取消整組已打造標記' : '將這組全部標記為已打造房子'}">🏠 ${allBuilt ? '已整組打造' : '整組已打造'}</button>` : ''}
+        <button type="button" class="mm-head-action-btn is-danger" data-mm-delete-group="${escapeHTML(groupObj.id)}" title="刪除此房屋並將成員釋回推薦清單">刪除</button>
+      `
+      : `
+        <button type="button" class="mm-head-action-btn ${allBuilt ? 'is-all-built' : ''}" data-mm-mark-built="${escapeHTML(memberIdsStr)}" title="${allBuilt ? '取消整組已打造標記' : '將這組全部標記為已打造房子'}">🏠 ${allBuilt ? '已打造' : '整組已打造'}</button>
+        <button type="button" class="mm-head-action-btn" data-mm-adopt="${escapeHTML(memberIdsStr)}" data-mm-adopt-name="${escapeHTML(adoptName)}" title="收編至上方「我的房屋」方便微調與雲端同步">＋ 收編</button>
+      `;
+
+    // 組內室友卡片
+    const memberCellsHTML = members.map(pkm => {
+      const isUnlocked = !!(state.pkmChecked && state.pkmChecked[pkm.id]);
+      const isBuilt = !!(state.pkmBuilt && state.pkmBuilt[pkm.id]);
+      const curReg = getPokemonCurrentRegion(pkm.id);
+      const regText = curReg ? `📍 ${curReg.regionName}` : '';
+      const taste = mm.getPkmTaste(pkm, tasteSet);
+      const things = mm.getPkmThings(pkm, tasteSet);
+      const specs = pkm.specialties || pkm.abilities || [];
+
+      const favsHTML = things.map(t => {
+        const cnt = (groupObj.tagCounts && groupObj.tagCounts[t]) || 1;
+        const cls = (n >= 2 && cnt === n) ? 'is-all' : (cnt >= 2 ? 'is-shared' : '');
+        const prefix = (n >= 2 && cnt === n) ? '✦ ' : (cnt >= 2 ? '★ ' : '');
+        return `<span class="mm-fav-tag ${cls}">${prefix}${escapeHTML(t)}</span>`;
+      }).join('');
+
+      const specsHTML = specs.map(s => {
+        const icon = SPECIALTY_ICONS[s] || '⚡';
+        return `<span class="mm-spec-chip">${icon} ${escapeHTML(s)}</span>`;
+      }).join('');
+
+      return `
+        <div class="mm-member-cell">
+          <div class="mm-member-top">
+            <button type="button" class="mm-member-trigger" data-pkm-id="${escapeHTML(pkm.id)}" title="點擊查看 ${escapeHTML(pkm.name)} 完整詳情（含日／英文名與棲息地）">
+              <div class="mm-member-avatar-box">
+                <img decoding="async" loading="lazy" src="${pkm.sprite || FALLBACK_SPRITE}" alt="${escapeHTML(pkm.name)}">
+              </div>
+              <div class="mm-member-id-col">
+                <div class="mm-member-num">${escapeHTML(pkm.number || '')}</div>
+                <div class="mm-member-name">${escapeHTML(pkm.name)}</div>
+              </div>
+            </button>
+            <div class="mm-member-status-icons">
+              ${isUnlocked ? '<span class="mm-status-dot is-unlocked" title="已解鎖">✓</span>' : ''}
+              ${isBuilt ? '<span class="mm-status-dot is-built" title="已打造房子">🏠</span>' : ''}
+              ${isMyGroup ? `<button type="button" class="mm-member-remove-btn" data-mm-group-id="${escapeHTML(groupObj.id)}" data-mm-remove-member="${escapeHTML(pkm.id)}" title="移出此房屋">✕</button>` : ''}
+            </div>
+          </div>
+          <div class="mm-member-meta-line">
+            <span>${escapeHTML(pkm.environment || '—')}</span>
+            ${taste ? `<span>🍽️ ${escapeHTML(taste)}</span>` : ''}
+            ${regText ? `<span>${escapeHTML(regText)}</span>` : ''}
+          </div>
+          <div class="mm-member-specs">${specsHTML}</div>
+          <div class="mm-fav-heading">喜歡的東西</div>
+          <div class="mm-fav-pills">${favsHTML || '<span class="mm-fav-tag">無指定</span>'}</div>
+        </div>
+      `;
+    }).join('');
+
+    // 我的房屋未滿 4 隻時顯示補位按鈕格
+    const emptySlotHTML = (isMyGroup && n < 4)
+      ? `
+        <div class="mm-empty-slot-cell">
+          <button type="button" class="mm-add-roommate-btn" data-mm-open-picker="${escapeHTML(groupObj.id)}">
+            ${state.mmActivePickerGroupId === groupObj.id ? '▴ 收合推薦室友' : `＋ 推薦室友（尚餘 ${4 - n} 位）`}
+          </button>
+        </div>
+      `
+      : '';
+
+    // 補位室友抽屜（展開時渲染）
+    let pickerDrawerHTML = '';
+    if (isMyGroup && n < 4 && state.mmActivePickerGroupId === groupObj.id) {
+      const allPkms = (window.POKOPIA_DATA && window.POKOPIA_DATA.pokemons) || [];
+      const usedElsewhere = getAllMyGroupMemberIds();
+      const candidates = allPkms.filter(p => !usedElsewhere.has(p.id));
+      const recs = mm.suggestRoommatesForGroup(members, candidates, prefDb, {
+        preferEvolution: state.mmPreferEvo,
+        query: state.mmPickerQuery || '',
+        limit: 12
+      });
+      const optsHTML = recs.length > 0
+        ? recs.map(r => {
+            const p = r.pokemon;
+            const badge = r.sameEvo ? '🧬 同進化鏈' : (r.sameEnv ? `相容 ${r.nextPct}%` : '⚠️ 不同環境');
+            return `
+              <button type="button" class="mm-picker-option" data-mm-pick-group="${escapeHTML(groupObj.id)}" data-mm-pick-pkm="${escapeHTML(p.id)}" title="點擊加入 ${escapeHTML(p.name)}">
+                <img decoding="async" src="${p.sprite || FALLBACK_SPRITE}" alt="${escapeHTML(p.name)}">
+                <div class="mm-picker-opt-info">
+                  <div class="mm-picker-opt-name">${escapeHTML(p.name)}</div>
+                  <div class="mm-picker-opt-meta">${escapeHTML(p.environment || '')} · ${badge}</div>
+                </div>
+              </button>
+            `;
+          }).join('')
+        : `<div style="font-size:0.78rem; color:var(--text-muted); padding:0.4rem;">找不到符合條件的候選室友</div>`;
+
+      pickerDrawerHTML = `
+        <div class="mm-picker-drawer">
+          <div class="mm-picker-head">
+            <strong style="font-size:0.8rem;">🤝 依相容度推薦補位室友（優先同環境${state.mmPreferEvo ? '＋同進化鏈' : ''}）</strong>
+            <input type="text" class="mm-picker-search" data-mm-picker-search="${escapeHTML(groupObj.id)}" value="${escapeHTML(state.mmPickerQuery || '')}" placeholder="搜尋寶可夢中／英／日名稱...">
+          </div>
+          <div class="mm-picker-grid" data-mm-picker-grid="${escapeHTML(groupObj.id)}">${optsHTML}</div>
+        </div>
+      `;
+    }
+
+    // 底部推薦傢俱條（附真實圖示 + 命中數徽章 + 展開全部）
+    let itemsFooterHTML = '';
+    if (n > 0) {
+      const allItems = mm.getSuggestedItemsForGroup(members, prefDb);
+      if (allItems.length > 0) {
+        const previewCnt = 6;
+        const shownItems = isExpanded ? allItems : allItems.slice(0, previewCnt);
+        const itemsPillsHTML = shownItems.map(it => `
+          <span class="mm-item-chip" title="同時滿足：${escapeHTML((it.matchedTags || []).join('、'))}">
+            ${it.icon ? `<img decoding="async" loading="lazy" src="${it.icon}" alt="${escapeHTML(it.name)}">` : ''}
+            <span>${escapeHTML(it.name)}</span>
+            <span class="mm-item-hit-badge">${it.hitCount}</span>
+          </span>
+        `).join('');
+        const toggleLabel = isExpanded ? '收合清單 ↑' : `展開全部 ${allItems.length} 項 →`;
+        itemsFooterHTML = `
+          <div class="mm-items-footer">
+            <div class="mm-items-head">
+              <span class="mm-items-label">🛋️ 推薦共用傢俱（數字＝命中喜好數）</span>
+              ${allItems.length > previewCnt ? `<button type="button" class="mm-items-expand-btn" data-mm-expand-items="${escapeHTML(cardKey)}">${toggleLabel}</button>` : ''}
+            </div>
+            <div class="mm-items-pills">${itemsPillsHTML}</div>
+          </div>
+        `;
+      }
+    }
+
+    return `
+      <article class="mm-group-card" data-env="${escapeHTML(groupObj.envKey || 'neutral')}" data-mm-card="${escapeHTML(cardKey)}">
+        <div class="mm-group-head">
+          <div class="mm-group-head-left">
+            ${headTitleHTML}
+            ${headSpecsHTML}
+          </div>
+          <div class="mm-group-head-right">
+            <span class="mm-env-pill ${groupObj.hasEnvConflict ? 'is-conflict' : ''}">${escapeHTML(groupObj.environment || '—')}</span>
+            <span class="mm-score-pill">${scoreText}</span>
+            ${rightActionsHTML}
+          </div>
+        </div>
+        <div class="mm-members-grid">
+          ${memberCellsHTML}
+          ${emptySlotHTML}
+        </div>
+        ${pickerDrawerHTML}
+        ${itemsFooterHTML}
+      </article>
+    `;
+  }
+
+  function renderMatchmaker() {
+    const mm = window.PokopiaMatchmaker;
+    const allPkms = (window.POKOPIA_DATA && window.POKOPIA_DATA.pokemons) || [];
+    const prefDb = window.POKOPIA_PREFERENCES_DB || {};
+    if (!mm || allPkms.length === 0) return false;
+
+    const tasteSet = mm.getTasteSet(prefDb);
+    const pkmMap = getPkmByIdMap();
+
+    // 動態填充專長下拉（首次填充一次）
+    if (DOM.mmSpecFilter && DOM.mmSpecFilter.options && DOM.mmSpecFilter.options.length <= 1) {
+      const specSet = new Set();
+      allPkms.forEach(p => (p.specialties || p.abilities || []).forEach(s => { if (s) specSet.add(s); }));
+      const specs = Array.from(specSet).sort((a, b) => a.localeCompare(b, 'zh-Hant'));
+      DOM.mmSpecFilter.innerHTML = `<option value="all">全部專長 (${specs.length})</option>` +
+        specs.map(s => `<option value="${escapeHTML(s)}">${SPECIALTY_ICONS[s] || '⚡'} ${escapeHTML(s)}</option>`).join('');
+      DOM.mmSpecFilter.value = state.mmSpecFilter || 'all';
+    }
+
+    // 同步控制狀態
+    if (DOM.chkMmPreferEvo) DOM.chkMmPreferEvo.checked = !!state.mmPreferEvo;
+    if (DOM.mmEnvFilter) DOM.mmEnvFilter.value = state.mmEnvFilter || 'all';
+    if (DOM.mmSpecFilter) DOM.mmSpecFilter.value = state.mmSpecFilter || 'all';
+    if (DOM.mmScopeSeg && typeof DOM.mmScopeSeg.querySelectorAll === 'function') {
+      DOM.mmScopeSeg.querySelectorAll('.mm-scope-btn').forEach(btn => {
+        const active = btn.getAttribute('data-mm-scope') === (state.mmScope || 'all');
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+    }
+
+    // 1. 渲染「我的房屋 (My Groups)」
+    const myGroups = Array.isArray(state.matchmakerGroups) ? state.matchmakerGroups : [];
+    const excludedIds = getAllMyGroupMemberIds();
+    if (DOM.mmMyGroupsBadge) DOM.mmMyGroupsBadge.textContent = `${myGroups.length} 棟`;
+    if (DOM.mmMyGroupsBody) DOM.mmMyGroupsBody.classList.toggle('hidden', !!state.mmMyGroupsCollapsed);
+    if (DOM.btnMmToggleMyGroups) {
+      DOM.btnMmToggleMyGroups.textContent = state.mmMyGroupsCollapsed ? '▸' : '▾';
+      DOM.btnMmToggleMyGroups.setAttribute('aria-expanded', state.mmMyGroupsCollapsed ? 'false' : 'true');
+    }
+
+    if (DOM.mmMyGroupsList && !state.mmMyGroupsCollapsed) {
+      if (myGroups.length === 0) {
+        DOM.mmMyGroupsList.innerHTML = `<div class="mm-empty-my-groups">尚未建立自訂房屋。點上方「＋ 新增房屋」自行挑選，或按下方任一推薦組的「＋ 收編」即可快速加入並同步至雲端！</div>`;
+      } else {
+        DOM.mmMyGroupsList.innerHTML = myGroups.map(g => {
+          const members = (g.memberIds || []).map(id => pkmMap.get(id)).filter(Boolean);
+          const stats = mm.scoreGroup(members, tasteSet);
+          return renderMatchmakerGroupCardHTML({ id: g.id, name: g.name, members, ...stats }, true, prefDb, tasteSet);
+        }).join('');
+      }
+    }
+
+    // 2. 依進度範圍篩選候選池並產生系統推薦分組
+    const scope = state.mmScope || 'all';
+    const pool = allPkms.filter(p => {
+      if (excludedIds.has(p.id)) return false;
+      if (scope === 'unbuilt' && state.pkmBuilt && state.pkmBuilt[p.id]) return false;
+      if (scope === 'unlocked' && !(state.pkmChecked && state.pkmChecked[p.id])) return false;
+      return true;
+    });
+
+    const allSuggested = mm.generateSuggestedGroups(pool, prefDb, {
+      preferEvolution: state.mmPreferEvo,
+      excludedIds
+    });
+
+    // 套用環境、專長與中／英／日／傢俱關鍵字篩選
+    const query = (state.searchQuery || '').trim().toLowerCase();
+    const envFilter = state.mmEnvFilter || 'all';
+    const specFilter = state.mmSpecFilter || 'all';
+
+    const filteredSuggested = allSuggested.filter(g => {
+      if (envFilter !== 'all' && g.environment !== envFilter) return false;
+      if (specFilter !== 'all') {
+        const hasSpec = g.members.some(m => (m.specialties || m.abilities || []).includes(specFilter));
+        if (!hasSpec) return false;
+      }
+      if (query) {
+        const memberHay = g.members.map(m =>
+          `${m.number || ''} ${m.name || ''} ${m.name_jp || ''} ${m.name_en || ''} ${(m.favorites || []).join(' ')} ${(m.specialties || []).join(' ')}`
+        ).join(' ').toLowerCase();
+        if (memberHay.includes(query)) return true;
+        const topItems = mm.getSuggestedItemsForGroup(g.members, prefDb, 15);
+        const itemHay = topItems.map(i => i.name).join(' ').toLowerCase();
+        if (!itemHay.includes(query)) return false;
+      }
+      return true;
+    });
+
+    const avgPct = filteredSuggested.length > 0
+      ? Math.round(filteredSuggested.reduce((acc, g) => acc + g.pct, 0) / filteredSuggested.length)
+      : 0;
+    if (DOM.mmSuggestedBadge) DOM.mmSuggestedBadge.textContent = `${filteredSuggested.length} 組`;
+    if (DOM.mmSuggestedMeta) {
+      const totalInGroups = filteredSuggested.reduce((acc, g) => acc + g.members.length, 0);
+      DOM.mmSuggestedMeta.textContent = filteredSuggested.length > 0
+        ? `共配對 ${totalInGroups} 隻 · 平均相容度 ${avgPct}%`
+        : '目前篩選條件無符合的推薦分組';
+    }
+    if (DOM.mmSuggestedBody) DOM.mmSuggestedBody.classList.toggle('hidden', !!state.mmSuggestedCollapsed);
+    if (DOM.btnMmToggleSuggested) {
+      DOM.btnMmToggleSuggested.textContent = state.mmSuggestedCollapsed ? '▸' : '▾';
+      DOM.btnMmToggleSuggested.setAttribute('aria-expanded', state.mmSuggestedCollapsed ? 'false' : 'true');
+    }
+
+    if (DOM.mmSuggestedList && !state.mmSuggestedCollapsed) {
+      const limit = state.mmVisibleLimit || 24;
+      const visible = filteredSuggested.slice(0, limit);
+      DOM.mmSuggestedList.innerHTML = visible.map(g =>
+        renderMatchmakerGroupCardHTML(g, false, prefDb, tasteSet)
+      ).join('');
+
+      const remaining = Math.max(0, filteredSuggested.length - visible.length);
+      if (DOM.mmLoadMoreWrap && DOM.btnMmLoadMore) {
+        if (remaining > 0) {
+          DOM.mmLoadMoreWrap.classList.remove('hidden');
+          DOM.btnMmLoadMore.textContent = `展開更多推薦分組（尚餘 ${remaining} 組）`;
+        } else {
+          DOM.mmLoadMoreWrap.classList.add('hidden');
+        }
+      }
+    }
+
+    return filteredSuggested.length > 0 || myGroups.length > 0;
+  }
+
+  window.PokopiaMatchmakerUI = {
+    render: renderMatchmaker,
+    addMyGroup: addMyMatchmakerGroup,
+    adoptGroup: adoptSuggestedMatchmakerGroup,
+    addMember: addMemberToMyMatchmakerGroup,
+    removeMember: removeMemberFromMyMatchmakerGroup,
+    deleteGroup: deleteMyMatchmakerGroup,
+    markGroupBuilt: markMatchmakerGroupBuilt,
+    getState: () => ({
+      matchmakerGroups: state.matchmakerGroups || [],
+      mmPreferEvo: !!state.mmPreferEvo,
+      mmScope: state.mmScope
+    })
+  };
+
   // Render All depending on active tab
   function renderAll() {
     let hasResults = true;
@@ -5206,6 +5908,8 @@
       hasResults = renderHabitat();
     } else if (state.currentTab === 'habitatCatalog') {
       hasResults = renderHabitatCatalog();
+    } else if (state.currentTab === 'matchmaker') {
+      hasResults = renderMatchmaker();
     } else if (state.currentTab === 'litter') {
       hasResults = renderLitter();
     } else if (state.currentTab === 'humanRecords') {
@@ -7634,6 +8338,7 @@
           benchOverrides:    state.benchOverrides    || {},
           autoFarmChecked:   state.autoFarmChecked   || {},
           humanRecordsChecked: state.humanRecordsChecked || {},
+          matchmakerGroups:  state.matchmakerGroups  || [],
           customBoxes:       state.customBoxes       || [],
           regionAssignments: state.regionAssignments || {}
         };
@@ -9390,6 +10095,7 @@
               'pokopia_custom_storage',
               'pokopia_autofarm_checked',
               'pokopia_human_records_checked_v1',
+              'pokopia_matchmaker_groups_v1',
               'pokopia_bench_overrides',
               'pokopia_region_assignments',
               'pokopia_custom_videos',

@@ -1,12 +1,12 @@
-const CACHE_NAME = 'pokopia-cache-v4.101.39';
+const CACHE_NAME = 'pokopia-cache-v4.101.40';
 const ASSET_CACHE_NAME = 'pokopia-assets-v4.101.34';
 
 // 精簡安裝期預快取：僅保留核心頁面、樣式、資料腳本與 App 圖示（圖片與動態像素 GIF 改採 Cache-First 按需快取）
 const STATIC_ASSETS = [
   './',
   './index.html',
-  './index.css?v=4.101.39',
-  './data.js?v=4.101.36',
+  './index.css?v=4.101.40',
+  './data.js?v=4.101.40',
   './preferences_db.js?v=4.101.30',
   './autofarm_data.js?v=4.15.0',
   './region_data.js?v=4.101.21',
@@ -14,7 +14,8 @@ const STATIC_ASSETS = [
   './habitat_5x5_data.js?v=4.101.29',
   './litter_data.js?v=4.101.31',
   './human_records_data.js?v=4.101.32',
-  './firebase.js?v=4.101.37',
+  './matchmaker.js?v=4.101.40',
+  './firebase.js?v=4.101.40',
   './buzz_voxel_data.js?v=4.101.1',
   './buzz_balloon_voxel_data.js?v=4.101.18',
   './bulbasaur_voxel_data.js?v=4.101.1',
@@ -26,7 +27,7 @@ const STATIC_ASSETS = [
   './venusaur80_v2_voxel_data.js?v=4.101.1',
   './venusaur_voxel_data.js?v=4.101.1',
   './voxel_editor.js?v=4.101.27',
-  './app.js?v=4.101.38',
+  './app.js?v=4.101.40',
   './pokemon_runners.js?v=4.101.27',
   './assets/icons/venusaur_toggle_icon.webp',
   './manifest.json',

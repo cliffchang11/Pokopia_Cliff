@@ -239,6 +239,11 @@
     } else if (local && local.regionAssignments && typeof local.regionAssignments === 'object') {
       merged.regionAssignments = local.regionAssignments;
     }
+    if (cloud && Array.isArray(cloud.matchmakerGroups)) {
+      merged.matchmakerGroups = cloud.matchmakerGroups;
+    } else if (local && Array.isArray(local.matchmakerGroups)) {
+      merged.matchmakerGroups = local.matchmakerGroups;
+    }
     // 刪除影片黑名單聯集合併 (防跨裝置增補復活)
     const delVideoIdSet = new Set();
     if (cloud && cloud.deletedVideoIds && Array.isArray(cloud.deletedVideoIds)) {
