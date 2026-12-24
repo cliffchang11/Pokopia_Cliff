@@ -15618,15 +15618,21 @@ body.has-floating-back .scroll-top-btn {
 }
 
 .pkm-built-btn:hover {
-  color: #10b981;
-  border-color: #10b981;
-  background: rgba(16, 185, 129, 0.08);
+  color: #ea580c;
+  border-color: #f97316;
+  background: rgba(249, 115, 22, 0.12);
 }
 
 .pkm-built-btn.is-built {
-  color: #059669;
-  background: rgba(16, 185, 129, 0.16);
-  border-color: #10b981;
+  color: #ffffff;
+  background: #f97316;
+  border-color: #ea580c;
+}
+
+.pkm-built-btn.is-built:hover {
+  color: #ffffff;
+  background: #ea580c;
+  border-color: #c2410c;
 }
 
 .pkm-built-btn.is-built .pkm-built-svg {
@@ -15641,15 +15647,21 @@ body.has-floating-back .scroll-top-btn {
 }
 
 [data-theme="dark"] .pkm-built-btn:hover {
-  color: #34d399;
-  border-color: #34d399;
-  background: rgba(16, 185, 129, 0.12);
+  color: #fb923c;
+  border-color: #fb923c;
+  background: rgba(249, 115, 22, 0.16);
 }
 
 [data-theme="dark"] .pkm-built-btn.is-built {
-  color: #34d399;
-  background: rgba(16, 185, 129, 0.24);
-  border-color: #34d399;
+  color: #ffffff;
+  background: #ea580c;
+  border-color: #fb923c;
+}
+
+[data-theme="dark"] .pkm-built-btn.is-built:hover {
+  color: #ffffff;
+  background: #f97316;
+  border-color: #fdba74;
 }
 
 .pkm-table-status-stack .pkm-built-btn {
@@ -16121,8 +16133,8 @@ body.has-floating-back .scroll-top-btn {
 }
 
 .build-pkm-card.is-built {
-  border-color: rgba(16, 185, 129, 0.55);
-  background: linear-gradient(180deg, rgba(16, 185, 129, 0.06), var(--bg-card) 55%);
+  border-color: rgba(249, 115, 22, 0.58);
+  background: linear-gradient(180deg, rgba(249, 115, 22, 0.08), var(--bg-card) 55%);
 }
 
 .build-pkm-card-head {
