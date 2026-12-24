@@ -17283,6 +17283,361 @@ body.has-floating-back .scroll-top-btn {
   color: #4f46e5;
 }
 
+/* ── v4.101.41：地區篩選 ＋ 雙模式切換膠囊（📍 同區重配 ⇄ 🌐 跨區找組） ── */
+.mm-region-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  flex-wrap: wrap;
+}
+
+.mm-region-select {
+  min-width: 8.8rem;
+}
+
+.mm-region-mode-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.18rem;
+  border-radius: 9999px;
+  background: var(--bg-body, rgba(148, 163, 184, 0.12));
+  border: 1px solid rgba(16, 185, 129, 0.32);
+}
+
+.mm-region-mode-seg.hidden {
+  display: none !important;
+}
+
+.mm-region-mode-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 0.26rem 0.68rem;
+  border-radius: 9999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.mm-region-mode-btn:hover {
+  color: var(--text-primary);
+}
+
+.mm-region-mode-btn.active {
+  background: #10b981;
+  color: #ffffff;
+  box-shadow: 0 1px 4px rgba(16, 185, 129, 0.28);
+}
+
+[data-theme="dark"] .mm-region-mode-seg {
+  border-color: rgba(52, 211, 153, 0.35);
+}
+
+[data-theme="dark"] .mm-region-mode-btn.active {
+  background: #059669;
+  color: #ecfdf5;
+}
+
+/* ── 卡片上可點擊環境／口味／喜歡風格標籤（含 1/4 單人喜好直達抽屜） ── */
+.mm-env-pill.mm-clickable-pref {
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+}
+
+.mm-env-pill.mm-clickable-pref:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1);
+}
+
+.mm-env-pill.mm-clickable-pref.is-pref-active {
+  background: #10b981;
+  border-color: #059669;
+  color: #ffffff;
+}
+
+.mm-meta-pref-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.73rem;
+  font-weight: 600;
+  padding: 0.08rem 0.36rem;
+  border-radius: 9999px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.mm-meta-pref-btn:hover {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.35);
+  color: #047857;
+}
+
+.mm-meta-pref-btn.is-pref-active {
+  background: #10b981;
+  border-color: #059669;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+[data-theme="dark"] .mm-meta-pref-btn:hover {
+  background: rgba(52, 211, 153, 0.18);
+  color: #6ee7b7;
+}
+
+.mm-member-reg-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.06rem 0.4rem;
+  border-radius: 9999px;
+  font-size: 0.71rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.mm-member-reg-chip.is-match {
+  background: rgba(249, 115, 22, 0.14);
+  border: 1px solid rgba(249, 115, 22, 0.38);
+  color: #c2410c;
+  font-weight: 800;
+}
+
+[data-theme="dark"] .mm-member-reg-chip.is-match {
+  background: rgba(249, 115, 22, 0.22);
+  color: #fdba74;
+}
+
+button.mm-fav-tag {
+  cursor: pointer;
+  font-family: inherit;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.12s ease;
+}
+
+button.mm-fav-tag:hover {
+  border-color: #10b981;
+  color: #047857;
+  transform: translateY(-1px);
+}
+
+[data-theme="dark"] button.mm-fav-tag:hover {
+  border-color: #34d399;
+  color: #6ee7b7;
+}
+
+button.mm-fav-tag.is-pref-active {
+  background: #10b981;
+  border-color: #059669;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(16, 185, 129, 0.26);
+}
+
+/* ── 卡片底部：互動式詳細裝潢分類抽屜（對齊「挑選建房」高質感卡片風格） ── */
+.mm-items-footer.is-drawer-open {
+  gap: 0.65rem;
+  padding: 0.78rem 1rem 0.95rem;
+}
+
+.mm-items-empty-hint {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.mm-drawer-highlight-box {
+  padding: 0.78rem 0.92rem;
+  border-radius: 0.9rem;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.09), rgba(245, 158, 11, 0.05));
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 0.56rem;
+}
+
+[data-theme="dark"] .mm-drawer-highlight-box {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(59, 130, 246, 0.08));
+  border-color: rgba(52, 211, 153, 0.3);
+}
+
+.mm-drawer-highlight-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.mm-drawer-highlight-title {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #047857;
+}
+
+[data-theme="dark"] .mm-drawer-highlight-title {
+  color: #6ee7b7;
+}
+
+.mm-drawer-highlight-hint {
+  font-size: 0.73rem;
+  color: var(--text-muted);
+}
+
+.mm-drawer-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.42rem;
+}
+
+.mm-drawer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  padding: 0.32rem 0.72rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(16, 185, 129, 0.34);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 0.79rem;
+  font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.mm-drawer-pill:hover {
+  border-color: #10b981;
+  background: rgba(16, 185, 129, 0.1);
+}
+
+.mm-drawer-pill.is-combo {
+  border-color: rgba(59, 130, 246, 0.4);
+}
+
+.mm-drawer-pill.is-solo {
+  border-style: dashed;
+  border-color: rgba(245, 158, 11, 0.55);
+}
+
+.mm-drawer-pill-ratio {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.06rem 0.38rem;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+}
+
+[data-theme="dark"] .mm-drawer-pill-ratio {
+  background: rgba(52, 211, 153, 0.2);
+  color: #6ee7b7;
+}
+
+.mm-drawer-pill.is-combo .mm-drawer-pill-ratio {
+  background: rgba(37, 99, 235, 0.14);
+  color: #1d4ed8;
+}
+
+[data-theme="dark"] .mm-drawer-pill.is-combo .mm-drawer-pill-ratio {
+  background: rgba(96, 165, 250, 0.22);
+  color: #93c5fd;
+}
+
+.mm-drawer-pill.active {
+  background: #10b981;
+  border-color: #059669;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.28);
+}
+
+.mm-drawer-pill.active.is-combo {
+  background: #2563eb;
+  border-color: #1d4ed8;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);
+}
+
+.mm-drawer-pill.active .mm-drawer-pill-ratio {
+  background: rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+/* 展開的完整傢俱／食物圖示卡片盒 */
+.mm-drawer-items-box {
+  padding: 0.78rem 0.92rem;
+  border-radius: 0.9rem;
+  background: var(--bg-body, rgba(148, 163, 184, 0.07));
+  border: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 0.58rem;
+}
+
+.mm-drawer-items-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.mm-drawer-items-title {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.mm-drawer-close-btn {
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 0.5rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.mm-drawer-close-btn:hover {
+  background: rgba(148, 163, 184, 0.16);
+  color: var(--text-primary);
+}
+
+.mm-drawer-items-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.44rem;
+}
+
+.mm-drawer-item-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.32rem 0.64rem;
+  border-radius: 0.65rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  color: var(--text-primary);
+  font-size: 0.79rem;
+  font-weight: 700;
+}
+
+.mm-drawer-item-card img {
+  width: 1.4rem;
+  height: 1.4rem;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
 /* ── iPad / 平板響應式 (641px ~ 1099px): 2 欄室友卡 ── */
 @media (max-width: 1099px) {
   .mm-members-grid {
@@ -17293,6 +17648,9 @@ body.has-floating-back .scroll-top-btn {
   }
   .mm-member-cell:nth-child(4n) {
     border-right: none;
+  }
+  .mm-region-control {
+    flex-wrap: wrap;
   }
 }
 
@@ -17316,6 +17674,23 @@ body.has-floating-back .scroll-top-btn {
   .mm-select-filters {
     width: 100%;
   }
+  .mm-region-control {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .mm-region-select {
+    width: 100%;
+  }
+  .mm-region-mode-seg {
+    width: 100%;
+  }
+  .mm-region-mode-btn {
+    flex: 1;
+    text-align: center;
+    padding: 0.34rem 0.5rem;
+    font-size: 0.76rem;
+  }
   .mm-select {
     flex: 1;
   }
@@ -17333,5 +17708,20 @@ body.has-floating-back .scroll-top-btn {
   }
   .mm-group-head {
     padding: 0.6rem 0.8rem;
+  }
+  .mm-items-footer.is-drawer-open {
+    padding: 0.7rem 0.8rem 0.85rem;
+  }
+  .mm-drawer-highlight-box,
+  .mm-drawer-items-box {
+    padding: 0.68rem 0.74rem;
+  }
+  .mm-drawer-pill {
+    font-size: 0.75rem;
+    padding: 0.28rem 0.6rem;
+  }
+  .mm-drawer-item-card {
+    font-size: 0.76rem;
+    padding: 0.28rem 0.54rem;
   }
 }

@@ -1,11 +1,11 @@
-const CACHE_NAME = 'pokopia-cache-v4.101.40';
+const CACHE_NAME = 'pokopia-cache-v4.101.41';
 const ASSET_CACHE_NAME = 'pokopia-assets-v4.101.34';
 
 // 精簡安裝期預快取：僅保留核心頁面、樣式、資料腳本與 App 圖示（圖片與動態像素 GIF 改採 Cache-First 按需快取）
 const STATIC_ASSETS = [
   './',
   './index.html',
-  './index.css?v=4.101.40',
+  './index.css?v=4.101.41',
   './data.js?v=4.101.40',
   './preferences_db.js?v=4.101.30',
   './autofarm_data.js?v=4.15.0',
@@ -27,7 +27,7 @@ const STATIC_ASSETS = [
   './venusaur80_v2_voxel_data.js?v=4.101.1',
   './venusaur_voxel_data.js?v=4.101.1',
   './voxel_editor.js?v=4.101.27',
-  './app.js?v=4.101.40',
+  './app.js?v=4.101.41',
   './pokemon_runners.js?v=4.101.27',
   './assets/icons/venusaur_toggle_icon.webp',
   './manifest.json',

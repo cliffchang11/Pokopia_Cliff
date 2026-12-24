@@ -202,10 +202,13 @@
     })(),
     mmPreferEvo: true,
     mmScope: 'all',          // 'all' | 'unbuilt' | 'unlocked'
+    mmRegionFilter: 'all',   // 'all' | regionId | 'unassigned'
+    mmRegionMode: 'local',   // 'local' (同區重配) | 'cross' (跨區找組)
     mmEnvFilter: 'all',
     mmSpecFilter: 'all',
     mmVisibleLimit: 24,
     mmExpandedItems: {},
+    mmCardDrawers: {},       // { [cardKey]: { tabType: 'combo'|'env'|'thing'|'taste', tabKey: string } }
     mmActivePickerGroupId: null,
     mmPickerQuery: '',
     mmMyGroupsCollapsed: false,
@@ -732,6 +735,8 @@
     matchmakerSection: document.getElementById('matchmakerSection'),
     chkMmPreferEvo: document.getElementById('chkMmPreferEvo'),
     mmScopeSeg: document.getElementById('mmScopeSeg'),
+    mmRegionFilter: document.getElementById('mmRegionFilter'),
+    mmRegionModeSeg: document.getElementById('mmRegionModeSeg'),
     mmEnvFilter: document.getElementById('mmEnvFilter'),
     mmSpecFilter: document.getElementById('mmSpecFilter'),
     mmMyGroupsBadge: document.getElementById('mmMyGroupsBadge'),
@@ -1927,6 +1932,7 @@
       DOM.chkMmPreferEvo.addEventListener('change', (e) => {
         state.mmPreferEvo = !!e.target.checked;
         state.mmVisibleLimit = 24;
+        clearSuggestedCardDrawers();
         renderMatchmaker();
       });
     }
@@ -1936,6 +1942,27 @@
         if (!btn) return;
         state.mmScope = btn.getAttribute('data-mm-scope') || 'all';
         state.mmVisibleLimit = 24;
+        clearSuggestedCardDrawers();
+        renderMatchmaker();
+      });
+    }
+    if (DOM.mmRegionFilter) {
+      DOM.mmRegionFilter.addEventListener('change', (e) => {
+        state.mmRegionFilter = e.target.value || 'all';
+        state.mmVisibleLimit = 24;
+        clearSuggestedCardDrawers();
+        renderMatchmaker();
+      });
+    }
+    if (DOM.mmRegionModeSeg) {
+      DOM.mmRegionModeSeg.addEventListener('click', (e) => {
+        const btn = e.target.closest('.mm-region-mode-btn[data-mm-region-mode]');
+        if (!btn) return;
+        const nextMode = btn.getAttribute('data-mm-region-mode') || 'local';
+        if (state.mmRegionMode === nextMode) return;
+        state.mmRegionMode = nextMode;
+        state.mmVisibleLimit = 24;
+        clearSuggestedCardDrawers();
         renderMatchmaker();
       });
     }
@@ -1943,6 +1970,7 @@
       DOM.mmEnvFilter.addEventListener('change', (e) => {
         state.mmEnvFilter = e.target.value || 'all';
         state.mmVisibleLimit = 24;
+        clearSuggestedCardDrawers();
         renderMatchmaker();
       });
     }
@@ -1950,6 +1978,7 @@
       DOM.mmSpecFilter.addEventListener('change', (e) => {
         state.mmSpecFilter = e.target.value || 'all';
         state.mmVisibleLimit = 24;
+        clearSuggestedCardDrawers();
         renderMatchmaker();
       });
     }
@@ -2002,8 +2031,35 @@
       if (expandItemsBtn) {
         const key = expandItemsBtn.getAttribute('data-mm-expand-items');
         if (key) {
-          state.mmExpandedItems[key] = !state.mmExpandedItems[key];
-          renderMatchmaker();
+          toggleMatchmakerCardDrawer(key, null);
+        }
+        return;
+      }
+      const closeDrawerBtn = e.target.closest('[data-mm-drawer-close]');
+      if (closeDrawerBtn) {
+        const key = closeDrawerBtn.getAttribute('data-mm-drawer-close');
+        if (key) {
+          closeMatchmakerCardDrawer(key);
+        }
+        return;
+      }
+      const drawerTabBtn = e.target.closest('[data-mm-drawer-tab]');
+      if (drawerTabBtn) {
+        const key = drawerTabBtn.getAttribute('data-mm-drawer-card');
+        const tabType = drawerTabBtn.getAttribute('data-mm-drawer-tab');
+        const tabKey = drawerTabBtn.getAttribute('data-mm-drawer-key') || '';
+        if (key && tabType) {
+          openMatchmakerCardDrawerTab(key, tabType, tabKey, false);
+        }
+        return;
+      }
+      const prefTagBtn = e.target.closest('[data-mm-pref-card]');
+      if (prefTagBtn) {
+        const key = prefTagBtn.getAttribute('data-mm-pref-card');
+        const tabType = prefTagBtn.getAttribute('data-mm-pref-type');
+        const tabKey = prefTagBtn.getAttribute('data-mm-pref-key') || '';
+        if (key && tabType && tabKey) {
+          openMatchmakerCardDrawerTab(key, tabType, tabKey, true);
         }
         return;
       }
@@ -5573,14 +5629,336 @@
     }).join('');
   }
 
-  function renderMatchmakerGroupCardHTML(groupObj, isMyGroup, prefDb, tasteSet) {
+  // ── 室友配對 v4.101.41：地區查詢映射 & 卡片互動分類裝潢抽屜（局部更新零重算） ──
+  let _mmRenderedCardsMap = new Map();
+
+  function buildMatchmakerPkmRegionMap() {
+    const assignments = getRegionAssignments();
+    const regData = (window.POKOPIA_REGION_DATA && window.POKOPIA_REGION_DATA.regions) || [];
+    const map = new Map();
+    regData.forEach(reg => {
+      const list = assignments[reg.id] || [];
+      list.forEach(pid => {
+        if (pid && !map.has(pid)) {
+          map.set(pid, { regionId: reg.id, regionName: reg.name });
+        }
+      });
+    });
+    return map;
+  }
+
+  function matchesMatchmakerRegion(pkmId, regionFilter, pkmRegionMap) {
+    if (!regionFilter || regionFilter === 'all') return true;
+    const entry = pkmRegionMap.get(pkmId);
+    if (regionFilter === 'unassigned') return !entry;
+    return !!(entry && entry.regionId === regionFilter);
+  }
+
+  function clearSuggestedCardDrawers() {
+    if (!state.mmCardDrawers) return;
+    Object.keys(state.mmCardDrawers).forEach(k => {
+      if (k.startsWith('sg_')) {
+        delete state.mmCardDrawers[k];
+        if (state.mmExpandedItems) delete state.mmExpandedItems[k];
+      }
+    });
+  }
+
+  function buildMatchmakerDrawerData(groupObj, prefDb, tasteSet) {
+    const mm = window.PokopiaMatchmaker;
+    const members = groupObj.members || [];
+    const n = members.length;
+    const comboItems = n > 0 ? mm.getSuggestedItemsForGroup(members, prefDb) : [];
+
+    // 1. 環境（該屋成員的環境統計，通常為 1 項 n/n；自訂混合屋可有多項）
+    const envCounts = new Map();
+    members.forEach(m => {
+      if (m && m.environment) {
+        envCounts.set(m.environment, (envCounts.get(m.environment) || 0) + 1);
+      }
+    });
+    const envEntries = Array.from(envCounts.entries())
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-Hant'))
+      .map(([key, count]) => ({ key, count, total: n }));
+
+    // 2. 共同風格（>= 2 人共享；若組內僅 1 隻則列出該隻風格）
+    const minShared = Math.min(2, n);
+    const sharedThingEntries = Object.entries(groupObj.tagCounts || {})
+      .filter(([, cnt]) => cnt >= minShared)
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-Hant'))
+      .map(([key, count]) => ({ key, count, total: n }));
+
+    // 3. 組內重複口味（>= 2 人共享；若組內僅 1 隻則列出該隻口味）
+    const tasteCounts = new Map();
+    members.forEach(m => {
+      const t = mm.getPkmTaste(m, tasteSet);
+      if (t) tasteCounts.set(t, (tasteCounts.get(t) || 0) + 1);
+    });
+    const sharedTasteEntries = Array.from(tasteCounts.entries())
+      .filter(([, cnt]) => cnt >= minShared)
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-Hant'))
+      .map(([key, count]) => ({ key, count, total: n }));
+
+    let defaultTab = null;
+    if (comboItems.length > 0) {
+      defaultTab = { tabType: 'combo', tabKey: '__combo__' };
+    } else if (envEntries.length > 0) {
+      defaultTab = { tabType: 'env', tabKey: envEntries[0].key };
+    } else if (sharedThingEntries.length > 0) {
+      defaultTab = { tabType: 'thing', tabKey: sharedThingEntries[0].key };
+    } else if (sharedTasteEntries.length > 0) {
+      defaultTab = { tabType: 'taste', tabKey: sharedTasteEntries[0].key };
+    }
+
+    return {
+      n,
+      comboItems,
+      envEntries,
+      sharedThingEntries,
+      sharedTasteEntries,
+      tasteCounts,
+      defaultTab
+    };
+  }
+
+  function renderMatchmakerFooterInnerHTML(cardKey, groupObj, prefDb, tasteSet) {
+    const members = groupObj.members || [];
+    if (members.length === 0) return '';
+
+    const data = buildMatchmakerDrawerData(groupObj, prefDb, tasteSet);
+    const activeDrawer = (state.mmCardDrawers && state.mmCardDrawers[cardKey]) || null;
+    const previewCnt = 6;
+
+    // ── 收合態：精簡預覽前 6 顆一物多用高命中傢俱 + 「展開詳細裝潢 →」 ──
+    if (!activeDrawer) {
+      const previewItems = data.comboItems.slice(0, previewCnt);
+      const previewHTML = previewItems.length > 0
+        ? previewItems.map(it => `
+            <span class="mm-item-chip" title="同時滿足：${escapeHTML((it.matchedTags || []).join('、'))}">
+              ${it.icon ? `<img decoding="async" loading="lazy" src="${it.icon}" alt="${escapeHTML(it.name)}">` : ''}
+              <span>${escapeHTML(it.name)}</span>
+              <span class="mm-item-hit-badge">${it.hitCount}</span>
+            </span>
+          `).join('')
+        : `<span class="mm-items-empty-hint">點擊右側「展開詳細裝潢」或上方任一環境／喜好標籤，檢視全部傢俱與食物清單</span>`;
+
+      const labelText = data.comboItems.length > 0
+        ? '🛋️ 推薦共用傢俱（數字＝命中喜好數）'
+        : '🛋️ 房屋裝潢建議';
+      const expandText = data.comboItems.length > 0
+        ? `展開詳細裝潢（共 ${data.comboItems.length} 綜合＋環境／風格）→`
+        : '展開詳細裝潢（環境／風格／口味）→';
+
+      return `
+        <div class="mm-items-head">
+          <span class="mm-items-label">${labelText}</span>
+          <button type="button" class="mm-items-expand-btn" data-mm-expand-items="${escapeHTML(cardKey)}" aria-expanded="false">${expandText}</button>
+        </div>
+        <div class="mm-items-pills">${previewHTML}</div>
+      `;
+    }
+
+    // ── 展開態：比照「挑選建房」高質感互動分類抽屜（膠囊列 + 完整圖示物品網格） ──
+    const pills = [];
+    if (data.comboItems.length > 0) {
+      pills.push({
+        tabType: 'combo',
+        tabKey: '__combo__',
+        label: '⭐ 一物多用共用',
+        badge: `${data.comboItems.length}`,
+        isCombo: true
+      });
+    }
+    data.envEntries.forEach(e => {
+      pills.push({
+        tabType: 'env',
+        tabKey: e.key,
+        label: e.key,
+        badge: `${e.count}/${e.total}`
+      });
+    });
+    data.sharedThingEntries.forEach(th => {
+      pills.push({
+        tabType: 'thing',
+        tabKey: th.key,
+        label: th.key,
+        badge: `${th.count}/${th.total}`
+      });
+    });
+    data.sharedTasteEntries.forEach(ta => {
+      pills.push({
+        tabType: 'taste',
+        tabKey: ta.key,
+        label: `🍽️ ${ta.key}`,
+        badge: `${ta.count}/${ta.total}`
+      });
+    });
+
+    // 若使用者直接點擊卡片上「單人獨有 (1/n)」的風格或口味，動態附上該上下文膠囊以利辨識與切回
+    const hasMatchInPills = pills.some(p => p.tabType === activeDrawer.tabType && p.tabKey === activeDrawer.tabKey);
+    if (!hasMatchInPills && activeDrawer.tabKey) {
+      let soloCount = 1;
+      if (activeDrawer.tabType === 'thing') {
+        soloCount = (groupObj.tagCounts && groupObj.tagCounts[activeDrawer.tabKey]) || 1;
+      } else if (activeDrawer.tabType === 'taste') {
+        soloCount = data.tasteCounts.get(activeDrawer.tabKey) || 1;
+      }
+      pills.push({
+        tabType: activeDrawer.tabType,
+        tabKey: activeDrawer.tabKey,
+        label: activeDrawer.tabType === 'taste' ? `🍽️ ${activeDrawer.tabKey}` : activeDrawer.tabKey,
+        badge: `${soloCount}/${data.n}`,
+        isSolo: true
+      });
+    }
+
+    const pillsHTML = pills.map(p => {
+      const isActive = p.tabType === activeDrawer.tabType && p.tabKey === activeDrawer.tabKey;
+      const extraCls = p.isCombo ? ' is-combo' : (p.isSolo ? ' is-solo' : '');
+      return `
+        <button type="button" class="mm-drawer-pill${extraCls}${isActive ? ' active' : ''}" data-mm-drawer-card="${escapeHTML(cardKey)}" data-mm-drawer-tab="${escapeHTML(p.tabType)}" data-mm-drawer-key="${escapeHTML(p.tabKey)}" aria-pressed="${isActive ? 'true' : 'false'}">
+          <span>${escapeHTML(p.label)}</span>
+          <span class="mm-drawer-pill-ratio">${escapeHTML(p.badge)}</span>
+        </button>
+      `;
+    }).join('');
+
+    // 解析目前選中分類的完整清單
+    let panelTitle = '';
+    let itemCardsHTML = '';
+    if (activeDrawer.tabType === 'combo') {
+      panelTitle = `一物多用共用傢俱（共 ${data.comboItems.length} 項 · 數字＝同時命中風格數）`;
+      itemCardsHTML = data.comboItems.length > 0
+        ? data.comboItems.map(it => `
+            <div class="mm-drawer-item-card" title="同時滿足：${escapeHTML((it.matchedTags || []).join('、'))}">
+              ${it.icon ? `<img decoding="async" loading="lazy" src="${it.icon}" alt="${escapeHTML(it.name)}">` : ''}
+              <span>${escapeHTML(it.name)}</span>
+              <span class="mm-item-hit-badge">${it.hitCount}</span>
+            </div>
+          `).join('')
+        : `<span class="mm-items-empty-hint">此組尚無跨風格共用傢俱，請點選上方環境或風格標籤查看完整傢俱</span>`;
+    } else {
+      const resolved = resolvePreferenceItemsForBuild(activeDrawer.tabKey, activeDrawer.tabType);
+      panelTitle = `${resolved.title}（共 ${resolved.items.length} 項）`;
+      itemCardsHTML = resolved.items.length > 0
+        ? resolved.items.map(it => `
+            <div class="mm-drawer-item-card" title="${escapeHTML(it.name)}">
+              ${it.icon ? `<img decoding="async" loading="lazy" src="${it.icon}" alt="${escapeHTML(it.name)}">` : ''}
+              <span>${escapeHTML(it.name)}</span>
+            </div>
+          `).join('')
+        : `<span class="mm-items-empty-hint">目前無收錄對應代表物品</span>`;
+    }
+
+    return `
+      <div class="mm-items-head">
+        <span class="mm-items-label">🛋️ 詳細裝潢清單</span>
+        <button type="button" class="mm-items-expand-btn" data-mm-expand-items="${escapeHTML(cardKey)}" aria-expanded="true">收合詳細裝潢 ↑</button>
+      </div>
+      <div class="mm-drawer-highlight-box">
+        <div class="mm-drawer-highlight-head">
+          <span class="mm-drawer-highlight-title">✨ 共同喜好亮點（重複出現）</span>
+          <span class="mm-drawer-highlight-hint">點擊標籤切換完整傢俱清單 · 亦可點上方任一單人喜好</span>
+        </div>
+        <div class="mm-drawer-pills">${pillsHTML}</div>
+      </div>
+      <div class="mm-drawer-items-box" data-mm-drawer-panel="${escapeHTML(activeDrawer.tabType)}">
+        <div class="mm-drawer-items-head">
+          <span class="mm-drawer-items-title">🛋️ ${escapeHTML(panelTitle)}</span>
+          <button type="button" class="mm-drawer-close-btn" data-mm-drawer-close="${escapeHTML(cardKey)}" title="收合詳細裝潢" aria-label="收合詳細裝潢">✕</button>
+        </div>
+        <div class="mm-drawer-items-grid">${itemCardsHTML}</div>
+      </div>
+    `;
+  }
+
+  // O(1) 局部更新單張卡片底部裝潢抽屜與卡片上標籤高亮（絕對不重跑全頁 395 隻配對）
+  function updateMatchmakerCardDrawerDOM(cardKey) {
+    const cached = _mmRenderedCardsMap.get(cardKey);
+    if (!cached) return false;
+    const prefDb = window.POKOPIA_PREFERENCES_DB || {};
+    const mm = window.PokopiaMatchmaker;
+    if (!mm) return false;
+    const tasteSet = mm.getTasteSet(prefDb);
+    const activeDrawer = (state.mmCardDrawers && state.mmCardDrawers[cardKey]) || null;
+
+    if (state.mmExpandedItems) {
+      state.mmExpandedItems[cardKey] = !!activeDrawer;
+    }
+
+    const cardEl = document.querySelector(`article.mm-group-card[data-mm-card="${cardKey}"]`);
+    if (!cardEl) return false;
+
+    const footerEl = cardEl.querySelector('.mm-items-footer');
+    if (footerEl) {
+      footerEl.innerHTML = renderMatchmakerFooterInnerHTML(cardKey, cached.groupObj, prefDb, tasteSet);
+      footerEl.classList.toggle('is-drawer-open', !!activeDrawer);
+    }
+
+    // 同步卡片上方環境／風格／口味按鈕的啟用高亮
+    if (typeof cardEl.querySelectorAll === 'function') {
+      cardEl.querySelectorAll('[data-mm-pref-card]').forEach(btn => {
+        const tType = btn.getAttribute('data-mm-pref-type');
+        const tKey = btn.getAttribute('data-mm-pref-key');
+        const isHit = !!(activeDrawer && activeDrawer.tabType === tType && activeDrawer.tabKey === tKey);
+        btn.classList.toggle('is-pref-active', isHit);
+      });
+    }
+    return true;
+  }
+
+  function toggleMatchmakerCardDrawer(cardKey, explicitTab) {
+    if (!state.mmCardDrawers) state.mmCardDrawers = {};
+    const cur = state.mmCardDrawers[cardKey];
+    if (cur && !explicitTab) {
+      delete state.mmCardDrawers[cardKey];
+    } else if (explicitTab) {
+      state.mmCardDrawers[cardKey] = explicitTab;
+    } else {
+      const cached = _mmRenderedCardsMap.get(cardKey);
+      const prefDb = window.POKOPIA_PREFERENCES_DB || {};
+      const mm = window.PokopiaMatchmaker;
+      const tasteSet = mm ? mm.getTasteSet(prefDb) : new Set();
+      const data = cached ? buildMatchmakerDrawerData(cached.groupObj, prefDb, tasteSet) : null;
+      state.mmCardDrawers[cardKey] = (data && data.defaultTab) || { tabType: 'combo', tabKey: '__combo__' };
+    }
+    if (!updateMatchmakerCardDrawerDOM(cardKey)) {
+      renderMatchmaker();
+    }
+  }
+
+  function openMatchmakerCardDrawerTab(cardKey, tabType, tabKey, toggleIfSame) {
+    if (!state.mmCardDrawers) state.mmCardDrawers = {};
+    const cur = state.mmCardDrawers[cardKey];
+    if (toggleIfSame && cur && cur.tabType === tabType && cur.tabKey === tabKey) {
+      delete state.mmCardDrawers[cardKey];
+    } else {
+      state.mmCardDrawers[cardKey] = { tabType, tabKey };
+    }
+    if (!updateMatchmakerCardDrawerDOM(cardKey)) {
+      renderMatchmaker();
+    }
+  }
+
+  function closeMatchmakerCardDrawer(cardKey) {
+    if (state.mmCardDrawers) delete state.mmCardDrawers[cardKey];
+    if (!updateMatchmakerCardDrawerDOM(cardKey)) {
+      renderMatchmaker();
+    }
+  }
+
+  function renderMatchmakerGroupCardHTML(groupObj, isMyGroup, prefDb, tasteSet, pkmRegionMap) {
     const mm = window.PokopiaMatchmaker;
     const members = groupObj.members || [];
     const n = members.length;
     const memberIdsStr = members.map(m => m.id).join(',');
     const allBuilt = n > 0 && members.every(m => !!(state.pkmBuilt && state.pkmBuilt[m.id]));
     const cardKey = `${isMyGroup ? 'my' : 'sg'}_${groupObj.id}`;
-    const isExpanded = !!(state.mmExpandedItems && state.mmExpandedItems[cardKey]);
+    const activeDrawer = (state.mmCardDrawers && state.mmCardDrawers[cardKey]) || null;
+    const activeRegFilter = state.mmRegionFilter || 'all';
+
+    // 註冊至局部更新快取
+    _mmRenderedCardsMap.set(cardKey, { groupObj, isMyGroup });
 
     // 共同專長膠囊
     const headSpecsHTML = (groupObj.sharedSpecialties || []).slice(0, 3).map(s => {
@@ -5606,12 +5984,19 @@
         <button type="button" class="mm-head-action-btn" data-mm-adopt="${escapeHTML(memberIdsStr)}" data-mm-adopt-name="${escapeHTML(adoptName)}" title="收編至上方「我的房屋」方便微調與雲端同步">＋ 收編</button>
       `;
 
+    // 環境膠囊（非混合環境時可點擊直接展開該環境全部傢俱）
+    const envActive = !!(activeDrawer && activeDrawer.tabType === 'env' && activeDrawer.tabKey === groupObj.environment);
+    const headEnvHTML = (!groupObj.hasEnvConflict && groupObj.environment && groupObj.environment !== '無指定')
+      ? `<button type="button" class="mm-env-pill mm-clickable-pref${envActive ? ' is-pref-active' : ''}" data-mm-pref-card="${escapeHTML(cardKey)}" data-mm-pref-type="env" data-mm-pref-key="${escapeHTML(groupObj.environment)}" title="點擊展開「${escapeHTML(groupObj.environment)}」全部環境營造傢俱">${escapeHTML(groupObj.environment)}</button>`
+      : `<span class="mm-env-pill ${groupObj.hasEnvConflict ? 'is-conflict' : ''}">${escapeHTML(groupObj.environment || '—')}</span>`;
+
     // 組內室友卡片
     const memberCellsHTML = members.map(pkm => {
       const isUnlocked = !!(state.pkmChecked && state.pkmChecked[pkm.id]);
       const isBuilt = !!(state.pkmBuilt && state.pkmBuilt[pkm.id]);
-      const curReg = getPokemonCurrentRegion(pkm.id);
+      const curReg = pkmRegionMap ? pkmRegionMap.get(pkm.id) : getPokemonCurrentRegion(pkm.id);
       const regText = curReg ? `📍 ${curReg.regionName}` : '';
+      const isRegMatch = activeRegFilter !== 'all' && matchesMatchmakerRegion(pkm.id, activeRegFilter, pkmRegionMap || buildMatchmakerPkmRegionMap());
       const taste = mm.getPkmTaste(pkm, tasteSet);
       const things = mm.getPkmThings(pkm, tasteSet);
       const specs = pkm.specialties || pkm.abilities || [];
@@ -5620,13 +6005,17 @@
         const cnt = (groupObj.tagCounts && groupObj.tagCounts[t]) || 1;
         const cls = (n >= 2 && cnt === n) ? 'is-all' : (cnt >= 2 ? 'is-shared' : '');
         const prefix = (n >= 2 && cnt === n) ? '✦ ' : (cnt >= 2 ? '★ ' : '');
-        return `<span class="mm-fav-tag ${cls}">${prefix}${escapeHTML(t)}</span>`;
+        const isPrefActive = !!(activeDrawer && activeDrawer.tabType === 'thing' && activeDrawer.tabKey === t);
+        return `<button type="button" class="mm-fav-tag ${cls}${isPrefActive ? ' is-pref-active' : ''}" data-mm-pref-card="${escapeHTML(cardKey)}" data-mm-pref-type="thing" data-mm-pref-key="${escapeHTML(t)}" title="點擊查看「${escapeHTML(t)}」全部對應傢俱">${prefix}${escapeHTML(t)}</button>`;
       }).join('');
 
       const specsHTML = specs.map(s => {
         const icon = SPECIALTY_ICONS[s] || '⚡';
         return `<span class="mm-spec-chip">${icon} ${escapeHTML(s)}</span>`;
       }).join('');
+
+      const memEnvActive = !!(activeDrawer && activeDrawer.tabType === 'env' && activeDrawer.tabKey === pkm.environment);
+      const memTasteActive = !!(activeDrawer && activeDrawer.tabType === 'taste' && activeDrawer.tabKey === taste);
 
       return `
         <div class="mm-member-cell">
@@ -5647,9 +6036,9 @@
             </div>
           </div>
           <div class="mm-member-meta-line">
-            <span>${escapeHTML(pkm.environment || '—')}</span>
-            ${taste ? `<span>🍽️ ${escapeHTML(taste)}</span>` : ''}
-            ${regText ? `<span>${escapeHTML(regText)}</span>` : ''}
+            ${pkm.environment ? `<button type="button" class="mm-meta-pref-btn${memEnvActive ? ' is-pref-active' : ''}" data-mm-pref-card="${escapeHTML(cardKey)}" data-mm-pref-type="env" data-mm-pref-key="${escapeHTML(pkm.environment)}" title="點擊查看「${escapeHTML(pkm.environment)}」全部環境傢俱">${escapeHTML(pkm.environment)}</button>` : '<span>—</span>'}
+            ${taste ? `<button type="button" class="mm-meta-pref-btn${memTasteActive ? ' is-pref-active' : ''}" data-mm-pref-card="${escapeHTML(cardKey)}" data-mm-pref-type="taste" data-mm-pref-key="${escapeHTML(taste)}" title="點擊查看「${escapeHTML(taste)}」全部對應食物">🍽️ ${escapeHTML(taste)}</button>` : ''}
+            ${regText ? `<span class="mm-member-reg-chip${isRegMatch ? ' is-match' : ''}">${escapeHTML(regText)}</span>` : (activeRegFilter === 'unassigned' ? '<span class="mm-member-reg-chip is-match">📍 未安置</span>' : '')}
           </div>
           <div class="mm-member-specs">${specsHTML}</div>
           <div class="mm-fav-heading">喜歡的東西</div>
@@ -5707,32 +6096,11 @@
       `;
     }
 
-    // 底部推薦傢俱條（附真實圖示 + 命中數徽章 + 展開全部）
-    let itemsFooterHTML = '';
-    if (n > 0) {
-      const allItems = mm.getSuggestedItemsForGroup(members, prefDb);
-      if (allItems.length > 0) {
-        const previewCnt = 6;
-        const shownItems = isExpanded ? allItems : allItems.slice(0, previewCnt);
-        const itemsPillsHTML = shownItems.map(it => `
-          <span class="mm-item-chip" title="同時滿足：${escapeHTML((it.matchedTags || []).join('、'))}">
-            ${it.icon ? `<img decoding="async" loading="lazy" src="${it.icon}" alt="${escapeHTML(it.name)}">` : ''}
-            <span>${escapeHTML(it.name)}</span>
-            <span class="mm-item-hit-badge">${it.hitCount}</span>
-          </span>
-        `).join('');
-        const toggleLabel = isExpanded ? '收合清單 ↑' : `展開全部 ${allItems.length} 項 →`;
-        itemsFooterHTML = `
-          <div class="mm-items-footer">
-            <div class="mm-items-head">
-              <span class="mm-items-label">🛋️ 推薦共用傢俱（數字＝命中喜好數）</span>
-              ${allItems.length > previewCnt ? `<button type="button" class="mm-items-expand-btn" data-mm-expand-items="${escapeHTML(cardKey)}">${toggleLabel}</button>` : ''}
-            </div>
-            <div class="mm-items-pills">${itemsPillsHTML}</div>
-          </div>
-        `;
-      }
-    }
+    // 底部推薦傢俱條 / 展開互動分類抽屜
+    const footerInner = n > 0 ? renderMatchmakerFooterInnerHTML(cardKey, groupObj, prefDb, tasteSet) : '';
+    const itemsFooterHTML = footerInner
+      ? `<div class="mm-items-footer${activeDrawer ? ' is-drawer-open' : ''}">${footerInner}</div>`
+      : '';
 
     return `
       <article class="mm-group-card" data-env="${escapeHTML(groupObj.envKey || 'neutral')}" data-mm-card="${escapeHTML(cardKey)}">
@@ -5742,7 +6110,7 @@
             ${headSpecsHTML}
           </div>
           <div class="mm-group-head-right">
-            <span class="mm-env-pill ${groupObj.hasEnvConflict ? 'is-conflict' : ''}">${escapeHTML(groupObj.environment || '—')}</span>
+            ${headEnvHTML}
             <span class="mm-score-pill">${scoreText}</span>
             ${rightActionsHTML}
           </div>
@@ -5765,6 +6133,42 @@
 
     const tasteSet = mm.getTasteSet(prefDb);
     const pkmMap = getPkmByIdMap();
+    const pkmRegionMap = buildMatchmakerPkmRegionMap();
+    const regData = (window.POKOPIA_REGION_DATA && window.POKOPIA_REGION_DATA.regions) || [];
+
+    // 重置本輪已渲染卡片快取（供單卡 O(1) 局部展開抽屜使用）
+    _mmRenderedCardsMap = new Map();
+
+    // 動態填充地區下拉選單（附各區即時人數）
+    if (DOM.mmRegionFilter) {
+      const regCounts = {};
+      regData.forEach(r => { regCounts[r.id] = 0; });
+      let unassignedCnt = 0;
+      allPkms.forEach(p => {
+        const hit = pkmRegionMap.get(p.id);
+        if (hit && regCounts[hit.regionId] !== undefined) regCounts[hit.regionId]++;
+        else unassignedCnt++;
+      });
+      const regOptionsHTML = `<option value="all">📍 全部地區 (${allPkms.length})</option>` +
+        regData.map(r => `<option value="${escapeHTML(r.id)}">📍 ${escapeHTML(r.name)} (${regCounts[r.id] || 0})</option>`).join('') +
+        `<option value="unassigned">📍 未安置 (${unassignedCnt})</option>`;
+      DOM.mmRegionFilter.innerHTML = regOptionsHTML;
+      DOM.mmRegionFilter.value = state.mmRegionFilter || 'all';
+    }
+
+    // 條件顯示「📍 同區重配 ⇄ 🌐 跨區找組」雙模式切換器（選全部地區時隱藏）
+    const regionFilter = state.mmRegionFilter || 'all';
+    const regionMode = state.mmRegionMode === 'cross' ? 'cross' : 'local';
+    if (DOM.mmRegionModeSeg) {
+      DOM.mmRegionModeSeg.classList.toggle('hidden', regionFilter === 'all');
+      if (typeof DOM.mmRegionModeSeg.querySelectorAll === 'function') {
+        DOM.mmRegionModeSeg.querySelectorAll('.mm-region-mode-btn').forEach(btn => {
+          const isAct = btn.getAttribute('data-mm-region-mode') === regionMode;
+          btn.classList.toggle('active', isAct);
+          btn.setAttribute('aria-checked', isAct ? 'true' : 'false');
+        });
+      }
+    }
 
     // 動態填充專長下拉（首次填充一次）
     if (DOM.mmSpecFilter && DOM.mmSpecFilter.options && DOM.mmSpecFilter.options.length <= 1) {
@@ -5805,17 +6209,21 @@
         DOM.mmMyGroupsList.innerHTML = myGroups.map(g => {
           const members = (g.memberIds || []).map(id => pkmMap.get(id)).filter(Boolean);
           const stats = mm.scoreGroup(members, tasteSet);
-          return renderMatchmakerGroupCardHTML({ id: g.id, name: g.name, members, ...stats }, true, prefDb, tasteSet);
+          return renderMatchmakerGroupCardHTML({ id: g.id, name: g.name, members, ...stats }, true, prefDb, tasteSet, pkmRegionMap);
         }).join('');
       }
     }
 
-    // 2. 依進度範圍篩選候選池並產生系統推薦分組
+    // 2. 依進度範圍與地區模式篩選候選池並產生系統推薦分組
     const scope = state.mmScope || 'all';
     const pool = allPkms.filter(p => {
       if (excludedIds.has(p.id)) return false;
       if (scope === 'unbuilt' && state.pkmBuilt && state.pkmBuilt[p.id]) return false;
       if (scope === 'unlocked' && !(state.pkmChecked && state.pkmChecked[p.id])) return false;
+      // 同區重配模式：僅以該地區現有居民重新配對，確保 100% 成員皆屬該區
+      if (regionFilter !== 'all' && regionMode === 'local') {
+        if (!matchesMatchmakerRegion(p.id, regionFilter, pkmRegionMap)) return false;
+      }
       return true;
     });
 
@@ -5824,12 +6232,16 @@
       excludedIds
     });
 
-    // 套用環境、專長與中／英／日／傢俱關鍵字篩選
+    // 套用跨區找組、環境、專長與中／英／日／傢俱關鍵字篩選
     const query = (state.searchQuery || '').trim().toLowerCase();
     const envFilter = state.mmEnvFilter || 'all';
     const specFilter = state.mmSpecFilter || 'all';
 
     const filteredSuggested = allSuggested.filter(g => {
+      if (regionFilter !== 'all' && regionMode === 'cross') {
+        const hasRegionMember = g.members.some(m => matchesMatchmakerRegion(m.id, regionFilter, pkmRegionMap));
+        if (!hasRegionMember) return false;
+      }
       if (envFilter !== 'all' && g.environment !== envFilter) return false;
       if (specFilter !== 'all') {
         const hasSpec = g.members.some(m => (m.specialties || m.abilities || []).includes(specFilter));
@@ -5853,9 +6265,19 @@
     if (DOM.mmSuggestedBadge) DOM.mmSuggestedBadge.textContent = `${filteredSuggested.length} 組`;
     if (DOM.mmSuggestedMeta) {
       const totalInGroups = filteredSuggested.reduce((acc, g) => acc + g.members.length, 0);
-      DOM.mmSuggestedMeta.textContent = filteredSuggested.length > 0
-        ? `共配對 ${totalInGroups} 隻 · 平均相容度 ${avgPct}%`
-        : '目前篩選條件無符合的推薦分組';
+      if (filteredSuggested.length > 0) {
+        let regPrefix = '';
+        if (regionFilter !== 'all') {
+          const regObj = regData.find(r => r.id === regionFilter);
+          const regName = regionFilter === 'unassigned' ? '未安置' : (regObj ? regObj.name : regionFilter);
+          regPrefix = regionMode === 'local'
+            ? `📍 ${regName}同區重配 · `
+            : `🌐 含${regName}居民（跨區最佳組） · `;
+        }
+        DOM.mmSuggestedMeta.textContent = `${regPrefix}共配對 ${totalInGroups} 隻 · 平均相容度 ${avgPct}%`;
+      } else {
+        DOM.mmSuggestedMeta.textContent = '目前篩選條件無符合的推薦分組';
+      }
     }
     if (DOM.mmSuggestedBody) DOM.mmSuggestedBody.classList.toggle('hidden', !!state.mmSuggestedCollapsed);
     if (DOM.btnMmToggleSuggested) {
@@ -5867,7 +6289,7 @@
       const limit = state.mmVisibleLimit || 24;
       const visible = filteredSuggested.slice(0, limit);
       DOM.mmSuggestedList.innerHTML = visible.map(g =>
-        renderMatchmakerGroupCardHTML(g, false, prefDb, tasteSet)
+        renderMatchmakerGroupCardHTML(g, false, prefDb, tasteSet, pkmRegionMap)
       ).join('');
 
       const remaining = Math.max(0, filteredSuggested.length - visible.length);
@@ -5892,10 +6314,23 @@
     removeMember: removeMemberFromMyMatchmakerGroup,
     deleteGroup: deleteMyMatchmakerGroup,
     markGroupBuilt: markMatchmakerGroupBuilt,
+    setRegionFilter: (regionId, mode) => {
+      state.mmRegionFilter = regionId || 'all';
+      if (mode === 'local' || mode === 'cross') state.mmRegionMode = mode;
+      state.mmVisibleLimit = 24;
+      clearSuggestedCardDrawers();
+      return renderMatchmaker();
+    },
+    toggleCardDrawer: toggleMatchmakerCardDrawer,
+    openCardDrawerTab: openMatchmakerCardDrawerTab,
+    closeCardDrawer: closeMatchmakerCardDrawer,
     getState: () => ({
       matchmakerGroups: state.matchmakerGroups || [],
       mmPreferEvo: !!state.mmPreferEvo,
-      mmScope: state.mmScope
+      mmScope: state.mmScope,
+      mmRegionFilter: state.mmRegionFilter || 'all',
+      mmRegionMode: state.mmRegionMode || 'local',
+      mmCardDrawers: { ...(state.mmCardDrawers || {}) }
     })
   };
 
